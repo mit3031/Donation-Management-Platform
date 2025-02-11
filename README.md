@@ -9,7 +9,7 @@ An online U-Fund system built in Java **21** and ___ _replace with other platfor
 - Spencer Griebel
 - Maximillian K. Beale
 - Marvynn Talusan
-
+- Gurshaan Bassi
 
 ## Prerequisites
 
