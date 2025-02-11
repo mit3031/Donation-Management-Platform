@@ -7,7 +7,7 @@ An online U-Fund system built in Java **21** and ___ _replace with other platfor
 
 - Aidan Mayes Poduslo
 - Spencer Griebel
-- MEMBER3
+- Maximillian K. Beale
 - MEMBER4
 
 
