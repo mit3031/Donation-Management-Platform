@@ -6,7 +6,7 @@ An online U-Fund system built in Java **21** and ___ _replace with other platfor
 ## Team
 
 - Aidan Mayes Poduslo
-- MEMBER2
+- Spencer Griebel
 - MEMBER3
 - MEMBER4
 
