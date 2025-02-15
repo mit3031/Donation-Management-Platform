@@ -9,9 +9,9 @@ geometry: margin=1in
 > and appear in the generated PDF in italics but do so only **after** all team members agree that the requirements for that section and current Sprint have been met. **Do not** delete future Sprint expectations._
 
 ## Team Information
-* Team name: TEAMNAME
+* Team name: 2b_or_not_2b
 * Team members
-  * MEMBER1
+  * Aidan Mayes Poduslo
   * MEMBER2
   * MEMBER3
   * MEMBER4
