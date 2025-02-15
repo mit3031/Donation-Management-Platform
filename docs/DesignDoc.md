@@ -12,7 +12,7 @@ geometry: margin=1in
 * Team name: 2b_or_not_2b
 * Team members
   * Aidan Mayes Poduslo
-  * MEMBER2
+  * Maximillian K. Beale
   * MEMBER3
   * MEMBER4
 
