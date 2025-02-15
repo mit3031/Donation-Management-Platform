@@ -1,7 +1,7 @@
 /*
  * Filename: Cupboard.java
  * Cupboard stores the needs as a list.
- * It serves as the medium for the user to access the needs through.
+ * It serves as the medium for the Helpers to access the needs through.
  * There should only be 1 instance of the cupboard.
  * @author 
  * @author Aidan Mayes Poduslo
