@@ -122,7 +122,7 @@ public class Need {
      * setStatus changes the status of the need
      * We expect the input to be a 0 or 1, should be
      * checked by function calling this.
-     * @param Status 0 (fulfilled) or 1 (fulfilled)
+     * @param Status 0 (not fulfilled) or 1 (fulfilled)
      */
     public void setStatus(int Status) {
             this.Status = Status;        
