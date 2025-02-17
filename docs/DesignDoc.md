@@ -13,7 +13,7 @@ geometry: margin=1in
 * Team members
   * Aidan Mayes Poduslo
   * Maximillian K. Beale
-  * MEMBER3
+  * Spencer Griebel
   * MEMBER4
 
 ## Executive Summary
@@ -109,8 +109,7 @@ This section describes the web interface flow; this is how the user views and in
  >* _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
 
 ### ViewModel Tier
-> _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
-
+- NeedController.java: This class is a RestController class responsible for accepting and processing API requests from users. It will accept data, prepare it for use, and send it to the correct function elsewhere. The result of this function is then transformed and sent back to the user.
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
 > Tier above._
@@ -121,7 +120,10 @@ This section describes the web interface flow; this is how the user views and in
 ![Replace with your ViewModel Tier class diagram 1, etc.](model-placeholder.png)
 
 ### Model Tier
-> _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
+- Need.java: This is the class representation of a need object. We use it to store and pass a need between different classes.
+- Receiver.java: This is the class representation of a receiver object. In future sprints, we will use it to store and pass a receiver between different classes.
+- Cupboard.java: This is the class representation of a Cupboard object. It is mainly used to store the full list of needs and will be used more heavily in future sprints.
+- NeedDAO.java: This class handles interactions with our file storage system. It is responsible for simple CRUD operations and is used in our controller class.
 
 > _**[Sprint 2, 3 & 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
