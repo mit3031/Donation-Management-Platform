@@ -33,18 +33,18 @@ public class NeedController {
     //Here will be the routing class for endpoints related to needs. Should take in user input, 
     //validate that all fields necessary and send it to the necessary class to execute the actual function.
     private static final Logger LOG = Logger.getLogger(NeedController.class.getName());
-    //private NeedDAO needDAO;
+    private NeedDAO needDAO;
     
     //creates need controller
-    public NeedController(){
-        //this.needDAO = needDAO;
+    public NeedController(NeedDAO needDAO){
+        this.needDAO = needDAO;
     }
     
     @GetMapping("")
     public ResponseEntity<List<Need>> getAllNeeds() {
         LOG.info(" GET /needs");
         
-            List<Need> needs = NeedDAO.getAllNeeds();
+            List<Need> needs = this.needDAO.getAllNeeds();
             if(needs.isEmpty()){
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }else{
@@ -57,7 +57,7 @@ public class NeedController {
     public ResponseEntity<Need> getNeed(@PathVariable String searchTerm){
         LOG.info("GET /needs/"+searchTerm);
         
-        Need need = NeedDAO.getNeed(searchTerm);
+        Need need = this.needDAO.getNeed(searchTerm);
         if(need != null){
             return new ResponseEntity<Need>(need,HttpStatus.OK);
         }else{
@@ -68,7 +68,7 @@ public class NeedController {
     @GetMapping("/")
     public ResponseEntity<List<Need>> searchNeeds(@RequestParam String name){
         LOG.info("GET /needs/?name="+name);
-        List<Need> need = NeedDAO.searchNeeds(name);
+        List<Need> need = this.needDAO.searchNeeds(name);
         if(need.isEmpty()){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }else{
@@ -81,7 +81,7 @@ public class NeedController {
     @PostMapping("")
     public ResponseEntity<Need> createNeed(@RequestBody Need need){
       LOG.info("POST /needs " + need);
-      boolean novaia = NeedDAO.createNeed(need);
+      boolean novaia = this.needDAO.createNeed(need);
       if(novaia){
           return new ResponseEntity<>(HttpStatus.OK);
       }else{
@@ -93,7 +93,7 @@ public class NeedController {
     @DeleteMapping("/")
     public ResponseEntity<Need> deleteNeed(@RequestParam String name){
         LOG.info("DELETE /needs/?name="+name);
-        boolean delete = NeedDAO.deleteNeed(name);
+        boolean delete = this.needDAO.deleteNeed(name);
         if(delete){
             return new ResponseEntity<>(HttpStatus.OK);
         }else{
@@ -106,7 +106,7 @@ public class NeedController {
     @PutMapping("")
     public ResponseEntity<Need> updateNeed(@RequestBody Need need){
         LOG.info("PUT /needs/"+need);
-        boolean update = NeedDAO.updateNeed(need);
+        boolean update = this.needDAO.updateNeed(need);
         if(update){
             return new ResponseEntity<>(HttpStatus.OK);
         }else{
@@ -122,11 +122,4 @@ public class NeedController {
         return new ResponseEntity<>("Invalid input format or empty body. Please provide valid JSON data.", HttpStatus.BAD_REQUEST);
     }
 
-  /**    @RequestMapping("/")
-  public String helloWorld(){
-    Need testMNeed = new Need("dsadsa", 1, 2.0, 1, "coolStuff");
-    Boolean b = NeedDAO.deleteNeed(testMNeed);
-    return b.toString();
-  }
-    */
 }
