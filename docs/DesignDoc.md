@@ -69,9 +69,8 @@ This section describes the application architecture.
 
 The following Tiers/Layers model shows a high-level view of the webapp's architecture. 
 **NOTE**: detailed diagrams are required in later sections of this document.
-> _**[Sprint 1]** (Augment this diagram with your **own** rendition and representations of sample system classes, placing them into the appropriate M/V/VM (orange rectangle) tier section. Focus on what is currently required to support **Sprint 1 - Demo requirements**. Make sure to describe your design choices in the corresponding _**Tier Section**_ and also in the _**OO Design Principles**_ section below.)_
 
-![The Tiers & Layers of the Architecture](architecture-tiers-and-layers.png)
+![The Tiers & Layers of the Architecture](Architecture Tiers and Layers Sprint 1.drawio.png)
 
 The web application, is built using the Model–View–ViewModel (MVVM) architecture pattern. 
 
@@ -136,11 +135,10 @@ This section describes the web interface flow; this is how the user views and in
 
 ## OO Design Principles
 
-> _**[Sprint 1]** Name and describe the initial OO Principles that your team has considered in support of your design (and implementation) for this first Sprint._
-> Our group is considering several OO Principles in our design and implementation.
+> Our group is considering several OO Principles in our design and implementation of Sprint 1.
 > Firstly, Single Responsibility, where each class has a single responsibility so we can easily understand what each class does. This is implemented in our Models the most, where each Model (Need.java, Cupboard.java, etc.) focuses on the properties/methods of each only. Also, our NeedController is just for processing API requests and responses. Similarly, the NeedDAO class handles processing the request details through file operations. Because of this, we can tests both ends of our API individually.
-> Secondly, we are considering inplementing Pure Fabrication during our Sprint 2. This allows for setting a Pure Fabrication class that carries no data and only methods, while another class holds solely the data. This could be injected into the Fabrication class. Currently, for ease of use, our Model classes hold both the data and the functions used on them. In Sprint 2, we want to split this up into the Model classes holding the data, then Service classes for each that hold their respective functionalities. This would also support use of Dependency Injection, where high and low level modules depend on abstractions. Our Service calls on the Needs, for instance, could inject using a parameter object holding the need data.
-> Finally, our Controller is another important principle we seek to implement. It sets coordination between UI the Model to a controller. Here, our NeedController class handles this role. This allows us to have smaller, and easier to understand files. 
+> Secondly, we are considering inplementing further Pure Fabrication during our Sprint 2. This allows for setting a Pure Fabrication class that carries no data and only methods, while another class holds solely the data. This could be injected into the Fabrication class. Currently, for ease of use, our Model classes hold both the data and the functions used on them. In Sprint 2, we want to split this up into the Model classes holding the data, then Service classes for each that hold their respective functionalities. To prepare for this design, we have been careful in our handling of the Sprint 1 Model Classes, allowing room for this split by not keeping as few dependencies as possible on the current structure of these classes. This would also support use of Dependency Injection, where high and low level modules depend on abstractions. Our Service calls on the Needs, for instance, could inject using a parameter object holding the need data. Currently, our NeedDAO and NeedController do not hold the Need or Cupboard data, allowing us to have some Pure Fabrication still. 
+> Finally, our Controller is another important principle have worked to implement. It sets coordination between UI the Model to a controller. Here, our NeedController class handles this role. This allows us to have smaller, and easier to understand files. It also gives our system a easy to follow architecture.  
 
 > _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
 
