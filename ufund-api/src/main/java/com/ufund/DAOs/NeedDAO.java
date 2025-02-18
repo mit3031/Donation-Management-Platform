@@ -40,27 +40,19 @@ public class NeedDAO {
      * 
      * @return a list of every Need object created from the listings in the Need.txt file
      */
-    public  List<Need> getAllNeeds(){
+    public  List<Need> getAllNeeds() throws JsonProcessingException, FileNotFoundException{
         List<Need> needs = new ArrayList<>();
-        try {
+        File myObj = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
 
-            File myObj = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
-
-            Scanner myReader = new Scanner(myObj);
-            while(myReader.hasNextLine() ){
-                String data = myReader.nextLine();
-                if(data != ""){
-                     Need readNeed = this.objectMapper.readValue(data, Need.class);
-                    needs.add(readNeed);
-                }
+        Scanner myReader = new Scanner(myObj);
+        while(myReader.hasNextLine() ){
+            String data = myReader.nextLine();
+            if(data != ""){
+                Need readNeed = this.objectMapper.readValue(data, Need.class);
+                needs.add(readNeed);
             }
-            myReader.close();
-        } catch (JsonProcessingException e) {
-            e.printStackTrace();
-        } catch (FileNotFoundException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
         }
+        myReader.close();
         return needs;
     }
 
@@ -70,7 +62,7 @@ public class NeedDAO {
      * @param searchTerm String representing the name of the Need to be found
      * @return Need object with name matching the input
      */
-    public  Need getNeed(String searchTerm){
+    public  Need getNeed(String searchTerm) throws JsonProcessingException, FileNotFoundException{
         List<Need> needs = getAllNeeds();
         for(Need current : needs){
             if(current.getName().equals(searchTerm)){
@@ -86,7 +78,7 @@ public class NeedDAO {
      * @param searchTerm the term to search for within the names of needs
      * @return a list of needs whose names contain the search term
      */
-    public  List<Need> searchNeeds(String searchTerm){
+    public  List<Need> searchNeeds(String searchTerm) throws JsonProcessingException, FileNotFoundException{
         List<Need> matches = new ArrayList<>();
         List<Need> needs = getAllNeeds();
         for(Need current : needs){
@@ -102,18 +94,15 @@ public class NeedDAO {
      * @param newNeed Need object to create and add in file
      * @return True if line was created, False if the line already exists
      */
-    public  Boolean createNeed(Need newNeed){
+    public  Boolean createNeed(Need newNeed) throws IOException{
         if(getNeed(newNeed.getName()) == null){
-                try {
-                    Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt", true));
-                    String needJson = this.objectMapper.writeValueAsString(newNeed);
-                    output.append("\n");
-                    output.append(needJson);
-                    output.close();
+            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt", true));
+            String needJson = this.objectMapper.writeValueAsString(newNeed);
 
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+            output.append("\n");
+            output.append(needJson);
+            output.close();  
+
             return true;
         }
         else{
@@ -127,45 +116,38 @@ public class NeedDAO {
      * @param needName The string representing the name of the Need object that one would like to delete
      * @return True if the item was deleted, false if the item didnt exist and was not deleted
      */
-    public  Boolean deleteNeed(String needName){
+    public  Boolean deleteNeed(String needName)throws IOException{
         if(getNeed(needName) != null){
-            try {
-                File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
-                File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt");
             
-                BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
-                Scanner myReader = new Scanner(existing);
-            
-                while (myReader.hasNextLine()) {
-                    String data = myReader.nextLine();
-                    if(data != ""){
-                        Need readNeed = this.objectMapper.readValue(data, Need.class);
-                        if (!readNeed.getName().equals(needName)) {
-                            output.write("\n" + data);
-                        }  
-                    }
+            File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
+            File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt");
+        
+            BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
+            Scanner myReader = new Scanner(existing);
+        
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                if(data != ""){
+                    Need readNeed = this.objectMapper.readValue(data, Need.class);
+                    if (!readNeed.getName().equals(needName)) {
+                        output.write("\n" + data);
+                    }  
                 }
-            
-                myReader.close();
-                output.close();
-            
-                if (!existing.delete()) {
-                    System.err.println("Failed to delete Needs.txt");
-                    return false;
-                }
-            
-                if (!updated.renameTo(existing)) {
-                    System.err.println("Failed to rename TempNeeds.txt to Needs.txt");
-                    return false;
-                }
-            
-                return true;
-            
-            } catch (IOException e) {
-                e.printStackTrace();
+            }
+        
+            myReader.close();
+            output.close();
+        
+            if (!existing.delete()) {
+                System.err.println("Failed to delete Needs.txt");
                 return false;
             }
-    
+        
+            if (!updated.renameTo(existing)) {
+                return false;
+            }
+        
+            return true;
         }
         else{
             return false;
@@ -178,7 +160,7 @@ public class NeedDAO {
      * @param newNeed Need object representing the new desired state of the Need object
      * @return True if the object was changed, false if the object doesnt exist already
      */
-    public  Boolean updateNeed(Need newNeed){
+    public  Boolean updateNeed(Need newNeed) throws IOException{
         if(getNeed(newNeed.getName()) != null){
             deleteNeed(newNeed.getName());
             createNeed(newNeed);
