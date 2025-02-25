@@ -31,6 +31,11 @@ public class CupboardTest {
         testNeedsList.add(a);
         testNeedsList.add(b);
         testNeedsList.add(c);
+        List<Receiver> testReceiversList = new ArrayList<Receiver>();
+        Receiver d = new Receiver("a", "b", "c", null);
+        Receiver e = new Receiver("b", "b", "b", null);
+        testReceiversList.add(d);
+        testReceiversList.add(e);
 
         // Invoke
         Cupboard cupboard = new Cupboard(expected_name, testNeedsList, null);
@@ -38,6 +43,18 @@ public class CupboardTest {
         // Analyze
         assertEquals(expected_name, cupboard.getName());
         assertEquals(testNeedsList, cupboard.getNeeds());
+    }
+
+    @Test
+    public void testCreateCupboard_empty() {
+        // Setup
+
+        // Invoke
+        Cupboard cupboard = new Cupboard(null, null, null);
+
+        // Analyze
+        assertEquals(null, cupboard.getName());
+        assertEquals(null, cupboard.getNeeds());
     }
 
     
