@@ -26,7 +26,8 @@ import com.ufund.Models.*;
 
 @Component
 public class NeedDAO {
-    //This will handle all database (in this case just files with text stored) interactions for needs. Impliments CRUD operations. I think we should store needs in a json format.
+    // This will handle all database (in this case just files with text stored) interactions for needs.
+    // Impliments CRUD operations. I think we should store needs in a json format.
 
     private ObjectMapper objectMapper;
 
@@ -36,9 +37,9 @@ public class NeedDAO {
     }
 
     /**
-     * Gets all needs in the Needs.txt file
+     * Gets all {@linkplain Need need} in the Needs.txt file
      * 
-     * @return a list of every Need object created from the listings in the Need.txt file
+     * @return a list of every {@link Need need} object created from the listings in the Need.txt file
      */
     public  List<Need> getAllNeeds() throws JsonProcessingException, FileNotFoundException{
         List<Need> needs = new ArrayList<>();
@@ -57,10 +58,11 @@ public class NeedDAO {
     }
 
     /**
-     * Gets a single need with the name passed as argument
+     * Gets a single {@linkplain Need need} with the name passed as argument
      * 
-     * @param searchTerm String representing the name of the Need to be found
-     * @return Need object with name matching the input
+     * @param searchTerm String representing the name of the {@link Need need} to be found
+     * 
+     * @return {@link Need need} object with name matching the input
      */
     public  Need getNeed(String searchTerm) throws JsonProcessingException, FileNotFoundException{
         List<Need> needs = getAllNeeds();
@@ -73,10 +75,11 @@ public class NeedDAO {
     }
 
     /**
-     * Searches for needs that contain the specified search term in their name.
+     * Searches for any {@linkplain Need need} that contains the specified search term in their name.
      *
-     * @param searchTerm the term to search for within the names of needs
-     * @return a list of needs whose names contain the search term
+     * @param searchTerm the term to search for within the names of any {@link Need need}
+     * 
+     * @return a {@link Need need} list whose names contain the search term
      */
     public  List<Need> searchNeeds(String searchTerm) throws JsonProcessingException, FileNotFoundException{
         List<Need> matches = new ArrayList<>();
@@ -88,10 +91,12 @@ public class NeedDAO {
         }
         return matches;
     }
+
     /**
-     * Creates a line in the Need.txt file representing the Need object passed
+     * Creates a line in the Need.txt file representing the {@linkplain Need need} object passed
      * 
-     * @param newNeed Need object to create and add in file
+     * @param newNeed {@link Need need} object to create and add in file
+     * 
      * @return True if line was created, False if the line already exists
      */
     public  Boolean createNeed(Need newNeed) throws IOException{
@@ -111,10 +116,11 @@ public class NeedDAO {
     }
 
     /**
-     * Deletes the line in the Needs.txt file where the name of the Need matches the passed name
+     * Deletes the line in the Needs.txt file where the name of the {@linkplain Need need} matches the passed name
      * 
-     * @param needName The string representing the name of the Need object that one would like to delete
-     * @return True if the item was deleted, false if the item didnt exist and was not deleted
+     * @param needName The string representing the name of the {@link Need need} object that one would like to delete
+     * 
+     * @return True if the item was deleted, false if the item didn't exist and was not deleted
      */
     public  Boolean deleteNeed(String needName)throws IOException{
         if(getNeed(needName) != null){
@@ -154,10 +160,14 @@ public class NeedDAO {
         }
 
     }
+
     /**
-     * Updates an existing Need in the Needs.txt file with the information passed as a Need object argument
+     * Updates an existing {@linkplain Need need} in the Needs.txt file
+     * with the information passed as a {@linkplain Need need} object argument
      * 
-     * @param newNeed Need object representing the new desired state of the Need object
+     * @param newNeed {@link Need need} object representing 
+     * the new desired state of the {@link Need need} object
+     * 
      * @return True if the object was changed, false if the object doesnt exist already
      */
     public  Boolean updateNeed(Need newNeed) throws IOException{
