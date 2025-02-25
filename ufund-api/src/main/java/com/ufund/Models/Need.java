@@ -14,6 +14,10 @@ package com.ufund.Models;
 
 public class Need {
 
+    // TODO: Make this visable to the tests in this format
+    static final String STRING_FORMAT = "Need{Name='%s', Quantity=%d, " +
+        "Price=%.2f, Status=%d, Category='%s'}";
+
     /** The name of the need */
     public String Name;
 
@@ -118,7 +122,7 @@ public class Need {
      * setStatus changes the status of the need
      * We expect the input to be a 0 or 1, should be
      * checked by function calling this.
-     * @param Status 0 (fulfilled) or 1 (fulfilled)
+     * @param Status 0 (not fulfilled) or 1 (fulfilled)
      */
     public void setStatus(int Status) {
             this.Status = Status;        
