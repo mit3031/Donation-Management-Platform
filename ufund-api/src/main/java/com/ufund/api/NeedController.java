@@ -38,18 +38,21 @@ public class NeedController {
     private NeedDAO needDAO;
     
     /**
-     * Constructor for NeedController. Spring framework automatically inject the required NeedDAO object
+     * Constructor for NeedController. 
+     * Spring framework automatically injects the required {@linkplain NeedDAO needDAO} object.
      * 
-     * @param needDAO NeedDAO object that's passed to the controller in order to handle file input
+     * @param needDAO {@link NeedDAO needDao} object that's 
+     * passed to the controller in order to handle file input
      */
     public NeedController(NeedDAO needDAO){
         this.needDAO = needDAO;
     }
     
     /**
-     * Returns the full list of every need in the system
+     * Returns the full list of every {@linkplain Need need} in the system
      * 
-     * @return Response entity object containing a list of every Need object in the system or an empty list if there are no Needs
+     * @return Response entity object containing a list of every 
+     * {@link Need need} object in the system or an empty list if there are none
      */
     @GetMapping("")
     public ResponseEntity<List<Need>> getAllNeeds() {
@@ -73,10 +76,11 @@ public class NeedController {
     }
     
     /**
-     * Gets a single need object whose name matches the passed String
+     * Gets a single {@linkplain Need need} object whose name matches the passed String
      * 
-     * @param searchTerm String representing the name of the desired Need object
-     * @return Response entity containing a single Need object, or a 404 if Need not found
+     * @param searchTerm String representing the name of the desired {@link Need need} object
+     * 
+     * @return Response entity containing a single {@link Need need} object, or a 404 if it is not found
      */
     @GetMapping("/{searchTerm}")
     public ResponseEntity<Need> getNeed(@PathVariable String searchTerm){
@@ -101,10 +105,13 @@ public class NeedController {
     }
 
     /**
-     * Gets every need object in the system whose name contains the passed String 
+     * Gets every {@linkplain Need need} object in the system whose name contains the passed String 
      * 
-     * @param name String name that will be used to search for every Need object whose name contains the term
-     * @return Response entity containing list of all Need objects matching the passed term, or a 404 if no Needs found with name containg the string
+     * @param name String name that will be used to search for every 
+     * {@link Need need} object whose name contains the term
+     * 
+     * @return Response entity containing list of all {@link Need need} objects 
+     * matching the passed term, or a 404 if none found with name containg the string.
      */
     @GetMapping("/")
     public ResponseEntity<List<Need>> searchNeeds(@RequestParam String name){
@@ -131,11 +138,12 @@ public class NeedController {
     }
 
     /**
-     * Creates a new need in the system based on the passed need object
+     * Creates a new {@linkplain Need need} in the system based on the passed need object
      * 
-     * @param need Need object to be created in the system
-     * @return Response entity containing no body and a 200 code if created successfully, if there is a blank field in the Need object it will 
-     * return a 400 error, if there is a need in the system with the same name it will return a 419 
+     * @param need {@link Need need} object to be created in the system
+     * @return Response entity containing no body and a 200 code if created successfully,
+     * if there is a blank field in the {@link Need need} object it will return a 400 error,
+     * if there is a need in the system with the same name it will return a 419.
      */
     @PostMapping("")
     public ResponseEntity<Need> createNeed(@RequestBody Need need){
@@ -160,11 +168,13 @@ public class NeedController {
     }
 
     /**
-     * Deletes a need in the system with a name matching the passed variable.
+     * Deletes a {@linkplain Need need} in the system with a name matching the passed variable.
      * 
-     * @param name String name that matches a need in the system to be deleted.
-     * @return Response entity containing no body and a 200 code if a need is deleted successfully, will return 404 if there 
-     * is no matching need in the system
+     * @param name String name that matches a {@link Need need} in the system to be deleted.
+     * 
+     * @return Response entity containing no body and a 200 code 
+     * if a {@link Need need} is deleted successfully, 
+     * will return 404 if there is no matching need in the system.
      */
     @DeleteMapping("/")
     public ResponseEntity<Need> deleteNeed(@RequestParam String name){
@@ -184,12 +194,15 @@ public class NeedController {
     }
 
     /**
-     * Updates a Need in the system given the passed Need containing the new state of the Need. Need will be updated based on
+     * Updates a {@linkplain Need need} in the system given the passed Need
+     * containing the new state of the Need. Need will be updated based on
      * a Need with a matching name in the system.
      * 
-     * @param need Need object representing the new state of the desired need
-     * @return Response entity containing no body and a 200 code if updated successfully, if there is a blank field in the Need object it will 
-     * return a 400 error, if there is no need in the system with the same name it will return a 404 
+     * @param need {@link Need need} object representing the new state of the desired need
+     * 
+     * @return Response entity containing no body and a 200 code if updated successfully,
+     * if there is a blank field in the {@link Need need} object it will return a 400 error, 
+     * if there is no {@link Need need} in the system with the same name it will return a 404. 
      */
     @PutMapping("")
     public ResponseEntity<Need> updateNeed(@RequestBody Need need){
@@ -212,10 +225,13 @@ public class NeedController {
     }
 
     /**
-     * Helper method used to check if a passed Need object has all required field filled out
+     * Helper method used to check if a passed {@linkplain Need need}
+     * object has all required fields filled out
      * 
-     * @param need Need object to be checked for validity by method
-     * @return True if the Need has all required fields and none are null or "", otherwise return false
+     * @param need {@link Need need} object to be checked for validity by method
+     * 
+     * @return True if the {@link Need need} has all required fields
+     * and none are null or "", otherwise return false.
      */
     private boolean isInvalidNeed(Need need) {
         return need.getName() == null || need.getName().trim().isEmpty()
