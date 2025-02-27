@@ -1,5 +1,185 @@
 package com.ufund.DAOs;
 
+import java.io.File;  // Import the File class
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.Writer;
+
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import com.ufund.Models.*;
+
+@Component
 public class NeedDAO {
-    //This will handle all database (in this case just files with text stored) interactions for needs. Impliments CRUD operations. I think we should store needs in a json format.
+    // This will handle all database (in this case just files with text stored) interactions for needs.
+    // Impliments CRUD operations. I think we should store needs in a json format.
+
+    private ObjectMapper objectMapper;
+
+    public NeedDAO(){
+        this.objectMapper = new ObjectMapper();
+
+    }
+
+    /**
+     * Gets all {@linkplain Need need} in the Needs.txt file
+     * 
+     * @return a list of every {@link Need need} object created from the listings in the Need.txt file
+     */
+    public  List<Need> getAllNeeds() throws JsonProcessingException, FileNotFoundException{
+        List<Need> needs = new ArrayList<>();
+        File myObj = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
+
+        Scanner myReader = new Scanner(myObj);
+        while(myReader.hasNextLine() ){
+            String data = myReader.nextLine();
+            if(data != ""){
+                Need readNeed = this.objectMapper.readValue(data, Need.class);
+                needs.add(readNeed);
+            }
+        }
+        myReader.close();
+        return needs;
+    }
+
+    /**
+     * Gets a single {@linkplain Need need} with the name passed as argument
+     * 
+     * @param searchTerm String representing the name of the {@link Need need} to be found
+     * 
+     * @return {@link Need need} object with name matching the input
+     */
+    public  Need getNeed(String searchTerm) throws JsonProcessingException, FileNotFoundException{
+        List<Need> needs = getAllNeeds();
+        for(Need current : needs){
+            if(current.getName().equals(searchTerm)){
+                return current;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Searches for any {@linkplain Need need} that contains the specified search term in their name.
+     *
+     * @param searchTerm the term to search for within the names of any {@link Need need}
+     * 
+     * @return a {@link Need need} list whose names contain the search term
+     */
+    public  List<Need> searchNeeds(String searchTerm) throws JsonProcessingException, FileNotFoundException{
+        List<Need> matches = new ArrayList<>();
+        List<Need> needs = getAllNeeds();
+        for(Need current : needs){
+            if(current.getName().contains(searchTerm)){
+                matches.add(current);
+            }
+        }
+        return matches;
+    }
+
+    /**
+     * Creates a line in the Need.txt file representing the {@linkplain Need need} object passed
+     * 
+     * @param newNeed {@link Need need} object to create and add in file
+     * 
+     * @return True if line was created, False if the line already exists
+     */
+    public  Boolean createNeed(Need newNeed) throws IOException{
+        if(getNeed(newNeed.getName()) == null){
+            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt", true));
+            String needJson = this.objectMapper.writeValueAsString(newNeed);
+
+            output.append("\n");
+            output.append(needJson);
+            output.close();  
+
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    /**
+     * Deletes the line in the Needs.txt file where the name of the {@linkplain Need need} matches the passed name
+     * 
+     * @param needName The string representing the name of the {@link Need need} object that one would like to delete
+     * 
+     * @return True if the item was deleted, false if the item didn't exist and was not deleted
+     */
+    public  Boolean deleteNeed(String needName)throws IOException{
+        if(getNeed(needName) != null){
+            
+            File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
+            File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt");
+        
+            BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
+            Scanner myReader = new Scanner(existing);
+        
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                if(data != ""){
+                    Need readNeed = this.objectMapper.readValue(data, Need.class);
+                    if (!readNeed.getName().equals(needName)) {
+                        output.write("\n" + data);
+                    }  
+                }
+            }
+        
+            myReader.close();
+            output.close();
+        
+            if (!existing.delete()) {
+                System.err.println("Failed to delete Needs.txt");
+                return false;
+            }
+        
+            if (!updated.renameTo(existing)) {
+                return false;
+            }
+        
+            return true;
+        }
+        else{
+            return false;
+        }
+
+    }
+
+    /**
+     * Updates an existing {@linkplain Need need} in the Needs.txt file
+     * with the information passed as a {@linkplain Need need} object argument
+     * 
+     * @param newNeed {@link Need need} object representing 
+     * the new desired state of the {@link Need need} object
+     * 
+     * @return True if the object was changed, false if the object doesnt exist already
+     */
+    public  Boolean updateNeed(Need newNeed) throws IOException{
+        if(getNeed(newNeed.getName()) != null){
+            deleteNeed(newNeed.getName());
+            createNeed(newNeed);
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+
+    
 }

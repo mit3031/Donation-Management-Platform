@@ -9,11 +9,11 @@ geometry: margin=1in
 > and appear in the generated PDF in italics but do so only **after** all team members agree that the requirements for that section and current Sprint have been met. **Do not** delete future Sprint expectations._
 
 ## Team Information
-* Team name: TEAMNAME
+* Team name: 2b_or_not_2b
 * Team members
-  * MEMBER1
-  * MEMBER2
-  * MEMBER3
+  * Aidan Mayes Poduslo
+  * Maximillian K. Beale
+  * Spencer Griebel
   * MEMBER4
 
 ## Executive Summary
@@ -54,7 +54,7 @@ This section describes the features of the application.
 
 This section describes the application domain.
 
-![Domain Model](domain-model-placeholder.png)
+![Domain Model](DomainModelSprint1.png)
 
 > _**[Sprint 2 & 4]** Provide a high-level overview of the domain for this application. You
 > can discuss the more important domain entities and their relationship
@@ -69,9 +69,8 @@ This section describes the application architecture.
 
 The following Tiers/Layers model shows a high-level view of the webapp's architecture. 
 **NOTE**: detailed diagrams are required in later sections of this document.
-> _**[Sprint 1]** (Augment this diagram with your **own** rendition and representations of sample system classes, placing them into the appropriate M/V/VM (orange rectangle) tier section. Focus on what is currently required to support **Sprint 1 - Demo requirements**. Make sure to describe your design choices in the corresponding _**Tier Section**_ and also in the _**OO Design Principles**_ section below.)_
 
-![The Tiers & Layers of the Architecture](architecture-tiers-and-layers.png)
+![The Tiers & Layers of the Architecture](architecture-tiers-and-layersS1-2.png)
 
 The web application, is built using the Model–View–ViewModel (MVVM) architecture pattern. 
 
@@ -109,8 +108,7 @@ This section describes the web interface flow; this is how the user views and in
  >* _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
 
 ### ViewModel Tier
-> _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
-
+- NeedController.java: This class is a RestController class responsible for accepting and processing API requests from users. It will accept data, prepare it for use, and send it to the correct function elsewhere. The result of this function is then transformed and sent back to the user.
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
 > Tier above._
@@ -121,7 +119,10 @@ This section describes the web interface flow; this is how the user views and in
 ![Replace with your ViewModel Tier class diagram 1, etc.](model-placeholder.png)
 
 ### Model Tier
-> _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
+- Need.java: This is the class representation of a need object. We use it to store and pass a need between different classes.
+- Receiver.java: This is the class representation of a receiver object. In future sprints, we will use it to store and pass a receiver between different classes.
+- Cupboard.java: This is the class representation of a Cupboard object. It is mainly used to store the full list of needs and will be used more heavily in future sprints.
+- NeedDAO.java: This class handles interactions with our file storage system. It is responsible for simple CRUD operations and is used in our controller class.
 
 > _**[Sprint 2, 3 & 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
@@ -134,7 +135,14 @@ This section describes the web interface flow; this is how the user views and in
 
 ## OO Design Principles
 
-> _**[Sprint 1]** Name and describe the initial OO Principles that your team has considered in support of your design (and implementation) for this first Sprint._
+Our group is considering several OO Principles in our design and implementation of Sprint 1.
+Firstly, Single Responsibility, where each class has a single responsibility so we can easily understand what each class does. This is implemented in our Models the most, where each Model (Need.java, Cupboard.java, etc.) focuses on the properties/methods of each only. Also, our NeedController is just for processing API requests and responses. Similarly, the NeedDAO class handles processing the request details through file operations. Because of this, we can tests both ends of our API individually.
+
+Secondly, we are considering inplementing further Pure Fabrication during our Sprint 2. This allows for setting a Pure Fabrication class that carries no data and only methods, while another class holds solely the data. This could be injected into the Fabrication class. Currently, for ease of use, our Model classes hold both the data and the functions used on them. In Sprint 2, we want to split this up into the Model classes holding the data, then Service classes for each that hold their respective functionalities. To prepare for this design, we have been careful in our handling of the Sprint 1 Model Classes, allowing room for this split by not keeping as few dependencies as possible on the current structure of these classes. 
+
+This would also support use of Dependency Injection, where high and low level modules depend on abstractions. Our Service calls on the Needs, for instance, could inject using a parameter object holding the need data. Currently, our NeedDAO and NeedController do not hold the Need or Cupboard data, allowing us to have some Pure Fabrication still. 
+
+Finally, our Controller is another important principle have worked to implement. It sets coordination between UI the Model to a controller. Here, our NeedController class handles this role. This allows us to have smaller, and easier to understand files. It also gives our system a easy to follow architecture.  
 
 > _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
 
@@ -170,3 +178,7 @@ This section describes the web interface flow; this is how the user views and in
 
 ## Ongoing Rationale
 >_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
+
+**(2025/02/14): Sprint 1: Delay of Service Classes.** This first big decision would be to delay the implementaion of any Service type classes that hold functionality for our Model Classes until Sprint 2's development. This was done to make the Sprint 1 architecture easier to understand and easier to implement.
+
+**(2025/02/18): Sprint 1: Completion of Sprint 1.** This first milestone marks the end of Sprint 1. This is a major milestone: Our architecture is mostly complete, our Controller and DAO are in forms working for Sprint 1 Requirements and easily scalable for Sprint 2, and we produced a demo showcasing the features at this point. 
