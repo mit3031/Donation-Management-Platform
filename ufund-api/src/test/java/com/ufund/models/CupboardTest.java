@@ -1,9 +1,12 @@
 package com.ufund.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import com.ufund.Models.*;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import com.ufund.models.*;
+
 import java.util.*;
 
 /**

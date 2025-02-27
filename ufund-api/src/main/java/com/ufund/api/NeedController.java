@@ -1,8 +1,9 @@
 package com.ufund.api;
-import com.ufund.Models.Need;
+import com.ufund.dao.*;
+import com.ufund.models.Need;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import com.ufund.DAOs.*;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,8 +27,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ufund.DAOs.NeedDAO;
-import com.ufund.Models.Need;
+
+import com.ufund.dao.NeedDAO;
+import com.ufund.models.Need;
+
 
 @RestController
 @RequestMapping("needs")

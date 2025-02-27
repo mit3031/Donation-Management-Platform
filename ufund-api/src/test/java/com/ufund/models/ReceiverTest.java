@@ -1,13 +1,14 @@
 package com.ufund.models;
 
 import org.junit.jupiter.api.*;
-import com.ufund.Models.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.refEq;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import com.ufund.models.*;
 
 /**
  * JUnit test for the Receiver model.

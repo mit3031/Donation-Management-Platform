@@ -7,7 +7,7 @@
  * @author Aidan Mayes Poduslo
  */
 
-package com.ufund.Models;
+package com.ufund.models;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.ufund.DAOs;
+package com.ufund.dao;
 
 import java.io.File;  // Import the File class
 import java.io.FileNotFoundException;
@@ -22,7 +22,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import com.ufund.Models.*;
+import com.ufund.models.*;
 
 @Component
 public class NeedDAO {

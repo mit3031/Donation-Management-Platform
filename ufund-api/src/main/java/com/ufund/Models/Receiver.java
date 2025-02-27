@@ -9,7 +9,7 @@
  * @author Aidan Mayes Poduslo
  */
 
-package com.ufund.Models;
+package com.ufund.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
