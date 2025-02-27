@@ -131,4 +131,22 @@ public class NeedControllerTests {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         verify(needDAO, times(1)).deleteNeed("Error");
     }
+
+    /**
+     * Test the createNeed function
+     * @throws Exception Throws an exception if the creation fails.
+     * @Author Gurshaan Bassi
+     */
+    @Test
+    @SuppressWarnings("deprecation")
+    void testCreateNeed() throws Exception {
+        Need need = new Need("Water", 5, 2.0, 0, "Essential");
+
+        when(needDAO.createNeed(need)).thenReturn(true);
+
+        ResponseEntity<Need> response = needController.createNeed(need);
+
+        assertEquals(200, response.getStatusCodeValue());
+        verify(needDAO, times(1)).createNeed(need);
+    }
 }
