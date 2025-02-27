@@ -107,6 +107,24 @@ public class Receiver {
 
 
     /**
+     * getArea returns the {@linkplain Area Area} object of the Reciever
+     * @return {@link Area Area} of the Receiver
+     */
+    public Area getArea() {
+        return Area;
+    }
+
+
+    /**
+     * setArea changes the {@linkplain Area area} of the Reciever
+     * @param area  new {@link Area area} of the Receiver
+     */
+    public void setArea(Area area) {
+        this.Area = area;
+    }
+
+
+    /**
      * {@inheritDoc}
      */
     @Override

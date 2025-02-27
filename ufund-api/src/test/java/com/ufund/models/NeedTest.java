@@ -47,6 +47,7 @@ public class NeedTest {
         assertEquals(expected_category, need.getCategory());
     }
 
+
     @Test
     public void testsetName() {
         // Setup
@@ -65,6 +66,7 @@ public class NeedTest {
         // Analyze
         assertEquals(expected_name, need.getName());
     }
+
 
     @Test
     public void testsetQuantity() {
@@ -85,6 +87,7 @@ public class NeedTest {
         assertEquals(expected_quantity, need.getQuantity());
     }
 
+
     @Test
     public void testsetPrice() {
         // Setup
@@ -103,6 +106,7 @@ public class NeedTest {
         // Analyze
         assertEquals(expected_price, need.getPrice());
     }
+
 
     @Test
     public void testStatus() {
@@ -124,6 +128,7 @@ public class NeedTest {
         assertEquals(expected_status, need.getStatus());
     }
 
+
     @Test
     public void testsetCategory() {
         // Setup
@@ -143,6 +148,7 @@ public class NeedTest {
         assertEquals(expected_category, need.getCategory());
     }
 
+    
     @Test
     public void testToString() {
         // Setup
