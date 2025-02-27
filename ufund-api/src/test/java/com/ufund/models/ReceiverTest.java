@@ -29,7 +29,7 @@ public class ReceiverTest {
         String expected_name = "John Programmer";
         String expected_alias = "Mr.Grammer";
         String expected_number = "111-234-111";
-        Area expected_Area = new Area("Homelessville", "NY", "Monroe", 1, "USA");
+        Area expected_Area = new Area("Homelessville", "NY", 7, 1, "USA");
 
         // Invoke
         Receiver receiver = new Receiver(expected_name, expected_alias, expected_number, expected_Area);
@@ -48,7 +48,7 @@ public class ReceiverTest {
         String expected_name = "John Programmer";
         String expected_alias = "Mr.Grammer";
         String expected_number = "111-234-111";
-        Area expected_Area = new Area("Homelessville", "NY", "Monroe", 1, "USA");
+        Area expected_Area = new Area("Homelessville", "NY", 7, 1, "USA");
 
         String expected_string = String.format(STRING_FORMAT, 
         expected_name, expected_alias, expected_number, expected_Area );

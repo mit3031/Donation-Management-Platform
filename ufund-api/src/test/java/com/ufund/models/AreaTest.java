@@ -21,24 +21,24 @@ import org.junit.jupiter.api.Test;
 public class AreaTest {
 
     static final String STRING_FORMAT = 
-    "Area{City='%s', State='%s', County='%s', Pickup='%d', Country='%s'}";
+    "Area{City='%s', State='%s', ZipCode=%d, Pickup=%d, Country='%s'}";
 
     @Test
     public void testCreateArea() {
         // Setup
         String expected_city = "Laundryville";
         String expected_state = "NY";
-        String expected_county = "Monroe";
+        int expected_zip = 7;
         int expected_pickup = 1;
         String expected_country = "USA";
 
         // Invoke
-        Area area = new Area(expected_city, expected_state, expected_county, expected_pickup, expected_country);
+        Area area = new Area(expected_city, expected_state, expected_zip, expected_pickup, expected_country);
 
         // Analyze
         assertEquals(expected_city, area.getCity());
         assertEquals(expected_state, area.getState());
-        assertEquals(expected_county, area.getCounty());
+        assertEquals(expected_zip, area.getZipCode());
         assertEquals(expected_pickup, area.getPickup());
         assertEquals(expected_country, area.getCountry());
     }
@@ -49,15 +49,15 @@ public class AreaTest {
         // Setup
         String expected_city = "Laundryville";
         String expected_state = "NY";
-        String expected_county = "Monroe";
+        int expected_zip = 7;
         int expected_pickup = 1;
         String expected_country = "USA";
 
         String expected_String = String.format(STRING_FORMAT, expected_city, 
-        expected_state, expected_county, expected_pickup, expected_country);
+        expected_state, expected_zip, expected_pickup, expected_country);
 
         // Invoke
-        Area area = new Area(expected_city, expected_state, expected_county, expected_pickup, expected_country);
+        Area area = new Area(expected_city, expected_state, expected_zip, expected_pickup, expected_country);
         String actual_String = area.toString();
 
         // Analyze

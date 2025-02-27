@@ -16,7 +16,7 @@ public class Area {
     
     /** The standard format for toString and tests to use */
     static final String STRING_FORMAT = 
-        "Area{City='%s', State='%s', ZipCode='%d', Pickup='%d', Country='%s'}";
+        "Area{City='%s', State='%s', ZipCode=%d, Pickup=%d, Country='%s'}";
 
     /** The City of the Area */ 
     @JsonProperty("City") private String City;
