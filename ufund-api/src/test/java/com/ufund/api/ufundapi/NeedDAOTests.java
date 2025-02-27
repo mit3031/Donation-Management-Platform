@@ -142,4 +142,35 @@ public class NeedDAOTests {
         // Try to delete a need that does not exist.
         assertFalse(needDAO.deleteNeed("NonExistent"));
     }
+
+    /**
+     * Test that the createNeeds function works
+     * @throws Exception Throws an exception if the creation fails.
+     * @Author Gurshaan Bassi
+    */
+    @Test
+    void testCreateNeed() throws Exception {
+        Need need = new Need("Water", 5, 2.0, 0, "Essential");
+
+        assertTrue(needDAO.createNeed(need));
+
+        Need retrievedNeed = needDAO.getNeed("Water");
+      
+        assertEquals("Water", retrievedNeed.getName());
+    }
+
+    /**
+     * Test that the getAllNeeds function works
+     * @throws Exception Throws an exception if the fetching fails.
+     * @Author Gurshaan Bassi
+    */
+    @Test
+    void testGetAllNeeds() throws Exception {
+        needDAO.createNeed(new Need("Water", 5, 2.0, 0, "Essential"));
+        needDAO.createNeed(new Need("Food", 10, 5.0, 0, "Essential"));
+
+        List<Need> allNeeds = needDAO.getAllNeeds();
+
+        assertEquals(2, allNeeds.size());
+    }
 }
