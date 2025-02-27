@@ -12,6 +12,8 @@
 
 package com.ufund.Models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class Need {
 
     // TODO: Make this visable to the tests in this format
@@ -19,19 +21,19 @@ public class Need {
         "Price=%.2f, Status=%d, Category='%s'}";
 
     /** The name of the need */
-    public String Name;
+    @JsonProperty("Name") public String Name;
 
     /** The amount of need requested */
-    public int Quantity;
+    @JsonProperty("Quantity") public int Quantity;
 
     /** The price of a single need held as a double */
-    public double Price;
+    @JsonProperty("Price") public double Price;
 
     /** Status if the need is fulfilled or not  */
-    public int Status;
+    @JsonProperty("Status") public int Status;
 
     /** Category: service or object */
-    public String Category;
+    @JsonProperty("Category") public String Category;
 
 
     /** Empty need constructor for JSON use */
