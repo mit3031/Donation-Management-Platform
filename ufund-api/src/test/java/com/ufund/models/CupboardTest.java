@@ -38,13 +38,15 @@ public class CupboardTest {
         testReceiversList.add(e);
 
         // Invoke
-        Cupboard cupboard = new Cupboard(expected_name, testNeedsList, null);
+        Cupboard cupboard = new Cupboard(expected_name, testNeedsList, testReceiversList);
 
         // Analyze
         assertEquals(expected_name, cupboard.getName());
         assertEquals(testNeedsList, cupboard.getNeeds());
+        assertEquals(testReceiversList, cupboard.getReceivers());
     }
 
+    
     @Test
     public void testCreateCupboard_empty() {
         // Setup
