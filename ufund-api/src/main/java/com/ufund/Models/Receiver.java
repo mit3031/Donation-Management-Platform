@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Receiver {
 
+    /** The standard String Format */
     static final String STRING_FORMAT = "Receiver{Name='%s', " + 
     "Alias='%s', Number='%s', Area='%s'}";
     
