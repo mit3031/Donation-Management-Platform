@@ -149,4 +149,66 @@ public class NeedControllerTests {
         assertEquals(200, response.getStatusCodeValue());
         verify(needDAO, times(1)).createNeed(need);
     }
+
+     /**
+     * Test that updateNeed successfully updates a need.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_Success() throws Exception {
+        Need testNeed = new Need("Food", 10, 5.0, 0, "Essential");
+        Need newNeed = new Need("Food",5,5.0,0,"Essential");
+        when(needDAO.updateNeed(newNeed)).thenReturn(true);
+
+        ResponseEntity<Need> response = needController.updateNeed(testNeed);
+       
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(needDAO, times(1)).updateNeed(newNeed);
+    }
+
+    /**
+     * Test that updateNeed returns 'not found' when the requested need does not exist.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_NotFound() throws Exception {
+        Need testNeed = new Need("Food", 10, 5.0, 0, "Essential");
+        Need newNeed = new Need("Vermillion", 10, 5.0, 0, "Essential");
+        when(needDAO.updateNeed(null)).thenReturn(false);
+        ResponseEntity<Need> response = needController.updateNeed(null);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(needDAO, times(1)).updateNeed(null);
+    }
+
+    /**
+     * Test that updateNeed throws an exception if there is an error.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_Exception() throws Exception {
+        when(needDAO.updateNeed(null)).thenThrow(new IOException("Test IO Exception"));
+
+        ResponseEntity<Need> response = needController.updateNeed(null);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assert verify(needDAO, times(1)).updateNeed(null);
+    }
+    
+     /**
+     * Test that the isInvalidNeed method detects and catches invald needs.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testIsInvalidNeed() {
+        assertTrue(needController.isInvalidNeed(new Need(null, 10, 5.0, 0, "Essential")), "Name is null");
+        assertTrue(needController.isInvalidNeed(new Need("", 10, 5.0, 0, "Essential")), "Name is empty");
+        assertTrue(needController.isInvalidNeed(new Need("Food",0, 5.0, 0, "Essential")), "Quantity is zero");
+        assertTrue(needController.isInvalidNeed(new Need("Food", 10, -5.0, 0, "Essential")), "Price is negative");
+        assertTrue(needController.isInvalidNeed(new Need("Food", 10, 5.0, 2, "Essential")), "Invalid status");
+        assertFalse(needController.isInvalidNeed(new Need("Food", 10, 5.0, 0, "Essential")), "Valid need");
+    }
 }
