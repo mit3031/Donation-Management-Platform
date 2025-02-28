@@ -1,0 +1,283 @@
+package com.ufund.api.ufundapi;
+
+import com.ufund.api.NeedController;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.ufund.DAOs.NeedDAO;
+import com.ufund.Models.Need;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class NeedControllerTests {
+
+    @Mock
+    private NeedDAO needDAO;
+
+    @InjectMocks
+    private NeedController needController;
+
+    @BeforeEach
+    void setUp() {
+    }
+
+    /**
+     * Test the getNeed returns when a need existss
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetNeed_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        when(needDAO.getNeed("Food")).thenReturn(need1);
+
+        ResponseEntity<Need> response = needController.getNeed("Food");
+
+        assertEquals(200, response.getStatusCode());
+        assertEquals(need1, response.getBody());
+     }
+
+     /**
+     * Test the getNeed returns when it dosen't exist
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetNeed_Not_Found() throws Exception{
+        when(needDAO.getNeed("Nothing")).thenReturn(null);
+
+        ResponseEntity<Need> response = needController.getNeed("Nothing");
+
+        assertEquals(404, response.getStatusCode());
+        assertNull(response.getBody());
+     }
+
+     /**
+     * Test the getAllNeeds returns, when needs are found
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetALLNeeds_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
+        List<Need> needs = Arrays.asList(need1, need2);
+
+        when(needDAO.getAllNeeds()).thenReturn(needs);
+
+        ResponseEntity<List<Need>> response = needController.getAllNeeds();
+
+        assertEquals(200, response.getStatusCode());
+        assertEquals(needs, response.getBody());
+     }
+
+     /**
+     * Test the getAllNeeds returns, when needs are not found
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetALLNeeds_Not_Found() throws Exception{
+        when(needDAO.getAllNeeds()).thenReturn(List.of());
+
+        ResponseEntity<List<Need>> response = needController.getAllNeeds();
+
+        assertEquals(404, response.getStatusCode());
+        assertNull(response.getBody());
+     }
+
+
+
+    /**
+     * Test that searchNeeds returns matching needs when they exist.
+     * @throws Exception Throws an exception if the search fails.
+     * @Author Spencer Griebel
+     */
+    @Test
+    void testSearchNeeds_Success() throws Exception {
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
+        List<Need> needs = Arrays.asList(need1, need2);
+
+        when(needDAO.searchNeeds("Food")).thenReturn(needs);
+
+        ResponseEntity<List<Need>> response = needController.searchNeeds("Food");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(2, response.getBody().size());
+        verify(needDAO, times(1)).searchNeeds("Food");
+    }
+
+    /**
+     * Test that searchNeeds returns an empty list when no matches are found.
+     * @throws Exception Throws an exception if the search fails.
+     * @Author Spencer Griebel
+     */
+    @Test
+    void testSearchNeeds_NoResults() throws Exception {
+        when(needDAO.searchNeeds("NonExisting")).thenReturn(Collections.emptyList());
+
+        ResponseEntity<List<Need>> response = needController.searchNeeds("NonExisting");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(needDAO, times(1)).searchNeeds("NonExisting");
+    }
+
+    /**
+     * Test that searchNeeds returns an error when an exception occurs.
+     * @throws Exception Throws an exception if the search fails.
+     * @Author Spencer Griebel
+     */
+    @Test
+    void testSearchNeeds_Exception() throws Exception {
+        when(needDAO.searchNeeds("Error"))
+                .thenThrow(new JsonProcessingException("Test exception") {});
+
+        ResponseEntity<List<Need>> response = needController.searchNeeds("Error");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        verify(needDAO, times(1)).searchNeeds("Error");
+    }
+
+    // Test successful deletion of a need.
+    /**
+     * Test that deleteNeed successfully deletes a need when it exists.
+     * @throws Exception Throws an exception if the deletion fails.
+     * @Author Spencer Griebel
+     */
+    @Test
+    void testDeleteNeed_Success() throws Exception {
+        when(needDAO.deleteNeed("Food")).thenReturn(true);
+
+        ResponseEntity<Need> response = needController.deleteNeed("Food");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(needDAO, times(1)).deleteNeed("Food");
+    }
+
+    /**
+     * Test that deleteNeed returns NOT_FOUND when the need does not exist.
+     * @throws Exception Throws an exception if the deletion fails.
+     * @Author Spencer Griebel
+     */
+    @Test
+    void testDeleteNeed_NotFound() throws Exception {
+        when(needDAO.deleteNeed("Food")).thenReturn(false);
+
+        ResponseEntity<Need> response = needController.deleteNeed("Food");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(needDAO, times(1)).deleteNeed("Food");
+    }
+
+    /**
+     * Test that deleteNeed returns an error when an exception occurs.
+     * @throws Exception Throws an exception if the deletion fails.
+     * @Author Spencer Griebel
+     */
+    @Test
+    void testDeleteNeed_Exception() throws Exception {
+        when(needDAO.deleteNeed("Error")).thenThrow(new IOException("Test IO Exception"));
+
+        ResponseEntity<Need> response = needController.deleteNeed("Error");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        verify(needDAO, times(1)).deleteNeed("Error");
+    }
+
+    /**
+     * Test the createNeed function
+     * @throws Exception Throws an exception if the creation fails.
+     * @Author Gurshaan Bassi
+     */
+    @Test
+    @SuppressWarnings("deprecation")
+    void testCreateNeed() throws Exception {
+        Need need = new Need("Water", 5, 2.0, 0, "Essential");
+
+        when(needDAO.createNeed(need)).thenReturn(true);
+
+        ResponseEntity<Need> response = needController.createNeed(need);
+
+        assertEquals(200, response.getStatusCodeValue());
+        verify(needDAO, times(1)).createNeed(need);
+    }
+
+     /**
+     * Test that updateNeed successfully updates a need.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_Success() throws Exception {
+        Need testNeed = new Need("Food", 10, 5.0, 0, "Essential");
+        Need newNeed = new Need("Food",5,5.0,0,"Essential");
+        when(needDAO.updateNeed(newNeed)).thenReturn(true);
+
+        ResponseEntity<Need> response = needController.updateNeed(testNeed);
+       
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(needDAO, times(1)).updateNeed(newNeed);
+    }
+
+    /**
+     * Test that updateNeed returns 'not found' when the requested need does not exist.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_NotFound() throws Exception {
+        Need testNeed = new Need("Food", 10, 5.0, 0, "Essential");
+        Need newNeed = new Need("Vermillion", 10, 5.0, 0, "Essential");
+        when(needDAO.updateNeed(null)).thenReturn(false);
+        ResponseEntity<Need> response = needController.updateNeed(null);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(needDAO, times(1)).updateNeed(null);
+    }
+
+    /**
+     * Test that updateNeed throws an exception if there is an error.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_Exception() throws Exception {
+        when(needDAO.updateNeed(null)).thenThrow(new IOException("Test IO Exception"));
+
+        ResponseEntity<Need> response = needController.updateNeed(null);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assert verify(needDAO, times(1)).updateNeed(null);
+    }
+    
+     /**
+     * Test that the isInvalidNeed method detects and catches invald needs.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testIsInvalidNeed() {
+        assertTrue(needController.isInvalidNeed(new Need(null, 10, 5.0, 0, "Essential")), "Name is null");
+        assertTrue(needController.isInvalidNeed(new Need("", 10, 5.0, 0, "Essential")), "Name is empty");
+        assertTrue(needController.isInvalidNeed(new Need("Food",0, 5.0, 0, "Essential")), "Quantity is zero");
+        assertTrue(needController.isInvalidNeed(new Need("Food", 10, -5.0, 0, "Essential")), "Price is negative");
+        assertTrue(needController.isInvalidNeed(new Need("Food", 10, 5.0, 2, "Essential")), "Invalid status");
+        assertFalse(needController.isInvalidNeed(new Need("Food", 10, 5.0, 0, "Essential")), "Valid need");
+    }
+
+    
+}
