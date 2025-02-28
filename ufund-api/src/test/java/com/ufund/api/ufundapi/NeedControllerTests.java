@@ -36,6 +36,73 @@ public class NeedControllerTests {
     }
 
     /**
+     * Test the getNeed returns when a need existss
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetNeed_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        when(needDAO.getNeed("Food")).thenReturn(need1);
+
+        ResponseEntity<Need> response = needController.getNeed("Food");
+
+        assertEquals(200, response.getStatusCode());
+        assertEquals(need1, response.getBody());
+     }
+
+     /**
+     * Test the getNeed returns when it dosen't exist
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetNeed_Not_Found() throws Exception{
+        when(needDAO.getNeed("Nothing")).thenReturn(null);
+
+        ResponseEntity<Need> response = needController.getNeed("Nothing");
+
+        assertEquals(404, response.getStatusCode());
+        assertNull(response.getBody());
+     }
+
+     /**
+     * Test the getAllNeeds returns, when needs are found
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetALLNeeds_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
+        List<Need> needs = Arrays.asList(need1, need2);
+
+        when(needDAO.getAllNeeds()).thenReturn(needs);
+
+        ResponseEntity<List<Need>> response = needController.getAllNeeds();
+
+        assertEquals(200, response.getStatusCode());
+        assertEquals(needs, response.getBody());
+     }
+
+     /**
+     * Test the getAllNeeds returns, when needs are not found
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetALLNeeds_Not_Found() throws Exception{
+        when(needDAO.getAllNeeds()).thenReturn(List.of());
+
+        ResponseEntity<List<Need>> response = needController.getAllNeeds();
+
+        assertEquals(404, response.getStatusCode());
+        assertNull(response.getBody());
+     }
+
+
+
+    /**
      * Test that searchNeeds returns matching needs when they exist.
      * @throws Exception Throws an exception if the search fails.
      * @Author Spencer Griebel
@@ -211,4 +278,6 @@ public class NeedControllerTests {
         assertTrue(needController.isInvalidNeed(new Need("Food", 10, 5.0, 2, "Essential")), "Invalid status");
         assertFalse(needController.isInvalidNeed(new Need("Food", 10, 5.0, 0, "Essential")), "Valid need");
     }
+
+    
 }

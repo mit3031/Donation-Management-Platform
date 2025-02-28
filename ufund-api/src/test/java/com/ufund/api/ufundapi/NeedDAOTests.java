@@ -4,14 +4,18 @@ import com.ufund.DAOs.NeedDAO;
 import com.ufund.Models.Need;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
 public class NeedDAOTests {
 
@@ -29,6 +33,41 @@ public class NeedDAOTests {
         clearNeedsFile();
         clearTempNeedsFile();
     }
+
+/**
+     * Test the getAllNeeds returns, when a need exists
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetALLNeeds_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
+        List<Need> needs = Arrays.asList(need1, need2);
+
+        doReturn(needs).when(needDAO).getAllNeeds();
+        Need need = needDAO.getNeed("Food");
+
+        assertEquals("Food", need.getName());
+        assertNotNull(need);
+     }
+
+     /**
+     * Test the getAllNeeds returns, when a need does not exist
+     * @Author Marvynn Talusan
+     */ 
+
+     @Test
+     void testGetALLNeeds_Not_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
+        List<Need> needs = Arrays.asList(need1, need2);
+
+        doReturn(needs).when(needDAO).getAllNeeds();
+        Need need = needDAO.getNeed("WaterIsNotWet");
+
+        assertNull(need);
+     }
 
     /**
      * Clears the content of the Needs.txt file or creates it if it doesn't exist.
