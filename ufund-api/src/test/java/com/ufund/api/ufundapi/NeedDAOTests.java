@@ -173,4 +173,30 @@ public class NeedDAOTests {
 
         assertEquals(2, allNeeds.size());
     }
+    
+    /**
+     * Test that updateNeed successfully updates a need.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_Success() throws Exception {
+        Need need = new Need("Five", 3, 6.0, 0, "Essential");
+        assertTrue(needDAO.createNeed(need));
+        Need testNeed = new Need("Five",2,7.0,0,"Essential");
+        assertTrue(needDAO.updateNeed(testNeed));
+    }
+
+      /**
+     * Tests updateNeed returns with a requested need does not exist.
+     * @throws Exception Throws exception if the update fails.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testUpdateNeed_NotFound() throws Exception {
+        List<Need> allNeeds = needDAO.getAllNeeds();
+        assertTrue(allNeeds.isEmpty());
+        Need testNeed = new Need("Apple",2,7.0,0,"Essential");
+        assertFalse(needDAO.updateNeed(testNeed));
+    }
 }
