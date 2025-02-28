@@ -47,7 +47,7 @@ public class NeedControllerTests {
 
         ResponseEntity<Need> response = needController.getNeed("Food");
 
-        assertEquals(200, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(need1, response.getBody());
      }
 
@@ -62,7 +62,7 @@ public class NeedControllerTests {
 
         ResponseEntity<Need> response = needController.getNeed("Nothing");
 
-        assertEquals(404, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNull(response.getBody());
      }
 
@@ -81,7 +81,7 @@ public class NeedControllerTests {
 
         ResponseEntity<List<Need>> response = needController.getAllNeeds();
 
-        assertEquals(200, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(needs, response.getBody());
      }
 
@@ -96,7 +96,7 @@ public class NeedControllerTests {
 
         ResponseEntity<List<Need>> response = needController.getAllNeeds();
 
-        assertEquals(404, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNull(response.getBody());
      }
 
