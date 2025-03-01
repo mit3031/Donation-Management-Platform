@@ -71,6 +71,7 @@ public class NeedDAO {
                 return current;
             }
         }
+        // TODO: no results, return empty collection
         return null;
     }
 
@@ -84,6 +85,11 @@ public class NeedDAO {
     public  List<Need> searchNeeds(String searchTerm) throws JsonProcessingException, FileNotFoundException{
         List<Need> matches = new ArrayList<>();
         List<Need> needs = getAllNeeds();
+        // save way to process an empty string
+        // should return all needs
+        if (searchTerm == "") {
+            return needs;
+        }
         for(Need current : needs){
             if(current.getName().contains(searchTerm)){
                 matches.add(current);
@@ -122,9 +128,8 @@ public class NeedDAO {
      * 
      * @return True if the item was deleted, false if the item didn't exist and was not deleted
      */
-    public  Boolean deleteNeed(String needName)throws IOException{
+    public synchronized Boolean deleteNeed(String needName)throws IOException{
         if(getNeed(needName) != null){
-            
             File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
             File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt");
         

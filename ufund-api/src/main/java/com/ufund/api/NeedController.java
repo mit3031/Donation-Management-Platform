@@ -62,11 +62,8 @@ public class NeedController {
         LOG.info(" GET /needs");
         try{
             List<Need> needs = this.needDAO.getAllNeeds();
-            if(needs.isEmpty()){
-                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-            }else{
-                return new ResponseEntity<List<Need>>(needs,HttpStatus.OK);
-            }
+            // will return empty collection if no results
+            return new ResponseEntity<List<Need>>(needs,HttpStatus.OK); 
         }
         catch(JsonProcessingException j){
             LOG.severe(j.getMessage());
@@ -93,7 +90,7 @@ public class NeedController {
             if(need != null){
                 return new ResponseEntity<Need>(need,HttpStatus.OK);
             }else{
-                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);   // TODO: Make it return an empty collection
             }
         }
        catch(JsonProcessingException j){
@@ -156,8 +153,8 @@ public class NeedController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build(); 
         }
         try{
-            boolean novaia = this.needDAO.createNeed(need);
-            if(novaia){
+            boolean works = this.needDAO.createNeed(need);
+            if(works){
                 return new ResponseEntity<>(HttpStatus.OK);
             }else{
                 return new ResponseEntity<>(HttpStatus.valueOf(419));
