@@ -71,7 +71,9 @@ public class NeedDAO {
                 return current;
             }
         }
-        // TODO: no results, return empty collection
+        // needs is an array, i cannot return the array
+        // when it doesnt have the value, so we must make a
+        // new need that is empty and retrun that
         return null;
     }
 
@@ -175,7 +177,7 @@ public class NeedDAO {
      * 
      * @return True if the object was changed, false if the object doesnt exist already
      */
-    public  Boolean updateNeed(Need newNeed) throws IOException{
+    public synchronized Boolean updateNeed(Need newNeed) throws IOException{
         if(getNeed(newNeed.getName()) != null){
             deleteNeed(newNeed.getName());
             createNeed(newNeed);

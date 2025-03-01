@@ -1,7 +1,7 @@
 package com.ufund.api.ufundapi;
 
-import com.ufund.DAOs.NeedDAO;
-import com.ufund.Models.Need;
+import com.ufund.dao.NeedDAO;
+import com.ufund.models.Need;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
@@ -35,38 +35,36 @@ public class NeedDAOTests {
     }
 
 /**
-     * Test the getAllNeeds returns, when a need exists
+     * Test getNeeds: when a need exists, we should return the need
      * @Author Marvynn Talusan
+     * @author Aidan Mayes Poduslo
      */ 
-
      @Test
-     void testGetALLNeeds_Found() throws Exception{
-        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
-        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
-        List<Need> needs = Arrays.asList(need1, need2);
+     void testGetNeed_Found() throws Exception{
+        // Setup
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        
+        // Invoke
+        assertTrue(needDAO.createNeed(need));           
 
-        doReturn(needs).when(needDAO).getAllNeeds();
-        Need need = needDAO.getNeed("Food");
-
-        assertEquals("Food", need.getName());
+        // Analyze
+        assertEquals("Food", needDAO.getNeed("Food").getName());
         assertNotNull(need);
      }
 
      /**
-     * Test the getAllNeeds returns, when a need does not exist
+     * Test the getNeed returns, when the need does not exist
      * @Author Marvynn Talusan
+     * @author Aidan Mayes Poduslo
      */ 
-
      @Test
-     void testGetALLNeeds_Not_Found() throws Exception{
-        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
-        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
-        List<Need> needs = Arrays.asList(need1, need2);
+     void testGetNeed_Not_Found() throws Exception{
+        // Setup
+        
+        // Invoke          
 
-        doReturn(needs).when(needDAO).getAllNeeds();
-        Need need = needDAO.getNeed("WaterIsNotWet");
-
-        assertNull(need);
+        // Analyze
+        assertEquals(null, needDAO.getNeed("Food"));
      }
 
     /**
