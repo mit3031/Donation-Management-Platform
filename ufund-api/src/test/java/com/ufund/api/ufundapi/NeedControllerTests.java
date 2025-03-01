@@ -2,8 +2,8 @@ package com.ufund.api.ufundapi;
 
 import com.ufund.api.NeedController;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.ufund.DAOs.NeedDAO;
-import com.ufund.Models.Need;
+import com.ufund.dao.NeedDAO;
+import com.ufund.models.Need;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
