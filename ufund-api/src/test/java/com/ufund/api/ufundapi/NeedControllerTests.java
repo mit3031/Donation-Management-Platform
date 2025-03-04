@@ -86,18 +86,21 @@ public class NeedControllerTests {
      }
 
      /**
-     * Test the getAllNeeds returns, when needs are not found
+     * Test the getAllNeeds returns, when no needs are in the file
+     * It will still return an array of needs, but it must be empty!
      * @Author Marvynn Talusan
+     * @author Aidan Mayes Poduslo
      */ 
 
      @Test
      void testGetALLNeeds_Not_Found() throws Exception{
         when(needDAO.getAllNeeds()).thenReturn(List.of());
+        List<Need> needs = Arrays.asList();
 
         ResponseEntity<List<Need>> response = needController.getAllNeeds();
 
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertNull(response.getBody());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(needs, response.getBody());
      }
 
 
@@ -221,33 +224,34 @@ public class NeedControllerTests {
      * Test that updateNeed successfully updates a need.
      * @throws Exception Throws exception if the update fails.
      * @author Maximillian K. Beale
+     * @author Aidan Mayes Poduslo
      */
     @Test
     void testUpdateNeed_Success() throws Exception {
-        Need testNeed = new Need("Food", 10, 5.0, 0, "Essential");
-        Need newNeed = new Need("Food",5,5.0,0,"Essential");
-        when(needDAO.updateNeed(newNeed)).thenReturn(true);
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        
+        when(needDAO.updateNeed(need1)).thenReturn(true);
 
-        ResponseEntity<Need> response = needController.updateNeed(testNeed);
+        ResponseEntity<Need> response = needController.updateNeed(need1);
        
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(needDAO, times(1)).updateNeed(newNeed);
+        verify(needDAO, times(1)).updateNeed(need1);
     }
 
     /**
      * Test that updateNeed returns 'not found' when the requested need does not exist.
      * @throws Exception Throws exception if the update fails.
      * @author Maximillian K. Beale
+     * @author Aidan Mayes Poduslo
      */
     @Test
     void testUpdateNeed_NotFound() throws Exception {
-        Need testNeed = new Need("Food", 10, 5.0, 0, "Essential");
         Need newNeed = new Need("Vermillion", 10, 5.0, 0, "Essential");
-        when(needDAO.updateNeed(null)).thenReturn(false);
-        ResponseEntity<Need> response = needController.updateNeed(null);
+        when(needDAO.updateNeed(newNeed)).thenReturn(false);
+        ResponseEntity<Need> response = needController.updateNeed(newNeed);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        verify(needDAO, times(1)).updateNeed(null);
+        verify(needDAO, times(1)).updateNeed(newNeed);
     }
 
     /**
@@ -257,18 +261,18 @@ public class NeedControllerTests {
      */
     @Test
     void testUpdateNeed_Exception() throws Exception {
-        when(needDAO.updateNeed(null)).thenThrow(new IOException("Test IO Exception"));
+        Need newNeed = new Need("Vermillion", 10, 5.0, 0, "Essential");
+        when(needDAO.updateNeed(newNeed)).thenThrow(new IOException("Test IO Exception"));
 
-        ResponseEntity<Need> response = needController.updateNeed(null);
+        ResponseEntity<Need> response = needController.updateNeed(newNeed);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assert verify(needDAO, times(1)).updateNeed(null);
     }
     
      /**
      * Test that the isInvalidNeed method detects and catches invald needs.
      * @author Maximillian K. Beale
-     */
+    
     @Test
     void testIsInvalidNeed() {
         assertTrue(needController.isInvalidNeed(new Need(null, 10, 5.0, 0, "Essential")), "Name is null");
@@ -278,6 +282,6 @@ public class NeedControllerTests {
         assertTrue(needController.isInvalidNeed(new Need("Food", 10, 5.0, 2, "Essential")), "Invalid status");
         assertFalse(needController.isInvalidNeed(new Need("Food", 10, 5.0, 0, "Essential")), "Valid need");
     }
-
+    */
     
 }

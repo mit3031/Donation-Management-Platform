@@ -90,6 +90,7 @@ public class NeedController {
             if(need != null){
                 return new ResponseEntity<Need>(need,HttpStatus.OK);
             }else{
+                // return new ResponseEntity<>(need, HttpStatus.NOT_FOUND);
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);   // TODO: Make it return an empty collection
             }
         }
@@ -119,6 +120,7 @@ public class NeedController {
         try{
             List<Need> need = this.needDAO.searchNeeds(name);
             if(need.isEmpty()){
+                // return new ResponseEntity<>(need, HttpStatus.NOT_FOUND); TODO: MAKE REAL
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }else{
                 return new ResponseEntity<List<Need>>(need,HttpStatus.OK);
@@ -234,7 +236,7 @@ public class NeedController {
      * and none are null or "", otherwise return false.
      */
     private boolean isInvalidNeed(Need need) {
-        return need.getName() == null || need.getName().trim().isEmpty()
+        return need == null ||need.getName() == null || need.getName().trim().isEmpty()
                 || need.getCategory() == null || need.getCategory().trim().isEmpty()
                 || need.getQuantity() <= 0
                 || need.getPrice() <= 0
