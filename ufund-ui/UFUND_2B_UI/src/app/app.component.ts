@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { NeedComponent } from './need/need.component';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,5 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'Team_2b_or_not_2b';
+  test = "test!";
 }

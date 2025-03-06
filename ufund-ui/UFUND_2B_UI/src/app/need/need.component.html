@@ -1,11 +1,11 @@
-<h2>{{need.name | uppercase }}</h2>
-<div><span>id:</span>{{need.id}}</div>
-<div><span>name:</span>{{need.name}}</div>
-<div><span>quantity:</span>{{need.quantity}}</div>
-<div><span>status:</span>{{need.status}}</div>
-<div><span>category:</span>{{need.category}}</div>
+<h2>NeedsList!</h2>
 
-<div>
-    <label for="name">Need name: </label>
-    <input id="name" [(ngModel)]="need.name" placeholder="name">
-</div>
+<ul class="need">
+    <li *ngFor="let need of needs">
+        <button type="button" (click)="onSelect(need)" [class.selected]="need === selectedNeed">
+            <span class="name">{{need.name}}</span>
+        </button>
+    </li>
+</ul>
+
+<app-need-details [need]="selectedNeed"></app-need-details>
