@@ -2,10 +2,8 @@
 
 <ul class="need">
     <li *ngFor="let need of needs">
-        <button type="button" (click)="onSelect(need)" [class.selected]="need === selectedNeed">
-            <span class="name">{{need.name}}</span>
-        </button>
+        <a routerLink="/cupboard/{{need.id}}">
+            {{need.name}} /cupboard/{{need.id}}
+        </a>
     </li>
 </ul>
-
-<app-need-details [need]="selectedNeed"></app-need-details>

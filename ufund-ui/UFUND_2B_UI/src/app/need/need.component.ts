@@ -3,7 +3,7 @@ import {FormsModule} from '@angular/forms';
 import { Need } from '../need';
 import { NgFor, NgIf, UpperCasePipe } from '@angular/common';
 import { NeedService } from '../need.service';
-
+import { LogService } from '../log.service';
 
 @Component({
   selector: 'app-need',
@@ -17,10 +17,12 @@ export class NeedComponent implements OnInit {
 
   needs: Need[] = [];  // Needs is a Need[] type that is empty  
 
-  constructor(private needService: NeedService) {}
+  constructor(private needService: NeedService, 
+    private logService: LogService) {}
 
   onSelect(need: Need): void {
     this.selectedNeed = need;
+    this.logService.add(`NeedComponent: Selected need with id:${need.id} and name:${need.name}`);
   }
 
   ngOnInit(): void {
@@ -29,6 +31,7 @@ export class NeedComponent implements OnInit {
 
   getNeeds(): void {
     this.needService.getNeeds().subscribe(needs => this.needs = needs); 
+    this.logService.add(`NeedComponent: Subscribed to getNeeds`);
   }
 }
 

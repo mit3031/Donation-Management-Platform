@@ -2,16 +2,59 @@ import { Injectable } from '@angular/core';
 import { Need } from './need';
 import { NEEDS } from './mock_needs';
 import { Observable, of } from 'rxjs';
+import { LogService } from './log.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { catchError, map, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 
 export class NeedService {
-  constructor() {}
 
+  constructor(
+    private logService: LogService,
+    private http: HttpClient ) {}
+
+  private cupboardURL = 'http://localhost:8080/needs';
+/**
   getNeeds(): Observable<Need[]> {
     const needs = of(NEEDS);
+    this.log('NeedService: obtained need list');
     return needs; // will be connected to backend here, allows independence
+  }
+*/
+// TODO: SUPPORTS MORE PARAMETERS FOR SEARCHING
+  getNeeds(): Observable<Need[]> {
+    return this.http.get<Need[]>(this.cupboardURL)
+    .pipe(
+      tap(_ => this.log('obtained need list')),
+      catchError(this.handleError<Need[]>('getNeeds', []))
+    );
+  }
+
+
+
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
+
+      console.error(error);
+      this.log(`${operation} failed with message ${error.message}`);
+    
+      return of(result as T); // empty result to 'let the app keep running'
+    }
+  }
+
+  private log(message: string) {
+    this.logService.add(`NeedService: ${message}`)
+  }
+
+  getNeed(id: number): Observable<Need> {
+    const URL = this.cupboardURL + '/' + id;
+    console.log(URL)
+    return this.http.get<Need>(URL).pipe(
+      tap(_ => this.log(`NeedService: obtained need with id=${id}`)),
+      catchError(this.handleError<Need>(`getNeed id:${id}`))
+    );
   }
 }

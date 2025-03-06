@@ -5,17 +5,23 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NeedComponent } from './need/need.component';
 import { NeedDetailsComponent } from './need-details/need-details.component';
+import { LoggerComponent } from './logger/logger.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
+import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   declarations: [
     AppComponent,
     NeedComponent,
-    NeedDetailsComponent
+    NeedDetailsComponent,
+    LoggerComponent,
+    DashboardComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     FormsModule,
+    HttpClientModule
   ],
   providers: [],
   bootstrap: [AppComponent]

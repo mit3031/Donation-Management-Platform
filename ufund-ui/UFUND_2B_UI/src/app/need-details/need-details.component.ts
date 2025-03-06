@@ -1,5 +1,9 @@
 import { Component, Input } from '@angular/core';
 import { Need } from '../need';
+import { ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
+import { NeedService } from '../need.service';
+import { OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-need-details',
@@ -7,6 +11,26 @@ import { Need } from '../need';
   templateUrl: './need-details.component.html',
   styleUrl: './need-details.component.css'
 })
-export class NeedDetailsComponent {
+export class NeedDetailsComponent implements OnInit {
+
+  constructor(
+    private route: ActivatedRoute, // route: id
+    private needService: NeedService, // need data
+    private location: Location  // browser
+  ) {}
+
+  ngOnInit(): void {
+    this.getNeed();
+  }
+
+  getNeed(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.needService.getNeed(id).subscribe(need => this.need = need);
+  }
+
+  goBack(): void {
+    this.location.back();
+  }
+
   @Input() need?: Need;
 }

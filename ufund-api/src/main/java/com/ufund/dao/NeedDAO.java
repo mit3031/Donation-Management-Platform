@@ -43,7 +43,7 @@ public class NeedDAO {
      */
     public  List<Need> getAllNeeds() throws JsonProcessingException, FileNotFoundException{
         List<Need> needs = new ArrayList<>();
-        File myObj = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
+        File myObj = new File("data/Needs.txt");
 
         Scanner myReader = new Scanner(myObj);
         while(myReader.hasNextLine() ){
@@ -109,7 +109,7 @@ public class NeedDAO {
      */
     public  Boolean createNeed(Need newNeed) throws IOException{
         if(getNeed(newNeed.getName()) == null){
-            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt", true));
+            Writer output = new BufferedWriter(new FileWriter("data/Needs.txt", true));
             String needJson = this.objectMapper.writeValueAsString(newNeed);
 
             output.append("\n");
@@ -132,8 +132,8 @@ public class NeedDAO {
      */
     public synchronized Boolean deleteNeed(String needName)throws IOException{
         if(getNeed(needName) != null){
-            File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
-            File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt");
+            File existing = new File("data/Needs.txt");
+            File updated = new File("data/TempNeeds.txt");
         
             BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
             Scanner myReader = new Scanner(existing);

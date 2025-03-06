@@ -57,6 +57,7 @@ public class NeedController {
      * @return Response entity object containing a list of every 
      * {@link Need need} object in the system or an empty list if there are none
      */
+    // TODO: GETALLNEEDS HANDLES ALL SEARCHING!
     @GetMapping("")
     public ResponseEntity<List<Need>> getAllNeeds() {
         LOG.info(" GET /needs");
