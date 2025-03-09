@@ -20,8 +20,8 @@ import static org.mockito.Mockito.when;
 public class NeedDAOTests {
 
     private NeedDAO needDAO;
-    private final String filePath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt";
-    private final String tempFilePath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt";
+    private final String filePath = "data/Needs.txt";
+    private final String tempFilePath = "data/TempNeeds.txt";
 
     /**
      * Sets up the test environment by initializing the NeedDAO and clearing the Needs.txt file.
@@ -92,19 +92,19 @@ public class NeedDAOTests {
     }
 
     /**
-     * Test that searchNeeds returns matching needs when they exist.
+     * Test that GetNeeds returns matching needs when they exist.
      * @throws Exception Throws an exception if the search fails.
      * @Author Spencer Griebel
      */
     @Test
-    void testSearchNeeds_Success() throws Exception {
+    void testGetNeeds_Success() throws Exception {
         Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
         Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
         
         assertTrue(needDAO.createNeed(need1));
         assertTrue(needDAO.createNeed(need2));
 
-        List<Need> result = needDAO.searchNeeds("Food");
+        List<Need> result = needDAO.getNeeds("Food");
 
         assertEquals(2, result.size());
         assertTrue(result.stream().anyMatch(n -> n.getName().equals("Food")));
@@ -112,16 +112,16 @@ public class NeedDAOTests {
     }
 
     /**
-     * Test that searchNeeds returns an empty list when no matches are found.
+     * Test that GetNeeds returns an empty list when no matches are found.
      * @throws Exception Throws an exception if the search fails.
      * @Author Spencer Griebel
      */
     @Test
-    void testSearchNeeds_NoMatch() throws Exception {
+    void testGetNeeds_NoMatch() throws Exception {
         Need need1 = new Need("Water", 5, 2.0, 0, "Essential");
         needDAO.createNeed(need1);
 
-        List<Need> result = needDAO.searchNeeds("Food");
+        List<Need> result = needDAO.getNeeds("Food");
 
         assertTrue(result.isEmpty());
     }
@@ -159,7 +159,7 @@ public class NeedDAOTests {
         assertTrue(needDAO.deleteNeed("Food"));
 
         // Check that "Food" is removed but the other needs remain.
-        List<Need> remaining = needDAO.getAllNeeds();
+        List<Need> remaining = needDAO.getNeeds("");
         assertFalse(remaining.stream().anyMatch(n -> n.getName().equals("Food")));
         assertTrue(remaining.stream().anyMatch(n -> n.getName().equals("Water")));
         assertTrue(remaining.stream().anyMatch(n -> n.getName().equals("Shelter")));
@@ -173,7 +173,7 @@ public class NeedDAOTests {
     @Test
     void testDeleteNeed_NotFound() throws Exception {
         // Ensure file is empty.
-        List<Need> allNeeds = needDAO.getAllNeeds();
+        List<Need> allNeeds = needDAO.getNeeds("");
         assertTrue(allNeeds.isEmpty());
 
         // Try to delete a need that does not exist.
@@ -206,7 +206,7 @@ public class NeedDAOTests {
         needDAO.createNeed(new Need("Water", 5, 2.0, 0, "Essential"));
         needDAO.createNeed(new Need("Food", 10, 5.0, 0, "Essential"));
 
-        List<Need> allNeeds = needDAO.getAllNeeds();
+        List<Need> allNeeds = needDAO.getNeeds("");
 
         assertEquals(2, allNeeds.size());
     }
@@ -231,7 +231,7 @@ public class NeedDAOTests {
      */
     @Test
     void testUpdateNeed_NotFound() throws Exception {
-        List<Need> allNeeds = needDAO.getAllNeeds();
+        List<Need> allNeeds = needDAO.getNeeds("");
         assertTrue(allNeeds.isEmpty());
         Need testNeed = new Need("Apple",2,7.0,0,"Essential");
         assertFalse(needDAO.updateNeed(testNeed));
