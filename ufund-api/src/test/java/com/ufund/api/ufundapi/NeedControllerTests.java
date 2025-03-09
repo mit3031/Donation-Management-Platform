@@ -36,7 +36,7 @@ public class NeedControllerTests {
     }
 
     /**
-     * Test the getNeed returns when a need existss
+    * Test the getNeed returns when a need existss
      * @Author Marvynn Talusan
      */ 
 
@@ -67,37 +67,21 @@ public class NeedControllerTests {
      }
 
      /**
-     * Test the getAllNeeds returns, when needs are found
-     * @Author Marvynn Talusan
-     */ 
-
-     @Test
-     void testGetALLNeeds_Found() throws Exception{
-        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
-        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
-        List<Need> needs = Arrays.asList(need1, need2);
-
-        when(needDAO.getAllNeeds()).thenReturn(needs);
-
-        ResponseEntity<List<Need>> response = needController.getAllNeeds();
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(needs, response.getBody());
-     }
-
-     /**
-     * Test the getAllNeeds returns, when no needs are in the file
-     * It will still return an array of needs, but it must be empty!
+     * Test that getNeeds returns an array of needs
+     * when needs are present
      * @Author Marvynn Talusan
      * @author Aidan Mayes Poduslo
      */ 
 
      @Test
-     void testGetALLNeeds_Not_Found() throws Exception{
-        when(needDAO.getAllNeeds()).thenReturn(List.of());
-        List<Need> needs = Arrays.asList();
+     void testgetNeeds_Found() throws Exception{
+        Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
+        Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
+        List<Need> needs = Arrays.asList(need1, need2);
 
-        ResponseEntity<List<Need>> response = needController.getAllNeeds();
+        when(needDAO.getNeeds("")).thenReturn(needs);
+
+        ResponseEntity<List<Need>> response = needController.getNeeds("");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(needs, response.getBody());
@@ -106,54 +90,55 @@ public class NeedControllerTests {
 
 
     /**
-     * Test that searchNeeds returns matching needs when they exist.
+     * Test that GetNeeds returns matching needs when they exist.
      * @throws Exception Throws an exception if the search fails.
      * @Author Spencer Griebel
      */
     @Test
-    void testSearchNeeds_Success() throws Exception {
+    void testGetNeeds_Success() throws Exception {
         Need need1 = new Need("Food", 10, 5.0, 0, "Essential");
         Need need2 = new Need("Food Supplies", 20, 3.0, 0, "Essential");
         List<Need> needs = Arrays.asList(need1, need2);
 
-        when(needDAO.searchNeeds("Food")).thenReturn(needs);
+        when(needDAO.getNeeds("Food")).thenReturn(needs);
 
-        ResponseEntity<List<Need>> response = needController.searchNeeds("Food");
+        ResponseEntity<List<Need>> response = needController.getNeeds("Food");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(2, response.getBody().size());
-        verify(needDAO, times(1)).searchNeeds("Food");
+        verify(needDAO, times(1)).getNeeds("Food");
     }
 
     /**
-     * Test that searchNeeds returns an empty list when no matches are found.
+     * Test that GetNeeds returns an empty list when no matches are found.
      * @throws Exception Throws an exception if the search fails.
      * @Author Spencer Griebel
      */
     @Test
-    void testSearchNeeds_NoResults() throws Exception {
-        when(needDAO.searchNeeds("NonExisting")).thenReturn(Collections.emptyList());
+    void testGetNeeds_NoResults() throws Exception {
+        when(needDAO.getNeeds("NonExisting")).thenReturn(Collections.emptyList());
 
-        ResponseEntity<List<Need>> response = needController.searchNeeds("NonExisting");
-
+        ResponseEntity<List<Need>> response = needController.getNeeds("NonExisting");
+        
+        // TODO: DO WE WANT A DIFFERENT STATUS CODE IF NO MATCHES FOUND?
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        verify(needDAO, times(1)).searchNeeds("NonExisting");
+        verify(needDAO, times(1)).getNeeds("NonExisting");
     }
 
     /**
-     * Test that searchNeeds returns an error when an exception occurs.
+     * Test that GetNeeds returns an error when an exception occurs.
      * @throws Exception Throws an exception if the search fails.
      * @Author Spencer Griebel
      */
     @Test
-    void testSearchNeeds_Exception() throws Exception {
-        when(needDAO.searchNeeds("Error"))
+    void testGetNeeds_Exception() throws Exception {
+        when(needDAO.getNeeds("Error"))
                 .thenThrow(new JsonProcessingException("Test exception") {});
 
-        ResponseEntity<List<Need>> response = needController.searchNeeds("Error");
+        ResponseEntity<List<Need>> response = needController.getNeeds("Error");
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        verify(needDAO, times(1)).searchNeeds("Error");
+        verify(needDAO, times(1)).getNeeds("Error");
     }
 
     // Test successful deletion of a need.
