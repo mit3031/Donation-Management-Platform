@@ -6,3 +6,6 @@
 {"name":"spung","quantity":1,"price":3.0,"status":1,"category":"money"}
 {"name":"spung","quantity":1,"price":3.0,"status":1,"category":"money"}
 {"name":"SPung2","quantity":1,"price":3.0,"status":1,"category":"money"}
+
+
+{"name":"cool20","quantity":1,"price":3.0,"status":1,"category":"true!"}
