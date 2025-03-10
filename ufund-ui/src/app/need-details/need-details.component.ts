@@ -24,8 +24,8 @@ export class NeedDetailsComponent implements OnInit {
   }
 
   getNeed(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.needService.getNeed(id).subscribe(need => this.need = need);
+    const name = String(this.route.snapshot.paramMap.get('id'));
+    this.needService.getNeed(name).subscribe(need => this.need = need);
   }
 
   goBack(): void {
