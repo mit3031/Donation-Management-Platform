@@ -25,8 +25,10 @@ export class NeedService {
   }
 */
 // TODO: SUPPORTS MORE PARAMETERS FOR SEARCHING
+
+
   getNeeds(): Observable<Need[]> {
-    return this.http.get<Need[]>(this.cupboardURL)
+    return this.http.get<Need[]>(this.cupboardURL + "/?name=")
     .pipe(
       tap(_ => this.log('obtained need list')),
       catchError(this.handleError<Need[]>('getNeeds', []))
@@ -49,12 +51,12 @@ export class NeedService {
     this.logService.add(`NeedService: ${message}`)
   }
 
-  getNeed(id: number): Observable<Need> {
-    const URL = this.cupboardURL + '/' + id;
+  getNeed(name: String): Observable<Need> {
+    const URL = this.cupboardURL + '/' + name;
     console.log(URL)
     return this.http.get<Need>(URL).pipe(
-      tap(_ => this.log(`NeedService: obtained need with id=${id}`)),
-      catchError(this.handleError<Need>(`getNeed id:${id}`))
+      tap(_ => this.log(`NeedService: obtained need with name=${name}`)),
+      catchError(this.handleError<Need>(`getNeed name:${name}`))
     );
   }
 }
