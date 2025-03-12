@@ -26,13 +26,14 @@ export class NeedComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.getNeeds();
+    this.getNeeds("");
   }
 
-  getNeeds(): void {
-    this.needService.getNeeds().subscribe(needs => this.needs = needs); 
-    this.logService.add(`NeedComponent: Subscribed to getNeeds`);
+  getNeeds(name: String): void {
+    this.needService.getNeeds(name).subscribe(needs => this.needs = needs); 
+    this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
+
 }
 
 /*

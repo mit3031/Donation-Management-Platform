@@ -17,24 +17,14 @@ export class NeedService {
     private http: HttpClient ) {}
 
   private cupboardURL = 'http://localhost:8080/needs';
-/**
-  getNeeds(): Observable<Need[]> {
-    const needs = of(NEEDS);
-    this.log('NeedService: obtained need list');
-    return needs; // will be connected to backend here, allows independence
-  }
-*/
-// TODO: SUPPORTS MORE PARAMETERS FOR SEARCHING
 
-
-  getNeeds(): Observable<Need[]> {
-    return this.http.get<Need[]>(this.cupboardURL + "/?name=")
+  getNeeds(name: String): Observable<Need[]> {
+    return this.http.get<Need[]>(this.cupboardURL + "/?name=" + name)
     .pipe(
       tap(_ => this.log('obtained need list')),
       catchError(this.handleError<Need[]>('getNeeds', []))
     );
   }
-
 
 
   private handleError<T>(operation = 'operation', result?: T) {

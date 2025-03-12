@@ -1,4 +1,7 @@
-<h2>NeedsList!</h2>
+<h2>Cupboard!</h2>
+
+<label for="search-box">Search for a Need:</label>
+<input #searchBox id="search-box" (input)="getNeeds(searchBox.value)"/>
 
 <ul class="need">
     <li *ngFor="let need of needs">
@@ -8,4 +11,7 @@
     </li>
 </ul>
 
-<label *ngIf="needs.length==0">There are no needs in the cupboard!</label>
+    <ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">There are no needs in the cupboard</ng-template>
+        
+    <div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
+    
