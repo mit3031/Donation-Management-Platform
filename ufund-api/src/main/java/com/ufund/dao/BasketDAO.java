@@ -1,0 +1,301 @@
+package com.ufund.dao;
+
+import java.io.File;  // Import the File class
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.Writer;
+
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import com.ufund.models.*;
+
+@Component
+public class BasketDAO {
+    private ObjectMapper objectMapper;
+    private Need needObject;
+    private File needList = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
+    private File basketList = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt");
+
+    public BasketDAO(){
+        this.objectMapper = new ObjectMapper();
+        this.needObject = new Need();
+    }
+
+    /**
+     * Displays all current Funding Baskets located in Baskets.txt
+     * @return a list of Funding Baskets in Baskets.txt
+     * @throws JsonProcessingException
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public List<Basket> getAllBaskets() throws JsonProcessingException, IOException{
+        //set-up
+        List<Basket> baskets = new ArrayList<>();
+        //File basket = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt");
+        Scanner read = new Scanner(basketList);
+        //iterates through each line in Baskets.txt 
+        //and converts valid lines into Basket objects
+        while(read.hasNextLine()){
+            String data = read.nextLine();
+            if(data!=""){
+                Basket readBasket = this.objectMapper.readValue(data,Basket.class);
+                baskets.add(readBasket);
+            }
+        }
+        read.close();
+        return baskets;
+    }
+
+    /**
+     * Takes a helperID and attempts to locate that helper's basket.
+     * @param helperID we want to find.
+     * @return the corresponding Basket or null if the helperID is not found.
+     * @throws JsonProcessingException
+     * @throws IOException
+     */
+    public Basket getBasket(int helperID) throws JsonProcessingException, IOException{
+        List<Basket> baskets = getAllBaskets();
+        //iterates through every valid line in Baskets.txt
+        //and compares the helperIDs with the provided helperID
+        for(Basket current:baskets){
+            if(current.getHelperID()==helperID){
+                return current;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Get all Needs in Funding Basket.
+     * Iterates through the Need IDs/ Names and pulls the full Need.
+     * @param helperID of the basket containing the needs we wish to see.
+     * @return a list of every need in the funding basket.
+     * @throws JsonProcessingException
+     * @author Maximillian K. Beale
+     */
+    public List<Need> getBasketNeeds(int helperID) throws JsonProcessingException, IOException{
+        //set-up
+        List<Need> needs = new ArrayList<>();
+        List<String> basketNeeds = getBasket(helperID).getNeedIDs(); //String list of need names
+        //iterate through String List, convert to Need object, and add to Need List
+        for(String needID:basketNeeds){
+            needs.add(getNeed(needID));
+        }
+        return needs;
+
+    }
+
+    /**
+     * Returns a String List of all the Need IDs/ Names within a specified Basket.
+     * @param helperID
+     * @return String List of all Need IDs/ Names within a specified Basket.
+     * @throws JsonProcessingException
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public List<String> getAllNeedIDs(int helperID) throws JsonProcessingException, IOException{
+        return getBasket(helperID).getNeedIDs();
+    }
+    
+    /**
+     * Internal function used to convert Need IDs into Need Objects.
+     * @param needID
+     * @return Full Need Object of the specified Need ID
+     * @throws JsonProcessingException
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public Need getNeed(String needID) throws JsonProcessingException, IOException{
+        //set-up
+        Scanner read = new Scanner(needList);
+        //iterate thru needs until we find the right one
+        while(read.hasNextLine()){
+            String data = read.nextLine();
+            if(data!=""){
+                Need needObj = this.objectMapper.readValue(data,Need.class);
+                if(needObj.getName().equals(needID)){
+                    read.close();
+                    return needObj;
+                }
+            }
+        }
+        //if the need does not exist, return null
+        read.close();
+        return null;
+    }
+
+    /**
+     * Search thru all of the created baskets.
+     * @param helperID
+     * @return basket with the matching Helper ID, returns empty List if there are no matches.
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public List<Basket> searchBaskets(int helperID)throws IOException{
+        //set-up
+        List<Basket> baskets = getAllBaskets();
+        List<Basket> search = new ArrayList<>();
+        //iterates thru every basket and adds baskets whose helperID matches into a Basket List
+        for(Basket basket : baskets){
+            if(basket.getHelperID()==helperID){
+                search.add(basket);
+            }
+        }
+        return search;
+    }
+
+    /**
+     * Search thru all needs within a given basket
+     * @param helperID
+     * @param searchTerm
+     * @return a list of Need Objects pertaining to the search, returns empty List if there are no matches.
+     * @throws JsonProcessingException
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public List<Need> searchNeeds(int helperID, String searchTerm) throws JsonProcessingException, IOException{
+        //set-up
+        List<Need> needs = getBasketNeeds(helperID);
+        List<Need> search = new ArrayList<>();
+        //check for empty search
+        if(searchTerm==""){
+            return needs;
+        }
+        //iterate thru every need within specified basket 
+        //and adds needs whose Need ID matches the search criteria into list
+        for(Need need : needs){
+            if(need.getName().contains(searchTerm)){
+                search.add(need);
+            }
+        }
+        return search;
+    }
+
+    /**
+     * Creates a basket.
+     * @param newBasket
+     * @return True if the creation was successful, otherwise False
+     * @throws IOException
+     * @author Maximillian K. Beale
+     * @author
+     */
+    public Boolean addBasket(Basket newBasket) throws IOException{
+        if(getBasket(newBasket.getHelperID())==null){
+            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt"));
+            String basketJson = this.objectMapper.writeValueAsString(newBasket);
+            output.append("\n");
+            output.append(basketJson);
+            output.close();
+            return true;
+        }
+        return false;
+    }
+    
+    /**
+     * Deletes the line in the Baskets.txt file where the name of the {@linkplain Basket basket} matches the passed name
+     * @param helperID
+     * @return True if the the basket was deleted, otherwise False
+     * @throws IOException
+     * @author Maximillian K. Beale
+     * @author
+     */
+    public Boolean deleteBasket(int helperID) throws IOException{
+        if(getBasket(helperID) != null){
+            //files
+            File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt");
+            File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempBaskets.txt");
+            //set-up
+            BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
+            Scanner myReader = new Scanner(existing);
+            //converts Json Bakset into Bakset object and compares the Helper IDs. On match, it omits line with Json Basket 
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                if(data != ""){
+                    Basket readNeed = this.objectMapper.readValue(data, Basket.class);
+                    if (!(readNeed.getHelperID()==(helperID))) {
+                        output.write("\n" + data);
+                    }  
+                }
+            }
+            //close writers and readers
+            myReader.close();
+            output.close();
+            //check for errors in deleting Baskets.txt
+            if (!existing.delete()) {
+                System.err.println("Failed to delete Baskets.txt");
+                return false;
+            }
+            //checks for errors in renaming TempBaskets.txt to Baskets.txt
+            if (!updated.renameTo(existing)) {
+                return false;
+            }
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    /**
+     * Adds a need into an existing basket.
+     * @param helperID
+     * @param needID
+     * @return True if the addition was successful, otherwise False
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public Boolean addNeed(int helperID, String needID) throws IOException{
+        //Set-up
+        Basket basket = getBasket(helperID);
+        //checks if basket exists
+        if(!basket.equals(null)){
+            List<String> needs = getBasket(helperID).getNeedIDs();
+            needs.add(needID); //adds Need ID to List of Need IDs
+            Basket updated = new Basket(helperID, needs);
+            deleteBasket(helperID); //deletes old basket
+            addBasket(updated); //re-adds updated basket
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Removes a need from an existing basket.
+     * @param helperID
+     * @param needID
+     * @return True if the removal was successful, otherwise False
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public Boolean removeNeed(int helperID, String needID) throws IOException{
+        Basket basket = getBasket(helperID);
+        //checks if basket exists
+        if(!basket.equals(null)){
+            List<String> needs = getBasket(helperID).getNeedIDs();
+            //checks if basket is empty
+            if(!needs.isEmpty()){
+                needs.remove(needID);
+                Basket updated = new Basket(helperID, needs);
+                deleteBasket(helperID); //deletes old basket
+                addBasket(updated); //re-adds updated basket
+                return true;
+            }
+        }
+        return false;
+    }
+}

@@ -11,40 +11,39 @@
  
  public class Basket {
  
-     /** The list of IDs pointing to actual Need objects. */
-     private List<Integer> needIDs;
+     /** The list of IDs (currently String Name) pointing to Need objects. */
+     private List<String> needIDs;
  
      /** The helper's ID */
-     private int userID;
+     private int helperID;
  
  
      /**
-      * Constructor for the basket. Assigns the arguments
-      * passed into the attributes of the class.
-      * @param userID  Integer holding the helper's ID
-      * @param Integer List of Need IDs
+      * Constructor
+      * @param helperID  String holding the helper's ID/ Name
+      * @param String List of Need IDs/ Names
       */
-     public Basket(int userID, List<Integer> needIDs) {
-         this.userID = userID;
+     public Basket(int helperID, List<String> needIDs) {
+         this.helperID = helperID;
          this.needIDs = needIDs;
      }
  
  
      /**
-      * getUserID returns the helper's ID
+      * gethelperID returns the helper's ID
       * @return  Helper ID
       */
-     public int getUserID() {
-         return userID;
+     public int getHelperID() {
+         return helperID;
      }
     
  
      /**
-      * getNeedIDs returns an Integer List of the Need IDs
+      * getNeedIDs returns an String List of the Need IDs/ Names
       * maybe change this to return a Need List instead?
-      * @return  Integer List of the Need IDs
+      * @return  String List of the Need IDs/ Names
       */
-     public List<Integer> getNeedIDs() {
+     public List<String> getNeedIDs() {
          return needIDs;
      }
  
@@ -52,7 +51,7 @@
      @Override
      public String toString() {
          return "Basket{" +
-                 "userID=" + userID +
+                 "helperID=" + helperID +
                  ", Needs='" + needIDs + '\'' +
                  '}';
      }
