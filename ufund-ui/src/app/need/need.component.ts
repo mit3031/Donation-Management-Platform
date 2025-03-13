@@ -22,7 +22,8 @@ export class NeedComponent implements OnInit {
 
   onSelect(need: Need): void {
     this.selectedNeed = need;
-    this.logService.add(`NeedComponent: Selected need with id:${need.id} and name:${need.name}`);
+    // TODO: Add id when model has it. 
+    this.logService.add(`NeedComponent: Selected need with name:${need.name}`);
   }
 
   ngOnInit(): void {
@@ -34,6 +35,25 @@ export class NeedComponent implements OnInit {
     this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
 
+  addNeed(newname: String, quantity: number, 
+    price: number, status: number, category: string): void {
+      // we must trim each of these
+      newname = newname.trim();
+      category = category.trim();
+
+      // if name does not exist then it may break when we try and create it
+      if (!newname) {
+        return;
+      }
+      // controller should check if a need exists already. 
+
+      // doesn't need to subscribe, instead refresh getNeeds.
+      this.needService.addNeed({"name": newname, 
+        "quantity": quantity, "price": price, 
+        "status": status, "category": category} as Need).subscribe(response => {console.log(response)});
+      this.getNeeds("");
+    }
+  
 }
 
 /*

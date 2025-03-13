@@ -4,7 +4,7 @@ import { NEEDS } from './mock_needs';
 import { Observable, of } from 'rxjs';
 import { LogService } from './log.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { catchError, map, tap } from 'rxjs/operators';
+import { catchError, map, skip, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -49,4 +49,10 @@ export class NeedService {
       catchError(this.handleError<Need>(`getNeed name:${name}`))
     );
   }
+
+  addNeed(need: Need): Observable<Need> {
+    return this.http.post<Need>(this.cupboardURL, need).pipe(
+      tap(_ => this.log(`added need with name=${need.name}`)),
+      catchError(this.handleError<Need>(`addNeed name:${need.name}`)))
+  };
 }
