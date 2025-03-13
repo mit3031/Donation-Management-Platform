@@ -21,19 +21,19 @@ public class Need {
         "Price=%.2f, Status=%d, Category='%s'}";
 
     /** The name of the need */
-    @JsonProperty("Name") public String Name;
+    public String name;
 
     /** The amount of need requested */
-    @JsonProperty("Quantity") public int Quantity;
+    public int quantity;
 
     /** The price of a single need held as a double */
-    @JsonProperty("Price") public double Price;
+    public double price;
 
     /** Status if the need is fulfilled or not  */
-    @JsonProperty("Status") public int Status;
+    public int status;
 
     /** Category: service or object */
-    @JsonProperty("Category") public String Category;
+    public String category;
 
 
     /** Empty need constructor for JSON use */
@@ -46,14 +46,18 @@ public class Need {
      * @param Quantity  Integer containing how much of the need is requested
      * @param Price Price of a singular unit of the need
      * @param Status    Status of the need: Fulfilled or not (1 or 0)
-     * @param category  Service or Phyisical object
+     * @param Category  Service or Phyisical object
      */
-    public Need(String Name, int Quantity, double Price, int Status, String category) {
-        this.Name = Name;
-        this.Quantity = Quantity;
-        this.Price = Price;
-        this.Status = Status;
-        this.Category = category;
+    public Need(String Name, 
+    int Quantity, 
+    double Price, 
+    int Status, 
+    String Category) {
+        this.name = Name;
+        this.quantity = Quantity;
+        this.price = Price;
+        this.status = Status;
+        this.category = Category;
     };
 
 
@@ -62,16 +66,16 @@ public class Need {
      * @return  String name of need
      */
     public String getName() {
-        return Name;
+        return name;
     }
 
 
     /**
      * setName changes the name of the need
-     * @param name  String holding new name of the need
+     * @param Name  String holding new name of the need
      */
-    public void setName(String name) {
-        Name = name;
+    public void setName(String Name) {
+        this.name = Name;
     }
 
 
@@ -80,16 +84,16 @@ public class Need {
      * @return  integer holding quantity
      */
     public int getQuantity() {
-        return Quantity;
+        return this.quantity;
     }
 
 
     /**
      * setQuantity adjusts the quantity of the need
-     * @param quantity  integer holding new quantity
+     * @param Quantity  integer holding new quantity
      */
-    public void setQuantity(int quantity) {
-        Quantity = quantity;
+    public void setQuantity(int Quantity) {
+        this.quantity = Quantity;
     }
 
 
@@ -98,7 +102,7 @@ public class Need {
      * @return  double holding price of unit need
      */
     public double getPrice() {
-        return Price;
+        return price;
     }
 
 
@@ -107,7 +111,7 @@ public class Need {
      * @param Price double holding new price of need
      */
     public void setPrice(double Price) {
-        this.Price = Price;
+        this.price = Price;
     }
 
 
@@ -116,7 +120,7 @@ public class Need {
      * @return  0 for not fulfilled, 1 for fulfilled
      */
     public int getStatus() {
-        return Status;
+        return status;
     }
 
 
@@ -127,7 +131,7 @@ public class Need {
      * @param Status 0 (not fulfilled) or 1 (fulfilled)
      */
     public void setStatus(int Status) {
-            this.Status = Status;        
+            this.status = Status;        
     }
 
 
@@ -136,17 +140,17 @@ public class Need {
      * @return  String holding category type
      */
     public String getCategory() {
-        return Category;
+        return category;
     }
 
 
     /**
      * setCategory changes the category to the argument
      * We expect the input to be in proper formatting.
-     * @param category  String holding new category of need
+     * @param Category  String holding new category of need
      */
-    public void setCategory(String category) {
-        Category = category;
+    public void setCategory(String Category) {
+        this.category = Category;
     }
 
 
@@ -154,11 +158,11 @@ public class Need {
     public String toString() {
         // Need is given in a format similar to JSON
         return "Need{" +
-                "Name='" + Name + '\'' +
-                ", Quantity=" + Quantity +
-                ", Price=" + Price +
-                ", Status=" + Status +
-                ", Category='" + Category + '\'' +
+                "Name='" + name + '\'' +
+                ", Quantity=" + quantity +
+                ", Price=" + price +
+                ", Status=" + status +
+                ", Category='" + category + '\'' +
                 '}';
     }
     

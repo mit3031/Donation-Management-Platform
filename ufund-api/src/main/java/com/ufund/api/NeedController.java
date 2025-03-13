@@ -98,7 +98,7 @@ public class NeedController {
             LOG.info("GET /needs");
         }
         else {
-        LOG.info("GET /needs/?name="+name); 
+            LOG.info("GET /needs/?name="+name); 
         }
         try{
             List<Need> needs = this.needDAO.getNeeds(name);
