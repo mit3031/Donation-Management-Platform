@@ -1,0 +1,9 @@
+<h2>NeedsList!</h2>
+
+<ul class="need">
+    <li *ngFor="let need of needs">
+        <a routerLink="/cupboard/{{need.id}}">
+            {{need.name}} /cupboard/{{need.id}}
+        </a>
+    </li>
+</ul>

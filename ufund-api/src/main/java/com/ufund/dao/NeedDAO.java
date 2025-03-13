@@ -37,27 +37,6 @@ public class NeedDAO {
     }
 
     /**
-     * Gets all {@linkplain Need need} in the Needs.txt file
-     * 
-     * @return a list of every {@link Need need} object created from the listings in the Need.txt file
-     */
-    public  List<Need> getAllNeeds() throws JsonProcessingException, FileNotFoundException{
-        List<Need> needs = new ArrayList<>();
-        File myObj = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
-
-        Scanner myReader = new Scanner(myObj);
-        while(myReader.hasNextLine() ){
-            String data = myReader.nextLine();
-            if(data != ""){
-                Need readNeed = this.objectMapper.readValue(data, Need.class);
-                needs.add(readNeed);
-            }
-        }
-        myReader.close();
-        return needs;
-    }
-
-    /**
      * Gets a single {@linkplain Need need} with the name passed as argument
      * 
      * @param searchTerm String representing the name of the {@link Need need} to be found
@@ -65,7 +44,7 @@ public class NeedDAO {
      * @return {@link Need need} object with name matching the input
      */
     public  Need getNeed(String searchTerm) throws JsonProcessingException, FileNotFoundException{
-        List<Need> needs = getAllNeeds();
+        List<Need> needs = getNeeds("");
         for(Need current : needs){
             if(current.getName().equals(searchTerm)){
                 return current;
@@ -78,20 +57,35 @@ public class NeedDAO {
     }
 
     /**
-     * Searches for any {@linkplain Need need} that contains the specified search term in their name.
+     * getNeeds searches for any {@linkplain Need need} that contains the 
+     * specified search term in their name. If no search term is given, 
+     * the entire list of needs is given. 
      *
      * @param searchTerm the term to search for within the names of any {@link Need need}
      * 
-     * @return a {@link Need need} list whose names contain the search term
+     * @return a {@link Need need} list whose names contain the search term or all needs
      */
-    public  List<Need> searchNeeds(String searchTerm) throws JsonProcessingException, FileNotFoundException{
+    public  List<Need> getNeeds(String searchTerm) throws JsonProcessingException, FileNotFoundException{
         List<Need> matches = new ArrayList<>();
-        List<Need> needs = getAllNeeds();
+        List<Need> needs = new ArrayList<>();
+        File myObj = new File("data/Needs.txt");
+
+        Scanner myReader = new Scanner(myObj);
+        while(myReader.hasNextLine() ){
+            String data = myReader.nextLine();
+            if(data != ""){
+                Need readNeed = this.objectMapper.readValue(data, Need.class);
+                needs.add(readNeed);
+            }
+        }
+        myReader.close();
+
         // save way to process an empty string
         // should return all needs
         if (searchTerm == "") {
             return needs;
         }
+
         for(Need current : needs){
             if(current.getName().contains(searchTerm)){
                 matches.add(current);
@@ -109,7 +103,7 @@ public class NeedDAO {
      */
     public  Boolean createNeed(Need newNeed) throws IOException{
         if(getNeed(newNeed.getName()) == null){
-            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt", true));
+            Writer output = new BufferedWriter(new FileWriter("data/Needs.txt", true));
             String needJson = this.objectMapper.writeValueAsString(newNeed);
 
             output.append("\n");
@@ -132,8 +126,8 @@ public class NeedDAO {
      */
     public synchronized Boolean deleteNeed(String needName)throws IOException{
         if(getNeed(needName) != null){
-            File existing = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
-            File updated = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt");
+            File existing = new File("data/Needs.txt");
+            File updated = new File("data/TempNeeds.txt");
         
             BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
             Scanner myReader = new Scanner(existing);

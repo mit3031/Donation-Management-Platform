@@ -1,0 +1,13 @@
+<div *ngIf="need">
+    <h2>{{need.name | uppercase }}</h2>
+<div>
+    <label for="name">Need name: </label>
+    <input id="name" [(ngModel)]="need.name" placeholder="name">
+    <label for="quantity"> Quantity: {{need.quantity}} </label>
+    <label for="price"> Price: ${{need.price}} </label>
+    <label for="status"> Status: {{need.status}} </label>
+    <label for="quantity"> Category: {{need.category}} </label>
+</div>
+</div>
+
+<button type="button" (click)="goBack()">Go Back!</button>

@@ -1,0 +1,7 @@
+<div *ngIf="logService.logs.length != 0">
+    <h3>Log:</h3>
+    <button type="button" class="clear" (click)="logService.clear()">
+        Clear Log
+    </button>
+    <div *ngFor="let log of logService.logs">{{log}}</div>
+</div>

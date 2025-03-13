@@ -1,0 +1,18 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { NeedComponent } from './need/need.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
+import { NeedDetailsComponent } from './need-details/need-details.component';
+
+const routes: Routes = [
+  { path: 'cupboard', component: NeedComponent },
+  { path: 'dashboard', component: DashboardComponent },
+  { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
+  { path: 'cupboard/:id', component: NeedDetailsComponent }
+];
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }

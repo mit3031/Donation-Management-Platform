@@ -50,31 +50,7 @@ public class NeedController {
     public NeedController(NeedDAO needDAO){
         this.needDAO = needDAO;
     }
-    
-    /**
-     * Returns the full list of every {@linkplain Need need} in the system
-     * 
-     * @return Response entity object containing a list of every 
-     * {@link Need need} object in the system or an empty list if there are none
-     */
-    @GetMapping("")
-    public ResponseEntity<List<Need>> getAllNeeds() {
-        LOG.info(" GET /needs");
-        try{
-            List<Need> needs = this.needDAO.getAllNeeds();
-            // will return empty collection if no results
-            return new ResponseEntity<List<Need>>(needs,HttpStatus.OK); 
-        }
-        catch(JsonProcessingException j){
-            LOG.severe(j.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        catch(FileNotFoundException f){
-            LOG.severe(f.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR); 
-        }
-    }
-    
+        
     /**
      * Gets a single {@linkplain Need need} object whose name matches the passed String
      * 
@@ -106,7 +82,8 @@ public class NeedController {
     }
 
     /**
-     * Gets every {@linkplain Need need} object in the system whose name contains the passed String 
+     * getNeeds gets every {@linkplain Need need} object
+     * in the system whose name contains the passed String 
      * 
      * @param name String name that will be used to search for every 
      * {@link Need need} object whose name contains the term
@@ -115,16 +92,17 @@ public class NeedController {
      * matching the passed term, or a 404 if none found with name containg the string.
      */
     @GetMapping("/")
-    public ResponseEntity<List<Need>> searchNeeds(@RequestParam String name){
-        LOG.info("GET /needs/?name="+name);
+    public ResponseEntity<List<Need>> getNeeds(@RequestParam String name){
+        // TODO: DO WE NEED LOG TO BE (/needs/?id="" + id)?
+        if (name == "") {
+            LOG.info("GET /needs");
+        }
+        else {
+        LOG.info("GET /needs/?name="+name); 
+        }
         try{
-            List<Need> need = this.needDAO.searchNeeds(name);
-            if(need.isEmpty()){
-                // return new ResponseEntity<>(need, HttpStatus.NOT_FOUND); TODO: MAKE REAL
-                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-            }else{
-                return new ResponseEntity<List<Need>>(need,HttpStatus.OK);
-            }
+            List<Need> needs = this.needDAO.getNeeds(name);
+            return new ResponseEntity<List<Need>>(needs,HttpStatus.OK);
         }
        catch(JsonProcessingException j){
             LOG.severe(j.getMessage());
@@ -134,9 +112,7 @@ public class NeedController {
             LOG.severe(f.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR); 
         }
-        
-        
-       
+         
     }
 
     /**
@@ -166,7 +142,6 @@ public class NeedController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
        
-      
     }
 
     /**
