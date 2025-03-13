@@ -2,12 +2,20 @@ import { Injectable } from '@angular/core';
 import { LogService } from './log.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map, tap } from 'rxjs/operators';
-import { Login } from './login';
+import { User } from './login';
 import { Observable, of } from 'rxjs';
+
+const httpOptions = {
+  headers: new HttpHeaders({
+    'Content-Type': 'application/json',
+    Authorization: 'my-auth-token'
+  })
+};
 
 @Injectable({
   providedIn: 'root'
 })
+
 export class LoginService {
 
   constructor(
@@ -17,11 +25,11 @@ export class LoginService {
 
   private loginURL = 'http://localhost:8080/auth/'
 
-  login(username: String): Observable<Login> {
-    return this.http.post<Login>(this.loginURL + "login", {name: username})
+  login(username: String): Observable<User> {
+    return this.http.post<User>(this.loginURL + "login", {name: username}, httpOptions )
     .pipe(
       tap(_ => this.log(`ran login service`)),
-      catchError(this.handleError<Login>('login'))
+      catchError(this.handleError<User>('login'))
     );
   }
 
@@ -36,14 +44,14 @@ export class LoginService {
   }
   
   private log(message: string) {
-    this.logService.add(`NeedService: ${message}`)
+    this.logService.add(`LoginService: ${message}`)
   }
 
-  getUser(): Observable<Login> {
-    return this.http.get<Login>(this.loginURL + "check")
+  getUser(): Observable<User> {
+    return this.http.get<User>(this.loginURL + "check")
     .pipe(
       tap(_ => this.log(`ran getUser`)),
-      catchError(this.handleError<Login>(`getUser`))
+      catchError(this.handleError<User>(`getUser`))
     );
   }
 }

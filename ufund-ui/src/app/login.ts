@@ -1,4 +1,4 @@
-export interface Login {
+export interface User {
     name: String,
     manager: Boolean,
 }

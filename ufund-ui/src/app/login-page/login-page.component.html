@@ -1,0 +1,8 @@
+<p>login-page works!</p>
+
+
+<label for="username">Username:</label>
+<input #username type="text" id="username" required minlength="1">
+
+<button [disabled]="currentUser?.name" type="button"
+ title="Login as username.value:" (click)="login(username.value)">Login!</button>
