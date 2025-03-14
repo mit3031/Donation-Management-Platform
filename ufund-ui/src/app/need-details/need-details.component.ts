@@ -39,6 +39,12 @@ export class NeedDetailsComponent implements OnInit {
     this.loginService.getRole().subscribe(role => this.admin = role);
   }
 
+  saveUpdate(): void {
+    if (this.need) {
+      this.needService.updateNeed(this.need).subscribe(_ => this.goBack());
+    }
+  }
+
   @Input() admin?: Number;
   @Input() need?: Need;
 }

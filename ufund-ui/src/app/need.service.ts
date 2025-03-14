@@ -49,4 +49,11 @@ export class NeedService {
       catchError(this.handleError<Need>(`getNeed name:${name}`))
     );
   }
+
+  updateNeed(need: Need): Observable<Need> {
+    return this.http.put<Need>(this.cupboardURL, need).pipe(
+      tap(_ => this.log(`Updated Need with name=${need.name}`)),
+      catchError(this.handleError<Need>(`updateNeed ${need}`))
+    );
+  }
 }

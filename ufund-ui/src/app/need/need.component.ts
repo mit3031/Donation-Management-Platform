@@ -43,7 +43,6 @@ export class NeedComponent implements OnInit {
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
     this.logService.add(`NeedComponent: Subscribed to getRole`);
-    this.logService.add(`${this.role}`);
   }
 
 
