@@ -34,6 +34,19 @@ export class NeedComponent implements OnInit {
     this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
 
+  deleteNeed(name: String): void {
+    // check if name is given
+    name = name.trim();
+
+    // if name does not exist than we cannot delete it
+    if (!name) {
+      return;
+    }
+
+    // attempt to delete
+    this.needService.deleteNeed(name).subscribe(result => {this.getNeeds("")});
+  }
+
 }
 
 /*

@@ -45,8 +45,15 @@ export class NeedService {
     const URL = this.cupboardURL + '/' + name;
     console.log(URL)
     return this.http.get<Need>(URL).pipe(
-      tap(_ => this.log(`NeedService: obtained need with name=${name}`)),
+      tap(_ => this.log(`obtained need with name=${name}`)),
       catchError(this.handleError<Need>(`getNeed name:${name}`))
+    );
+  }
+
+  deleteNeed(name: String): Observable<Boolean> {
+    return this.http.delete<Boolean>(`${this.cupboardURL}/?name=${name}`).pipe(
+      tap(_ => this.log(`Need with name=${name} has been deleted`)),
+      catchError(this.handleError<Boolean>(`deleteNeed name:${name}`))
     );
   }
 }
