@@ -1,5 +1,5 @@
 /*
- * Filename: Cupboard.java
+ * Filename: Basket.java
  * The funding basket stores all of the helper's selected needs.
  * It serves as the medium for the Helpers to store and purchase needs.
  * @author Maximillian K. Beale
@@ -8,14 +8,19 @@
  package com.ufund.models;
 
  import java.util.List;
+ import java.util.ArrayList;
+ import com.fasterxml.jackson.annotation.JsonProperty;
  
  public class Basket {
  
+    static final String STRING_FORMAT = "Basket{HelperID='%s',NeedIDs='%d'}"; 
+    /** The helper's ID */
+     @JsonProperty("HelperID") public int helperID;
+
      /** The list of IDs (currently String Name) pointing to Need objects. */
-     private List<String> needIDs;
- 
-     /** The helper's ID */
-     private int helperID;
+     @JsonProperty("NeedIDs") public List<String> needIDs;
+     
+     public Basket(){}
  
  
      /**
@@ -36,6 +41,10 @@
      public int getHelperID() {
          return helperID;
      }
+
+     public void setHelperID(int helperID){
+        this.helperID = helperID;
+     }
     
  
      /**
@@ -45,6 +54,10 @@
       */
      public List<String> getNeedIDs() {
          return needIDs;
+     }
+
+     public void setNeedIDs(List<String> needIDs){
+        this.needIDs = needIDs;
      }
  
  

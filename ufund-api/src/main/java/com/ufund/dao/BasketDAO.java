@@ -61,6 +61,10 @@ public class BasketDAO {
         return baskets;
     }
 
+    public int getBasketCount() throws JsonProcessingException, IOException{
+        return getAllBaskets().size();
+    }
+
     /**
      * Takes a helperID and attempts to locate that helper's basket.
      * @param helperID we want to find.
@@ -69,6 +73,10 @@ public class BasketDAO {
      * @throws IOException
      */
     public Basket getBasket(int helperID) throws JsonProcessingException, IOException{
+        //check that there is at least one basket and that the given basket exists
+        if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
+            return null;
+        }
         List<Basket> baskets = getAllBaskets();
         //iterates through every valid line in Baskets.txt
         //and compares the helperIDs with the provided helperID
@@ -80,6 +88,17 @@ public class BasketDAO {
         return null;
     }
 
+    public List<Integer> getAllHelperIDs() throws JsonMappingException,IOException{
+        //set-up
+        List<Integer> helperIDs = new ArrayList<Integer>();
+        List<Basket> baskets = getAllBaskets();
+        //aggregate all helperIDs
+        for(Basket b : baskets){
+            helperIDs.add(b.getHelperID());
+        }
+        return helperIDs;
+    }
+
     /**
      * Get all Needs in Funding Basket.
      * Iterates through the Need IDs/ Names and pulls the full Need.
@@ -89,8 +108,12 @@ public class BasketDAO {
      * @author Maximillian K. Beale
      */
     public List<Need> getBasketNeeds(int helperID) throws JsonProcessingException, IOException{
-        //set-up
         List<Need> needs = new ArrayList<>();
+        //check that there is at least one basket and that the given basket exists
+        if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
+            return needs;
+        }
+        //set-up
         List<String> basketNeeds = getBasket(helperID).getNeedIDs(); //String list of need names
         //iterate through String List, convert to Need object, and add to Need List
         for(String needID:basketNeeds){
@@ -146,17 +169,16 @@ public class BasketDAO {
      * @throws IOException
      * @author Maximillian K. Beale
      */
-    public List<Basket> searchBaskets(int helperID)throws IOException{
+    public Basket searchBaskets(int helperID)throws IOException{
         //set-up
         List<Basket> baskets = getAllBaskets();
-        List<Basket> search = new ArrayList<>();
         //iterates thru every basket and adds baskets whose helperID matches into a Basket List
         for(Basket basket : baskets){
-            if(basket.getHelperID()==helperID){
-                search.add(basket);
+            if(basket.getHelperID() == helperID){
+                return basket;
             }
         }
-        return search;
+        return null;
     }
 
     /**
@@ -168,9 +190,18 @@ public class BasketDAO {
      * @throws IOException
      * @author Maximillian K. Beale
      */
-    public List<Need> searchNeeds(int helperID, String searchTerm) throws JsonProcessingException, IOException{
+    public List<Need> searchNeeds(int helperID, String searchTerm) throws JsonProcessingException, IOException, NullPointerException{
+        List<Need> needs = new ArrayList<Need>();
+        //check that there is at least one basket and that the given basket exists
+        if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
+            return needs;
+        }
         //set-up
-        List<Need> needs = getBasketNeeds(helperID);
+        try{
+            needs = getBasketNeeds(helperID);
+        }catch (NullPointerException e){
+            return needs;
+        }
         List<Need> search = new ArrayList<>();
         //check for empty search
         if(searchTerm==""){
@@ -196,7 +227,7 @@ public class BasketDAO {
      */
     public Boolean addBasket(Basket newBasket) throws IOException{
         if(getBasket(newBasket.getHelperID())==null){
-            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt"));
+            Writer output = new BufferedWriter(new FileWriter("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt", true));
             String basketJson = this.objectMapper.writeValueAsString(newBasket);
             output.append("\n");
             output.append(basketJson);
@@ -227,7 +258,7 @@ public class BasketDAO {
                 String data = myReader.nextLine();
                 if(data != ""){
                     Basket readNeed = this.objectMapper.readValue(data, Basket.class);
-                    if (!(readNeed.getHelperID()==(helperID))) {
+                    if (readNeed.getHelperID()!=helperID) {
                         output.write("\n" + data);
                     }  
                 }
@@ -260,10 +291,7 @@ public class BasketDAO {
      * @author Maximillian K. Beale
      */
     public Boolean addNeed(int helperID, String needID) throws IOException{
-        //Set-up
-        Basket basket = getBasket(helperID);
-        //checks if basket exists
-        if(!basket.equals(null)){
+        if(getAllHelperIDs().contains(helperID)&&(getNeed(needID)!=null)){
             List<String> needs = getBasket(helperID).getNeedIDs();
             needs.add(needID); //adds Need ID to List of Need IDs
             Basket updated = new Basket(helperID, needs);
@@ -283,19 +311,25 @@ public class BasketDAO {
      * @author Maximillian K. Beale
      */
     public Boolean removeNeed(int helperID, String needID) throws IOException{
-        Basket basket = getBasket(helperID);
-        //checks if basket exists
-        if(!basket.equals(null)){
-            List<String> needs = getBasket(helperID).getNeedIDs();
-            //checks if basket is empty
-            if(!needs.isEmpty()){
-                needs.remove(needID);
-                Basket updated = new Basket(helperID, needs);
-                deleteBasket(helperID); //deletes old basket
-                addBasket(updated); //re-adds updated basket
-                return true;
-            }
+        //check that there is at least one basket and that the given basket exists
+        if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
+            return false;
+        }
+        List<String> needs = getBasket(helperID).getNeedIDs();
+        //check if need is in basket
+        if(!needs.contains(needID)){
+            return false;
+        }
+        if(!needs.isEmpty()){
+            needs.remove(needID);
+            Basket updated = new Basket(helperID, needs);
+            deleteBasket(helperID); //deletes old basket
+            addBasket(updated); //re-adds updated basket
+            return true;
         }
         return false;
     }
+
+    
+    //public Boolean updateNeed(int helperID)
 }
