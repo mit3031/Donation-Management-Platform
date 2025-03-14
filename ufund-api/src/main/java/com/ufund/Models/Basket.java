@@ -8,7 +8,6 @@
  package com.ufund.models;
 
  import java.util.List;
- import java.util.ArrayList;
  import com.fasterxml.jackson.annotation.JsonProperty;
  
  public class Basket {
@@ -17,22 +16,24 @@
     /** The helper's ID */
      @JsonProperty("HelperID") public int helperID;
 
-     /** The list of IDs (currently String Name) pointing to Need objects. */
-     @JsonProperty("NeedIDs") public List<String> needIDs;
+     /** The list of IDs pointing to Need objects. */
+     @JsonProperty("NeedIDs") public List<Integer> needIDs;
      
-     public Basket(){}
- 
+     /** Empty Constructor */
+     public Basket(){
+        this.helperID = ++count;
+     }
+    /** Used to automatically assign a basket with a unique ID */
+     private static int count = 0;
  
      /**
       * Constructor
-      * @param helperID  String holding the helper's ID/ Name
-      * @param String List of Need IDs/ Names
+      * @param Integer List of Need IDs
       */
-     public Basket(int helperID, List<String> needIDs) {
-         this.helperID = helperID;
+     public Basket(List<Integer> needIDs) {
+         this.helperID = ++count;
          this.needIDs = needIDs;
-     }
- 
+     } 
  
      /**
       * gethelperID returns the helper's ID
@@ -41,22 +42,22 @@
      public int getHelperID() {
          return helperID;
      }
-
-     public void setHelperID(int helperID){
-        this.helperID = helperID;
-     }
     
  
      /**
-      * getNeedIDs returns an String List of the Need IDs/ Names
+      * getNeedIDs returns an Integer List of the Need IDs
       * maybe change this to return a Need List instead?
-      * @return  String List of the Need IDs/ Names
+      * @return  Integer List of the Need IDs
       */
-     public List<String> getNeedIDs() {
+     public List<Integer> getNeedIDs() {
          return needIDs;
      }
 
-     public void setNeedIDs(List<String> needIDs){
+     /**
+      * Update the Integer List of a Basket's Need IDs
+      * @param needIDs
+      */
+     public void setNeedIDs(List<Integer> needIDs){
         this.needIDs = needIDs;
      }
  

@@ -20,6 +20,9 @@ public class Need {
     static final String STRING_FORMAT = "Need{Name='%s', Quantity=%d, " +
         "Price=%.2f, Status=%d, Category='%s'}";
 
+    /** The need's ID */
+    @JsonProperty("NeedID") public int needID;
+
     /** The name of the need */
     @JsonProperty("Name") public String Name;
 
@@ -39,6 +42,8 @@ public class Need {
     /** Empty need constructor for JSON use */
     public Need(){}
 
+    private static int count = 0;
+
 
     /**
      * Need constructor, adds arguments passed to the need object. 
@@ -49,6 +54,7 @@ public class Need {
      * @param category  Service or Phyisical object
      */
     public Need(String Name, int Quantity, double Price, int Status, String category) {
+        this.needID = ++count;
         this.Name = Name;
         this.Quantity = Quantity;
         this.Price = Price;
@@ -56,6 +62,13 @@ public class Need {
         this.Category = category;
     };
 
+    /**
+     * getNeedID returns the Need's ID
+     * @return int ID of need
+     */
+    public int getNeedID(){
+        return needID;
+    }
 
     /**
      * getName returns the name of the Need
