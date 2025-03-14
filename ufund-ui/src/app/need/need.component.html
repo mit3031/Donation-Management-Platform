@@ -16,7 +16,7 @@
         
 <div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
     
-<ng-template [ngIf]="admin && admin==2">
+<ng-template [ngIf]="role && role==2">
     You are a Manager: You can add a need here!
     <!--stuff for adding a need here-->
 </ng-template>

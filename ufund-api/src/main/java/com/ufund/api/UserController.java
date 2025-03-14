@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ufund.models.User;
 import com.ufund.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
@@ -36,19 +37,19 @@ public class UserController {
      * @return true if login is successful, false if the login is unsuccessful
      */
     @PostMapping("/login")
-    public ResponseEntity<Boolean> login(@RequestBody String username, HttpSession session){
+    public ResponseEntity<User> login(@RequestBody String username, HttpSession session){
         username = username.split("=")[0];   //Used to isolate just the username from the request body
         LOG.info("User login attempt: " + username);
-
+        User newuser = null; 
         try {
-            if(UserService.login(username, session)){
-                return new ResponseEntity<>(true, HttpStatus.OK);
+            if( (newuser = UserService.login(username, session)) != null){
+                return new ResponseEntity<User>(newuser, HttpStatus.OK);
             }
         } catch (Exception e) {
             LOG.warning("User login failed: " + e.getMessage());
-            return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
         }
-        return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
         }
 
         /**

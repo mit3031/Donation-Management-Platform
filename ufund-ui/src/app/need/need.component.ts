@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output } from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import { Need } from '../need';
 import { NgFor, NgIf, UpperCasePipe } from '@angular/common';
@@ -17,7 +17,7 @@ export class NeedComponent implements OnInit {
 
   needs: Need[] = [];  // Needs is a Need[] type that is empty  
 
-  admin?:Number;
+  @Output() role?:Number;  // may be passed to the child
 
   constructor(
     private needService: NeedService, 
@@ -41,8 +41,9 @@ export class NeedComponent implements OnInit {
 
 
   getRole(): void {
-    this.loginService.getRole().subscribe(role => this.admin = role);
-    this.logService.add(`NeedComponent: Subscribed to getUser`);
+    this.loginService.getRole().subscribe(role => this.role = role);
+    this.logService.add(`NeedComponent: Subscribed to getRole`);
+    this.logService.add(`${this.role}`);
   }
 
 

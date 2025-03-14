@@ -3,6 +3,12 @@
 
 <label for="name">Username:</label>
 
+<div *ngIf="!canLogin">
+    {{this.username}}
+    <button [disabled]="canLogin" type="button" title="Login" (click)="logout()">Logout!</button>
+    Role: {{this.role}} (1 = HELPER, 2 = ADMIN)
+</div>
+
 <!--This does nothing. May be reappreciated if needed for MVP. Staying for Sprint 2
 <form #loginControl="ngForm" novalidate>
     <input required #name type="text" id="name" [required]="name.value" />
@@ -12,6 +18,10 @@
     </button>
 </form>
 -->
+<div *ngIf="canLogin">
+    <input #name type="text" id="name" />
+    <button [disabled]="!canLogin" type="button" title="Login" (click)="login(name.value); name.value=''">Login!</button>
+</div>
 
-<input #name type="text" id="name" />
-<button [disabled]="!canLogin" type="button" title="Login" (click)="login(name.value)">Login!</button>
+
+

@@ -31,13 +31,17 @@ export class LoginPageComponent implements OnInit {
     this.logService.add(`Login-PageComponent: Subscribed to getUser`);
   }
 
+  getRole(): void {
+    this.loginService.getRole().subscribe(role => this.role = role);
+    this.logService.add(`Login-PageComponent: Subscribed to getRole`);
+  }
+
   printUsername(): void {
     this.logService.add(`${this.username}`);
   }
 
   loginCheck(): void {
-    this.printUsername();
-    if (this.username === undefined) {
+    if (this.username === undefined || this.username == null ) {
       this.enableLogin();
     }
     else {
@@ -55,13 +59,23 @@ export class LoginPageComponent implements OnInit {
 
   login(name: String): void {
     this.loginService.login(name)
-      .subscribe(result => {
-        this.logService.add(`Login-PageCompoent: Logged in? ${result}`); 
+      .subscribe(result => {  
+        this.logService.add(`Login-PageComponent: Attempted to Login`);
+        this.getUser();
+        this.getRole();
+        this.loginCheck();
       });
-    this.logService.add(`Login-PageComponent: Attempted to Login`);
-    this.loginCheck();
+  }
+
+  logout(): void {
+    this.loginService.logout().subscribe(result => {
+      this.logService.add(`Login-PageComponent: Attempted to logout`);
+      this.getUser();
+      this.getRole();
+      this.loginCheck();
+    });
   }
 
   @Input() username?: String;
-
+  @Input() role?: Number;
 }

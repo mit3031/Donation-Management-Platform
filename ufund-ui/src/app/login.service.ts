@@ -20,42 +20,58 @@ export class LoginService {
 
   constructor(
     private logService: LogService,
-    private http: HttpClient
+    private http: HttpClient,
   ) { }
 
   private loginURL = 'http://localhost:8080/auth/'
 
-  login(username: String): Observable<Boolean> {
-    return this.http.post<Boolean>(this.loginURL + "login", username)
+  username?: string;
+
+  login(username: String): Observable<User> {
+    return this.http.post<User>(this.loginURL + "login", username)
     .pipe(
-      tap(_ => this.log(`ran login service`)),
-      catchError(this.handleError<Boolean>('login'))
+      tap(currentuser =>
+        {
+          this.log(`ran login service sucessfully`);
+          this.storeSession(currentuser);
+        }
+      ),
+      catchError(this.handleError<User>('login'))
     );
+  }
+
+  storeSession(user: User): void {
+    sessionStorage.setItem("username", user.username);
+    sessionStorage.setItem("role", user.role.toString());
+    this.log(`session stored`);
+  }
+
+  removeSession(): void {
+    sessionStorage.removeItem("username");
+    sessionStorage.removeItem("role");
+    this.log(`session removed`);
   }
 
   logout(): Observable<Boolean> {
     return this.http.get<Boolean>(this.loginURL + "logout")
     .pipe(
-      tap(_ => this.log(`ran logout service`)),
+      tap(_ => {
+        this.log(`ran logout service`);
+        this.removeSession();
+      }),
       catchError(this.handleError<Boolean>('logout'))
     );
   }
 
+  
   getUsername(): Observable<String> {
-    return this.http.get<String>(this.loginURL + "username")
-    .pipe(
-      tap(_ => this.log(`ran getUsername`)),
-      catchError(this.handleError<String>(`getUsername`))
-    );
+    return of(sessionStorage.getItem("username") as String)
   }
 
   getRole(): Observable<Number> {
-    return this.http.get<Number>(this.loginURL + "role")
-    .pipe(
-      tap(_ => this.log(`ran getRole`)),
-      catchError(this.handleError<Number>(`getRole`))
-    );
+    return of((sessionStorage.getItem("role") as unknown as Number))
   }
+    
 
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
