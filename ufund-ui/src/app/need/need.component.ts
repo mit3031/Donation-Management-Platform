@@ -17,7 +17,7 @@ export class NeedComponent implements OnInit {
 
   needs: Need[] = [];  // Needs is a Need[] type that is empty  
 
-  currentUser?: User; // currentuser
+  admin?:Number;
 
   constructor(
     private needService: NeedService, 
@@ -31,7 +31,7 @@ export class NeedComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNeeds("");
-    this.getUser();
+    this.getRole();
   }
 
   getNeeds(name: String): void {
@@ -39,9 +39,12 @@ export class NeedComponent implements OnInit {
     this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
 
-  getUser(): void {
-    this.loginService.getUser().subscribe(user => this.currentUser = user);
+
+  getRole(): void {
+    this.loginService.getRole().subscribe(role => this.admin = role);
     this.logService.add(`NeedComponent: Subscribed to getUser`);
   }
+
+
 
 }

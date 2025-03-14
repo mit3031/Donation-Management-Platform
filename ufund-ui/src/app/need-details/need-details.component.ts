@@ -23,7 +23,7 @@ export class NeedDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNeed();
-    this.getStatus();
+    this.getRole();
   }
 
   getNeed(): void {
@@ -35,10 +35,10 @@ export class NeedDetailsComponent implements OnInit {
     this.location.back();
   }
 
-  getStatus(): void {
-    this.loginService.getUser().subscribe(user => this.admin = user.manager);
+  getRole(): void {
+    this.loginService.getRole().subscribe(role => this.admin = role);
   }
 
-  @Input() admin?: Boolean;
+  @Input() admin?: Number;
   @Input() need?: Need;
 }

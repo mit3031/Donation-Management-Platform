@@ -1,4 +1,5 @@
 export interface User {
+    id: Number
     name: String,
-    manager: Boolean,
+    role: Number,
 }

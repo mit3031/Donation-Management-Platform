@@ -37,7 +37,7 @@ public class UserController {
      */
     @PostMapping("/login")
     public ResponseEntity<Boolean> login(@RequestBody String username, HttpSession session){
-        username = username.split("=")[1];   //Used to isolate just the username from the request body
+        username = username.split("=")[0];   //Used to isolate just the username from the request body
         LOG.info("User login attempt: " + username);
 
         try {
