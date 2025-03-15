@@ -9,6 +9,7 @@ import { LoggerComponent } from './logger/logger.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { HttpClientModule } from '@angular/common/http';
 import { LoginPageComponent } from './login-page/login-page.component';
+import { FundingBasketModule } from './funding-basket/funding-basket.module';
 
 @NgModule({
   declarations: [
@@ -23,7 +24,8 @@ import { LoginPageComponent } from './login-page/login-page.component';
     BrowserModule,
     AppRoutingModule,
     FormsModule,
-    HttpClientModule
+    HttpClientModule,
+    FundingBasketModule
   ],
   providers: [],
   bootstrap: [AppComponent]
