@@ -8,6 +8,7 @@ import { NeedDetailsComponent } from './need-details/need-details.component';
 import { LoggerComponent } from './logger/logger.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { HttpClientModule } from '@angular/common/http';
+import { LoginPageComponent } from './login-page/login-page.component';
 
 @NgModule({
   declarations: [
@@ -15,7 +16,8 @@ import { HttpClientModule } from '@angular/common/http';
     NeedComponent,
     NeedDetailsComponent,
     LoggerComponent,
-    DashboardComponent
+    DashboardComponent,
+    LoginPageComponent
   ],
   imports: [
     BrowserModule,

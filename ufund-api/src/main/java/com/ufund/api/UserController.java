@@ -49,20 +49,46 @@ public class UserController {
             return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
-    }
+        }
 
-    /**
-     * Check method to verify if a user is logged in
-     * @param session the session object to check for user information
-     * @return the role of the user if they are logged in, an empty string if they are not
-     */
-    @GetMapping("/check")
-    public ResponseEntity<String> check(HttpSession session){
-        if(session.getAttribute("Role") != null){
-            return new ResponseEntity<>(session.getAttribute("Role").toString(), HttpStatus.OK);
+        /**
+         * Retrieves the username of the currently logged-in user from the session.
+         * @param session the session object containing user information
+         * @return the username if present in the session, or an empty string with UNAUTHORIZED status if not
+         */
+        @GetMapping("/username")
+        public ResponseEntity<String> getUsername(HttpSession session){
+        if(session.getAttribute("Username") != null){
+            return new ResponseEntity<>((String) session.getAttribute("Username"), HttpStatus.OK);
         }
         return new ResponseEntity<>("", HttpStatus.UNAUTHORIZED);
-    }
+        }
+
+        /**
+         * Retrieves the role of the currently logged-in user from the session.
+         * @param session the session object containing user information
+         * @return the role as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+         */
+        @GetMapping("/role")
+        public ResponseEntity<Integer> getRole(HttpSession session){
+        if(session.getAttribute("Role") != null){
+            return new ResponseEntity<>((Integer) session.getAttribute("Role"), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
+        }
+
+        /**
+         * Retrieves the user ID of the currently logged-in user from the session.
+         * @param session the session object containing user information
+         * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+         */
+        @GetMapping("/id")
+        public ResponseEntity<Integer> getId(HttpSession session){
+        if(session.getAttribute("UserId") != null){
+            return new ResponseEntity<>((Integer) session.getAttribute("UserId"), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
+        }
 
     /**
      * Logout method to end a user's session
