@@ -1,0 +1,429 @@
+package com.ufund.api.ufundapi;
+
+import com.ufund.dao.NeedDAO;
+import com.ufund.models.Need;
+import com.ufund.models.Basket;
+import com.ufund.dao.BasketDAO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+//import org.springframework.http.ResponseEntity;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+
+import static org.junit.jupiter.api.Assertions.*;
+// import static org.mockito.ArgumentMatchers.anyString;
+// import static org.mockito.ArgumentMatchers.eq;
+// import static org.mockito.Mockito.doReturn;
+// import static org.mockito.Mockito.when;
+
+public class BasketDAOTests {
+
+    private BasketDAO basketDAO;
+    private NeedDAO needDAO;
+
+    private final String basketPath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt";
+    private final String tempBasketPath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/TempBaskets.txt";
+    private final String needPath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt";
+    private final String tempNeedPath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt";
+
+
+    /**
+     * Sets up the test environment by initializing the NeedDAO and clearing the Needs.txt file.
+     * @throws IOException Throws an exception if the file cannot be created or written to.
+     */ 
+    @BeforeEach
+    void setUp() throws IOException {
+        basketDAO = new BasketDAO();
+        needDAO = new NeedDAO();
+        clearFiles();
+        clearTempFiles();
+    }
+
+        /**
+     * Clears the content of the Needs.txt file or creates it if it doesn't exist.
+     * @throws IOException Throws an exception if the file cannot be created or written to.
+     */
+    private void clearFiles() throws IOException {
+        File file = new File(basketPath);
+        if (file.exists()) {
+            new BufferedWriter(new FileWriter(file, false)).close();
+        } else {
+            file.getParentFile().mkdirs();
+            file.createNewFile();
+        }
+        file = new File(needPath);
+        if (file.exists()) {
+            new BufferedWriter(new FileWriter(file, false)).close();
+        } else {
+            file.getParentFile().mkdirs();
+            file.createNewFile();
+        }
+    }
+    
+    /**
+     * Clears the content of the TempNeeds.txt file or creates it if it doesn't exist.
+     */
+    private void clearTempFiles() {
+        File file = new File(tempBasketPath);
+        if (file.exists()) {
+            file.delete();
+        }
+        file = new File(tempNeedPath);
+        if (file.exists()) {
+            file.delete();
+        }
+    }
+
+    /**
+     * Test getNeeds: when a need exists, we should return the need
+     * @Author Marvynn Talusan
+     * @author Aidan Mayes Poduslo
+     * @author Maximillian K. Beale
+     */ 
+    @Test
+    void testGetBasket_Found() throws Exception{
+       // Setup
+       Basket basket = new Basket(Arrays.asList(1));          
+
+       // assertions
+       assertTrue(basketDAO.addBasket(basket)); 
+       assertEquals(1, basketDAO.getBasket(1).getHelperID());
+       assertNotNull(basket);
+    }
+
+    @Test
+    void testAddEmptyBasket() throws Exception{
+       // Setup
+       Basket basket = new Basket();          
+
+       // assertions
+       assertTrue(basketDAO.addBasket(basket)); 
+       assertEquals(1, basketDAO.getBasket(1).getHelperID());
+       assertNotNull(basket);
+    }
+
+    /**
+     * Test getNeeds: when a need exists, we should return the need
+     * @Author Marvynn Talusan
+     * @author Aidan Mayes Poduslo
+     * @author Maximillian K. Beale
+     */ 
+    @Test
+    void testGetBasket_NotFound() throws Exception{
+        // Analyze
+        assertEquals(null, basketDAO.getBasket(1));
+    }
+
+    /**
+     * Test getAllBaskets: when there is at least one basket, we should return a Basket List
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testGetAllBaskets() throws IOException {
+        //Basket set-up
+        Basket basket = new Basket(Arrays.asList(1));
+        Basket basket2 = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket);
+        basketDAO.addBasket(basket2);
+
+        //Test
+        List<Basket> allBaskets = basketDAO.getAllBaskets();
+        assertNotNull(allBaskets);
+        assertTrue(allBaskets.size()==2);
+    }
+    /**
+     * Tests getBasketNeeds: if a Basket exists, we should be able to pull the Needs from it
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testGetBasketNeeds() throws IOException {
+        //Need set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        //Basket set-up
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        List<Need> basketNeeds = basketDAO.getBasketNeeds(1);
+        assertNotNull(needs);
+        assertEquals(1, needs.size());
+        assertEquals(10, basketNeeds.get(0).getQuantity());
+    }
+
+    /**
+     * Tests addBasket: If we provide a valid HelperID and a List of NeedIDs, then a basket should be created
+     * @throws IOException
+     */
+    @Test
+    void testAddBasket() throws IOException {
+        Basket newBasket = new Basket(Arrays.asList(1));
+        
+        assertTrue(basketDAO.addBasket(newBasket));
+    }
+
+    /**
+     * Tests searchNeeds: If a need exists in a basket, and we search for it,
+     * then we should return a list of matching needs.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testSearchNeeds_Success() throws IOException{
+        //Need set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Need need2 = new Need("need", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need2);
+        needs.add(need2.getNeedID());
+        //Basket set-up
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+
+        //invoke
+        List<Need> needsFound = basketDAO.searchNeeds(1, "nee");
+        
+        //assertions
+        assertFalse(needsFound.isEmpty());
+        assertTrue(needsFound.size()==1);
+    }
+
+    /**
+     * Tests searchNeeds: If the basket exists but not the need, we should return an empty List
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testSearchNeeds_NoMatch() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+
+        //invoke
+        List<Need> needsFound = basketDAO.searchNeeds(1, "need");
+
+        //assertions
+        assertTrue(needsFound.isEmpty());
+    }
+    
+    /**
+     * Tests searchNeeds: If no baskets exist, we should return an empty List
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testSearchNeeds_NoBasket() throws IOException{
+        List<Need> needsFound = basketDAO.searchNeeds(1, "need");
+        assertTrue(needsFound.isEmpty());
+    }
+
+    /**
+     * Tests searchNeeds: If the given basket does not exist, we should return an empty list
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testSearchNeeds_InvalidBasket() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+
+        //invoke
+        List<Need> needsFound = basketDAO.searchNeeds(2, "need");
+
+        //assertions
+        assertTrue(needsFound.isEmpty());
+    }
+
+    /**
+     * Tests searchBaskets: if the given basket or baskets exist, we should return a Basket List
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testSearchBaskets_Match() throws IOException{
+        //set-up
+        Basket basket = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket);
+        Basket basket2 = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket2);
+
+        //invoke
+        Basket basketSearch = basketDAO.searchBaskets(basket.getHelperID());
+
+        //assetions
+        assertTrue(basketSearch.getHelperID()==basket.getHelperID());
+    }
+
+    /**
+     * Tests searchBaskets: if the given basket does not exist, we should return null
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testSearchBaskets_NoMatch() throws IOException{
+        //invoke
+        Basket basketSearch = basketDAO.searchBaskets(1);
+
+        //assetions
+        assertNull(basketSearch);
+    }
+
+    /**
+     * Tests deleteBasket: if the given basket exists, we should return true 
+     * and delete the basket
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testDeleteBasket_Success() throws IOException{
+        //set-up
+        Basket basket = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket);
+        Basket basket2 = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket2);
+
+        //assertions
+        assertTrue(basketDAO.deleteBasket(basket.getHelperID()));
+        assertTrue(basketDAO.getBasket(basket2.getHelperID()).getHelperID()==basket2.getHelperID());
+    }
+
+     /**
+     * Tests deleteBasket: if the given basket does not exist, we should return false
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testDeleteBasket_Failure() throws IOException{
+        //set-up
+        Basket basket = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket);
+        Basket basket2 = new Basket(Arrays.asList(1));
+        basketDAO.addBasket(basket2);
+
+        //assertions
+        assertFalse(basketDAO.deleteBasket(890));
+    }
+
+    /**
+     * Tests addNeed: if the basket exists and the need is valid, we should update
+     * the basket and return true.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testAddNeed_Success() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        Need need2 = new Need("Food2", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need2);
+
+        //assertions
+        assertTrue(basketDAO.addNeed(basket.getHelperID(), need2.getNeedID()));
+    }
+
+    /**
+     * Tests addNeed: if the basket exists and the need is invalid, we should return false.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testAddNeed_InvalidNeed() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        //assertions
+        assertFalse(basketDAO.addNeed(1, 3));
+    }
+
+    /**
+     * Tests addNeed: if the basket is invalid, we should return false.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testAddNeed_InvalidBasket() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        //assertions
+        assertFalse(basketDAO.addNeed(2, need.getNeedID()));
+    }
+
+     /**
+     * Tests removeNeed: if the basket exists and contains the need, we should update
+     * the basket and return true.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testRemoveNeed_Success() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+
+        //assertions
+        assertTrue(basketDAO.removeNeed(1, need.getNeedID()));
+    }
+
+    /**
+     * Tests removeNeed: if the basket exists but the need is invalid, we should return false.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testRemoveNeed_InvalidNeed() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+
+        //assertions
+        assertFalse(basketDAO.getAllNeedIDs().contains(3));
+        assertFalse(basketDAO.removeNeed(1, 3));
+    }
+
+    /**
+     * Tests removeNeed: if the basket is invalid, we should return false.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    void testRemoveNeed_InvalidBasket() throws IOException{
+        //set-up
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+
+        //assertions
+        assertFalse(basketDAO.getAllHelperIDs().contains(basket.getHelperID()+1));
+        assertFalse(basketDAO.removeNeed(basket.getHelperID()+1, need.getNeedID()));
+    }
+}
