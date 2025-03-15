@@ -8,9 +8,9 @@
         <a routerLink="/cupboard/{{need.name}}">
             {{need.name}}
         </a>
+        <button type="button" (click)="deleteNeed(`${need.name}`)">Delete Need</button>
     </li>
 </ul>
-
 
 <ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">There are no needs in the cupboard</ng-template>
         

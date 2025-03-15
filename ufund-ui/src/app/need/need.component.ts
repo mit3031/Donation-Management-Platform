@@ -40,10 +40,24 @@ export class NeedComponent implements OnInit {
   }
 
 
+
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
     this.logService.add(`NeedComponent: Subscribed to getRole`);
     this.logService.add(`${this.role}`);
+  }
+  deleteNeed(name: String): void {
+    // check if name is given
+    name = name.trim();
+
+    // if name does not exist than we cannot delete it
+    if (!name) {
+      return;
+    }
+
+    // attempt to delete
+    this.needService.deleteNeed(name).subscribe(result => {this.getNeeds("")});
+ 
   }
 
 
