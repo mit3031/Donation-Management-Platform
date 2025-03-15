@@ -303,7 +303,7 @@ public class BasketDAO {
             return false;
         }
     }
-
+    
     /**
      * Adds a need into an existing basket.
      * @param helperID
