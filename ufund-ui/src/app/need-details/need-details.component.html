@@ -20,18 +20,19 @@
         <label for="name">Need name: </label>
         <input id="name" [(ngModel)]="need.name" placeholder="name">
 
-        <label for="quantity"> Quantity: {{need.quantity}} </label>
+        <label for="quantity"> Quantity: </label>
         <input id="quantity" [(ngModel)]="need.quantity" placeholder="quantity">
 
-        <label for="price"> Price: ${{need.price}} </label>
+        <label for="price"> Price: </label>
         <input id="price" [(ngModel)]="need.price" placeholder="price">
 
-        <label for="status"> Status: {{need.status}} </label>
+        <label for="status"> Status: </label>
         <input id="status" [(ngModel)]="need.status" placeholder="status">
 
-        <label for="quantity"> Category: {{need.category}} </label>
+        <label for="quantity"> Category: </label>
         <input id="quantity" [(ngModel)]="need.category" placeholder="category">
     </div>
+        <button type="button" (click)="saveUpdate()">Save the Update!</button>
     </div>
 </ng-template>
 
