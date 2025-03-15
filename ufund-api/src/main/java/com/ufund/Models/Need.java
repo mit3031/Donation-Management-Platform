@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class Need {
 
     // TODO: Make this visable to the tests in this format
-    static final String STRING_FORMAT = "Need{Name='%s', Quantity=%d, " +
+    static final String STRING_FORMAT = "Need{NeedID='%d', Name='%s', Quantity=%d, " +
         "Price=%.2f, Status=%d, Category='%s'}";
 
     /** The need's ID */
@@ -167,7 +167,8 @@ public class Need {
     public String toString() {
         // Need is given in a format similar to JSON
         return "Need{" +
-                "Name='" + Name + '\'' +
+                "NeedID'" + needID + '\'' +
+                ", Name='" + Name + '\'' +
                 ", Quantity=" + Quantity +
                 ", Price=" + Price +
                 ", Status=" + Status +

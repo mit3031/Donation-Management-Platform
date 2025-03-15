@@ -22,9 +22,9 @@ import com.ufund.models.*;
 public class BasketDAO {
     private ObjectMapper objectMapper;
     //files
-    private File needList = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt");
-    private File basketList = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt");
-    private File tempBasketList = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/TempBaskets.txt");
+    private File needList = new File("data/Needs.txt");
+    private File basketList = new File("data/Baskets.txt");
+    private File tempBasketList = new File("data/TempBaskets.txt");
 
     public BasketDAO(){
         this.objectMapper = new ObjectMapper();
@@ -40,7 +40,7 @@ public class BasketDAO {
     public List<Basket> getAllBaskets() throws IOException{
         //set-up
         List<Basket> baskets = new ArrayList<>();
-        //File basket = new File("ufund-api/src/main/java/com/ufund/Models/FileStorage/Baskets.txt");
+        //File basket = new File("data/Baskets.txt");
         Scanner read = new Scanner(basketList);
         //iterates through each line in Baskets.txt 
         //and converts valid lines into Basket objects
@@ -246,6 +246,7 @@ public class BasketDAO {
         //check that the Need is valid
         List<Integer> newNeedIDs = newBasket.getNeedIDs();
         List<Integer> needIDs = getAllNeedIDs();
+        
         for(int ID : newNeedIDs){
             if(!needIDs.contains(ID)){
                 return false;
@@ -303,7 +304,7 @@ public class BasketDAO {
             return false;
         }
     }
-    
+
     /**
      * Adds a need into an existing basket.
      * @param helperID

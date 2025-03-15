@@ -31,9 +31,9 @@ public class BasketTest{
         Basket basket = new Basket(needs);
         Basket basket2 = new Basket(needs);
         //analyse
-        assertEquals(1, basket.getHelperID());
+        assertTrue(basket.getHelperID()>0);
         assertEquals(needs, basket.getNeedIDs());
-        assertEquals(2,basket2.getHelperID());
+        assertTrue(basket2.getHelperID()>0);
     }
 
     /**

@@ -20,8 +20,8 @@ import static org.mockito.Mockito.when;
 public class NeedDAOTests {
 
     private NeedDAO needDAO;
-    private final String filePath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/Needs.txt";
-    private final String tempFilePath = "ufund-api/src/main/java/com/ufund/Models/FileStorage/TempNeeds.txt";
+    private final String filePath = "data/Needs.txt";
+    private final String tempFilePath = "data/TempNeeds.txt";
 
     /**
      * Sets up the test environment by initializing the NeedDAO and clearing the Needs.txt file.

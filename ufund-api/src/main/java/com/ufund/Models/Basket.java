@@ -19,13 +19,12 @@
      /** The list of IDs pointing to Need objects. */
      @JsonProperty("NeedIDs") public List<Integer> needIDs;
      
-     /** Empty Constructor */
-     public Basket(){
-        this.helperID = ++count;
-     }
     /** Used to automatically assign a basket with a unique ID */
      private static int count = 0;
  
+     /** Empty Constructor */
+     public Basket(){}
+     
      /**
       * Constructor
       * @param Integer List of Need IDs
@@ -71,4 +70,3 @@
      }
  
  }
- 
