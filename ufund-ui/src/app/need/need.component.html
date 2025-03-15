@@ -12,7 +12,8 @@
 </ul>
 
     <!--stuff for manager check here-->
-<div>
+<ng-template [ngIf]="role==2">
+    You are a Manager: You can add a need here!
     <!--this label is the title of whatever is called 'newneed'-->
     <p>New Need</p>
     <label for="newname">Name:</label>
@@ -34,13 +35,8 @@
         needQuantity.valueAsNumber, needPrice.valueAsNumber, 
         needStatus.valueAsNumber, needCategory.value
     )" >Add Need!</button>
-</div>
+</ng-template>
 
 <ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">There are no needs in the cupboard</ng-template>
         
 <div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
-    
-<ng-template [ngIf]="role && role==2">
-    You are a Manager: You can add a need here!
-    <!--stuff for adding a need here-->
-</ng-template>

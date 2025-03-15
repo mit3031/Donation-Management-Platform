@@ -26,7 +26,7 @@ export class NeedComponent implements OnInit {
   ) {}
 
   onSelect(need: Need): void {
-    this.logService.add(`NeedComponent: Selected need with id:${need.id} and name:${need.name}`);
+    this.logService.add(`NeedComponent: Selected need with name:${need.name}`);
   }
 
   ngOnInit(): void {
@@ -54,8 +54,8 @@ export class NeedComponent implements OnInit {
       // doesn't need to subscribe, instead refresh getNeeds.
       this.needService.addNeed({"name": newname, 
         "quantity": quantity, "price": price, 
-        "status": status, "category": category} as Need).subscribe(response => {console.log(response)});
-      this.getNeeds("");
+        "status": status, "category": category} as Need).subscribe(response => 
+          {console.log(response), this.getNeeds("")});
     }
   
 
@@ -64,7 +64,5 @@ export class NeedComponent implements OnInit {
     this.logService.add(`NeedComponent: Subscribed to getRole`);
     this.logService.add(`${this.role}`);
   }
-
-
 
 }
