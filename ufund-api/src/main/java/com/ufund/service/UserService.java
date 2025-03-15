@@ -30,22 +30,22 @@ public class UserService {
      * Method to login a user
      * @param username Username of the user to login
      * @param session HttpSession object to store the user information
-     * @return True if the login was successful, false otherwise
+     * @return A user object, containing the user properties if not null
      */
-    public boolean login(String username, HttpSession session){ 
-
+    public User login(String username, HttpSession session){ 
+        User user = null;
         try {
-            User user = userDAO.getUser(username);
+            user = userDAO.getUser(username);
             if(user != null){
                 storeSession(user, session); //calls helper method which performs the session storage
                 LOG.info("User login successful: " + user.getUsername());
-                return true;
+                return user;
             }
         } catch (Exception e) {
             LOG.warning("User login failed: " + e.getMessage());
-            return false;
+            return user;
         }
-        return false;
+        return user;
     }
 
     /**

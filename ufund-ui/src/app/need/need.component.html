@@ -12,12 +12,11 @@
     </li>
 </ul>
 
-<ng-template [ngIf]="currentUser != null && currentUser.manager==true">
-    Name: {{this.currentUser.manager}} Manager: {{this.currentUser.manager}}
-    <!--stuff for adding a need here-->
-</ng-template>
-
 <ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">There are no needs in the cupboard</ng-template>
         
 <div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
     
+<ng-template [ngIf]="role && role==2">
+    You are a Manager: You can add a need here!
+    <!--stuff for adding a need here-->
+</ng-template>

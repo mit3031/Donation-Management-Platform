@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output } from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import { Need } from '../need';
 import { NgFor, NgIf, UpperCasePipe } from '@angular/common';
@@ -17,7 +17,7 @@ export class NeedComponent implements OnInit {
 
   needs: Need[] = [];  // Needs is a Need[] type that is empty  
 
-  currentUser?: User; // currentuser
+  @Output() role?:Number;  // may be passed to the child
 
   constructor(
     private needService: NeedService, 
@@ -31,7 +31,7 @@ export class NeedComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNeeds("");
-    this.getUser();
+    this.getRole();
   }
 
   getNeeds(name: String): void {
@@ -39,6 +39,13 @@ export class NeedComponent implements OnInit {
     this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
 
+
+
+  getRole(): void {
+    this.loginService.getRole().subscribe(role => this.role = role);
+    this.logService.add(`NeedComponent: Subscribed to getRole`);
+    this.logService.add(`${this.role}`);
+  }
   deleteNeed(name: String): void {
     // check if name is given
     name = name.trim();
@@ -50,11 +57,9 @@ export class NeedComponent implements OnInit {
 
     // attempt to delete
     this.needService.deleteNeed(name).subscribe(result => {this.getNeeds("")});
+ 
   }
 
-  getUser(): void {
-    this.loginService.getUser().subscribe(user => this.currentUser = user);
-    this.logService.add(`NeedComponent: Subscribed to getUser`);
-  }
+
 
 }

@@ -22,14 +22,14 @@ public class User {
 
     /**
      * User constructor
-     * @param userId ID of the user, used to link a user to a storage basket
-     * @param username Username of a user, used for login attempts
+     * @param UserId ID of the user, used to link a user to a storage basket
+     * @param Username Username of a user, used for login attempts
      * @param role Role of the user used for authorization. 1 = helper, and 2 = manager
      */
-    public User(int userId, String username, int role) {
-        this.UserId = userId;
-        this.Username = username;
-        this.Role = role;
+    public User(int UserId, String Username, int Role) {
+        this.UserId = UserId;
+        this.Username = Username;
+        this.Role = Role;
     }
     /**
      * Getter for the User object ID

@@ -1,19 +1,21 @@
 <!-- replace with if user is not an admin show this instead -->
-<div *ngIf="need">
-    <h2>{{need.name | uppercase }}</h2>
-<div>
-    <label for="quantity"> Quantity: {{need.quantity}} </label>
-    <label for="price"> Price: ${{need.price}} </label>
-    <label for="status"> Status: {{need.status}} </label>
-    <label for="quantity"> Category: {{need.category}} </label>
-</div>
-</div>
+<ng-template [ngIf]="!admin || !(admin==2)">
+    <div *ngIf="need">
+        <h2>{{need.name | uppercase }}</h2>
+        <div>
+            <label for="quantity"> Quantity: {{need.quantity}} </label>
+            <label for="price"> Price: ${{need.price}} </label>
+            <label for="status"> Status: {{need.status}} </label>
+            <label for="quantity"> Category: {{need.category}} </label>
+        </div>
+    </div>
+</ng-template>
 
-<ng-template [ngIf]="admin">
+<ng-template [ngIf]="admin==2">
     You are a U-Fund Manager:
     <!-- stuff for editing and deleting a need here -->
     <div *ngIf="need">
-        <h2>{{need.name | uppercase }}</h2>
+        <h2>{{need.name}}</h2>
     <div>
         <label for="name">Need name: </label>
         <input id="name" [(ngModel)]="need.name" placeholder="name">

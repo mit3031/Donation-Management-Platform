@@ -20,18 +20,58 @@ export class LoginService {
 
   constructor(
     private logService: LogService,
-    private http: HttpClient
+    private http: HttpClient,
   ) { }
 
   private loginURL = 'http://localhost:8080/auth/'
 
+  username?: string;
+
   login(username: String): Observable<User> {
-    return this.http.post<User>(this.loginURL + "login", {name: username}, httpOptions )
+    return this.http.post<User>(this.loginURL + "login", username)
     .pipe(
-      tap(_ => this.log(`ran login service`)),
+      tap(currentuser =>
+        {
+          this.log(`ran login service sucessfully`);
+          this.storeSession(currentuser);
+        }
+      ),
       catchError(this.handleError<User>('login'))
     );
   }
+
+  storeSession(user: User): void {
+    sessionStorage.setItem("username", user.username);
+    sessionStorage.setItem("role", user.role.toString());
+    this.log(`session stored`);
+  }
+
+  removeSession(): void {
+    sessionStorage.removeItem("username");
+    sessionStorage.removeItem("role");
+    this.log(`session removed`);
+  }
+
+  logout(): Observable<Boolean> {
+    return this.http.get<Boolean>(this.loginURL + "logout")
+    .pipe(
+      tap(_ => {
+        this.log(`ran logout service`);
+        this.removeSession();
+      }),
+      catchError(this.handleError<Boolean>('logout'))
+    );
+  }
+
+  
+  getUsername(): Observable<String> {
+    return of(sessionStorage.getItem("username") as String)
+  }
+
+  getRole(): Observable<Number> {
+    return of((sessionStorage.getItem("role") as unknown as Number))
+  }
+    
 
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
@@ -45,13 +85,5 @@ export class LoginService {
   
   private log(message: string) {
     this.logService.add(`LoginService: ${message}`)
-  }
-
-  getUser(): Observable<User> {
-    return this.http.get<User>(this.loginURL + "check")
-    .pipe(
-      tap(_ => this.log(`ran getUser`)),
-      catchError(this.handleError<User>(`getUser`))
-    );
   }
 }
