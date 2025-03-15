@@ -8,6 +8,9 @@
         <a routerLink="/cupboard/{{need.name}}">
             {{need.name}}
         </a>
+        <ng-template [ngIf]="role==2">
+            <button type="button" (click)="deleteNeed(`${need.name}`)">Delete Need</button>
+        </ng-template>
     </li>
 </ul>
 
