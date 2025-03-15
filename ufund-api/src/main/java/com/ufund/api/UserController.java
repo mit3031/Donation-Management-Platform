@@ -1,0 +1,105 @@
+package com.ufund.api;
+
+import java.util.logging.Logger;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ufund.models.User;
+import com.ufund.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
+
+@RestController
+@RequestMapping("auth")
+public class UserController {
+
+    private static final Logger LOG = Logger.getLogger(UserController.class.getName());
+    private UserService UserService;
+
+    /**
+     * Constructor for UserController
+     * @param userService UserService object used to provide behavior related to logging ing and authentication
+     */
+    public UserController(UserService userService){
+        this.UserService = userService;
+    }
+
+    /**
+     * Login method for user
+     * @param username the username of the user login attempt
+     * @param session the session object to store user information
+     * @return true if login is successful, false if the login is unsuccessful
+     */
+    @PostMapping("/login")
+    public ResponseEntity<User> login(@RequestBody String username, HttpSession session){
+        username = username.split("=")[0];   //Used to isolate just the username from the request body
+        LOG.info("User login attempt: " + username);
+        User newuser = null; 
+        try {
+            if( (newuser = UserService.login(username, session)) != null){
+                return new ResponseEntity<User>(newuser, HttpStatus.OK);
+            }
+        } catch (Exception e) {
+            LOG.warning("User login failed: " + e.getMessage());
+            return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
+        }
+        return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
+        }
+
+        /**
+         * Retrieves the username of the currently logged-in user from the session.
+         * @param session the session object containing user information
+         * @return the username if present in the session, or an empty string with UNAUTHORIZED status if not
+         */
+        @GetMapping("/username")
+        public ResponseEntity<String> getUsername(HttpSession session){
+        if(session.getAttribute("Username") != null){
+            return new ResponseEntity<>((String) session.getAttribute("Username"), HttpStatus.OK);
+        }
+        return new ResponseEntity<>("", HttpStatus.UNAUTHORIZED);
+        }
+
+        /**
+         * Retrieves the role of the currently logged-in user from the session.
+         * @param session the session object containing user information
+         * @return the role as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+         */
+        @GetMapping("/role")
+        public ResponseEntity<Integer> getRole(HttpSession session){
+        if(session.getAttribute("Role") != null){
+            return new ResponseEntity<>((Integer) session.getAttribute("Role"), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
+        }
+
+        /**
+         * Retrieves the user ID of the currently logged-in user from the session.
+         * @param session the session object containing user information
+         * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+         */
+        @GetMapping("/id")
+        public ResponseEntity<Integer> getId(HttpSession session){
+        if(session.getAttribute("UserId") != null){
+            return new ResponseEntity<>((Integer) session.getAttribute("UserId"), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
+        }
+
+    /**
+     * Logout method to end a user's session
+     * @param session the session object to invalidate
+     * @return Always returns true. Session.invalidate() does not return a value and will execute every time whether or not a user is logged in 
+     */
+    @GetMapping("/logout")
+    public ResponseEntity<Boolean> logout(HttpSession session){
+        session.invalidate();
+        return new ResponseEntity<>(true, HttpStatus.OK);
+    }
+
+}

@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
 import { NeedService } from '../need.service';
 import { OnInit } from '@angular/core';
+import { LoginService } from '../login.service';
 
 @Component({
   selector: 'app-need-details',
@@ -16,11 +17,13 @@ export class NeedDetailsComponent implements OnInit {
   constructor(
     private route: ActivatedRoute, // route: id
     private needService: NeedService, // need data
-    private location: Location  // browser
+    private location: Location,  // browser
+    private loginService: LoginService,
   ) {}
 
   ngOnInit(): void {
     this.getNeed();
+    this.getRole();
   }
 
   getNeed(): void {
@@ -32,5 +35,10 @@ export class NeedDetailsComponent implements OnInit {
     this.location.back();
   }
 
+  getRole(): void {
+    this.loginService.getRole().subscribe(role => this.admin = role);
+  }
+
+  @Input() admin?: Number;
   @Input() need?: Need;
 }
