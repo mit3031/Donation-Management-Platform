@@ -42,8 +42,6 @@ public class Need {
     /** Empty need constructor for JSON use */
     public Need(){}
 
-    private static int count = 0;
-
 
     /**
      * Need constructor, adds arguments passed to the need object. 
@@ -54,7 +52,7 @@ public class Need {
      * @param category  Service or Phyisical object
      */
     public Need(String name, int quantity, double price, int status, String category) {
-        this.needID = ++count;
+        this.needID = 99;
         this.name = name;
         this.quantity = quantity;
         this.price = price;
@@ -70,6 +68,13 @@ public class Need {
         return needID;
     }
 
+    /**
+     * setNeedID changes the ID of the need
+     * @param needID  int holding new ID of the need
+     */
+    public void setNeedID(int needID){
+        this.needID = needID;
+    }
     /**
      * getname returns the name of the Need
      * @return  String name of need
