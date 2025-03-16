@@ -8,6 +8,7 @@
         <a routerLink="/cupboard/{{need.name}}">
             {{need.name}}
         </a>
+        <button (click)="removeNeed(need.needID)">Remove this Need!</button>
     </li>
 </ul>
 

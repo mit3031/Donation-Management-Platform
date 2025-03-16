@@ -50,6 +50,13 @@ export class BasketService {
       );
   }
 
+  removeNeedFromBasket(userid: Number, needid: number): Observable<boolean> {
+    return this.http.delete<boolean>(`${this.basketURL}/${userid}/${needid}`).pipe(
+      tap(_ => this.log(`removed need with id ${needid} from basket with userid ${userid}`)),
+      catchError(this.handleError<boolean>(`removeNeedFromBasket`))
+    );
+  }
+
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
 

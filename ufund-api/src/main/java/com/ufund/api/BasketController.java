@@ -328,9 +328,9 @@ public class BasketController {
             boolean success = basketDAO.removeBasketNeed(userID, needID);
 
             if (success) { //depending on return values
-                return new ResponseEntity<>("Need removed from basket", HttpStatus.OK);
+                return new ResponseEntity<>(HttpStatus.OK);
             } else {
-                return new ResponseEntity<>("Failed to remove need from basket", HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
 
         } catch (Exception e) {

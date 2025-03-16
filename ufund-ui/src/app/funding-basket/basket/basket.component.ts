@@ -50,4 +50,13 @@ export class BasketComponent implements OnInit {
       needs => this.needs = needs);
   }
 
+  removeNeed(needid: number): void {
+    if (!this.userId) {
+      return;
+    }
+    this.basketService.removeNeedFromBasket(this.userId, needid).subscribe(
+      _ => this.getBasket("")
+    );
+  }
+
 }
