@@ -55,7 +55,7 @@ export class NeedComponent implements OnInit {
       this.needService.addNeed({"name": newname, 
         "quantity": quantity, "price": price, 
         "status": status, "category": category} as Need).subscribe(response => 
-          {console.log(response), this.getNeeds("")});
+          {this.logService.add(`NeedComponent: Added need with name=${newname}`), this.getNeeds("")});
     }
   
 
@@ -79,7 +79,7 @@ export class NeedComponent implements OnInit {
     }
 
     // attempt to delete
-    this.needService.deleteNeed(name).subscribe(result => {this.getNeeds("")});
+    this.needService.deleteNeed(name).subscribe(result => { this.logService.add(`NeedComponent: `), this.getNeeds("")});
  
   }
 
