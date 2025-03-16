@@ -298,7 +298,7 @@ public class BasketController {
 
         try {
             // Call the DAO to add the need to the list of Need ID's and get the return variable
-            boolean success = basketDAO.addNeed(userID, needID);
+            boolean success = basketDAO.addBasketNeed(userID, needID);
 
             if (success) {
                 return new ResponseEntity<>("Need added to basket", HttpStatus.OK);
@@ -325,7 +325,7 @@ public class BasketController {
 
         try {
             // call the dao function for removing a NeedId from the NeedId list
-            boolean success = basketDAO.removeNeed(userID, needID);
+            boolean success = basketDAO.removeBasketNeed(userID, needID);
 
             if (success) { //depending on return values
                 return new ResponseEntity<>("Need removed from basket", HttpStatus.OK);
