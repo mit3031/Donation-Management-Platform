@@ -41,12 +41,14 @@ export class LoginService {
   }
 
   storeSession(user: User): void {
+    sessionStorage.setItem("id", user.userId.toString());
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
     this.log(`session stored`);
   }
 
   removeSession(): void {
+    sessionStorage.removeItem("id");
     sessionStorage.removeItem("username");
     sessionStorage.removeItem("role");
     this.log(`session removed`);

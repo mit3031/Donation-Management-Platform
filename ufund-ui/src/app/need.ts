@@ -1,5 +1,5 @@
 export interface Need {
-  //  id: number;
+    needID: number;
     name: string;
     quantity: number;
     price: number;

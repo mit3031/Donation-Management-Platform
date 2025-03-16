@@ -33,7 +33,22 @@ public class NeedDAO {
 
     public NeedDAO(){
         this.objectMapper = new ObjectMapper();
+    }
 
+    private int getNextID(){
+        try{
+            List<Need> needs = getNeeds("");
+            int max = 0;
+            for(Need current : needs){
+                if(current.needID > max){
+                    max = current.needID;
+                }
+            }
+            return max + 1;
+        }
+        catch(Exception e){
+            return 0;
+        }
     }
 
     /**
@@ -80,7 +95,7 @@ public class NeedDAO {
         }
         myReader.close();
 
-        // save way to process an empty string
+        // safe way to process an empty string
         // should return all needs
         if (searchTerm == "") {
             return needs;
@@ -102,6 +117,7 @@ public class NeedDAO {
      * @return True if line was created, False if the line already exists
      */
     public  Boolean createNeed(Need newNeed) throws IOException{
+        newNeed.setNeedID(this.getNextID());
         if(getNeed(newNeed.getName()) == null){
             Writer output = new BufferedWriter(new FileWriter("data/Needs.txt", true));
             String needJson = this.objectMapper.writeValueAsString(newNeed);

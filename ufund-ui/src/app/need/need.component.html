@@ -11,6 +11,9 @@
         <ng-template [ngIf]="role==2">
             <button type="button" (click)="deleteNeed(`${need.name}`)">Delete Need</button>
         </ng-template>
+        <ng-template [ngIf]="role==1">
+            <button #add [disabled]="!needAddable(need.needID)" type="button" (click)="addNeedToBasket(need.needID)">Add this need to your basket!</button>
+        </ng-template>
     </li>
 </ul>
 
