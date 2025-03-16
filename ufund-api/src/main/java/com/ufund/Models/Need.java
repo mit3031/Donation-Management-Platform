@@ -17,48 +17,45 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public class Need {
 
     // TODO: Make this visable to the tests in this format
-    static final String STRING_FORMAT = "Need{Name='%s', Quantity=%d, " +
-        "Price=%.2f, Status=%d, Category='%s'}";
+    static final String STRING_FORMAT = "Need{needID='%d', name='%s', quantity=%d, " +
+        "price=%.2f, status=%d, category='%s'}";
 
     /** The need's ID */
-    @JsonProperty("NeedID") public int needID;
+    @JsonProperty("needID") public int needID;
 
     /** The name of the need */
-    public String name;
+    @JsonProperty("name") public String name;
 
     /** The amount of need requested */
-    public int quantity;
+    @JsonProperty("quantity") public int quantity;
 
     /** The price of a single need held as a double */
-    public double price;
+    @JsonProperty("price") public double price;
 
-    /** Status if the need is fulfilled or not  */
-    public int status;
+    /** status if the need is fulfilled or not  */
+    @JsonProperty("status") public int status;
 
-    /** Category: service or object */
-    public String category;
-
+    /** category: service or object */
+    @JsonProperty("category") public String category;
 
     /** Empty need constructor for JSON use */
     public Need(){}
 
-    private static int count = 0;
-
 
     /**
      * Need constructor, adds arguments passed to the need object. 
-     * @param Name  String holding the name of the need, should be unique
-     * @param Quantity  Integer containing how much of the need is requested
-     * @param Price Price of a singular unit of the need
-     * @param Status    Status of the need: Fulfilled or not (1 or 0)
-     * @param Category  Service or Phyisical object
+     * @param name  String holding the name of the need, should be unique
+     * @param quantity  Integer containing how much of the need is requested
+     * @param price price of a singular unit of the need
+     * @param status    status of the need: Fulfilled or not (1 or 0)
+     * @param category  Service or Phyisical object
      */
-    public Need(String Name, int quantity, double Price, int Status, String category) {
-        this.needID = ++count;
-        this.name = Name;
+    public Need(String name, int quantity, double price, int status, String category) {
+        this.needID = 99;
+        this.name = name;
         this.quantity = quantity;
-        this.price = Price;
-        this.status = Status;
+        this.price = price;
+        this.status = status;
         this.category = category;
     };
 
@@ -68,6 +65,14 @@ public class Need {
      */
     public int getNeedID(){
         return needID;
+    }
+
+    /**
+     * setNeedID changes the ID of the need
+     * @param needID  int holding new ID of the need
+     */
+    public void setNeedID(int needID){
+        this.needID = needID;
     }
 
     /**
@@ -81,10 +86,10 @@ public class Need {
 
     /**
      * setName changes the name of the need
-     * @param Name  String holding new name of the need
+     * @param name  String holding new name of the need
      */
-    public void setName(String Name) {
-        this.name = Name;
+    public void setName(String name) {
+        this.name = name;
     }
 
 
@@ -99,10 +104,10 @@ public class Need {
 
     /**
      * setQuantity adjusts the quantity of the need
-     * @param Quantity  integer holding new quantity
+     * @param quantity  integer holding new quantity
      */
-    public void setQuantity(int Quantity) {
-        this.quantity = Quantity;
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 
 
@@ -111,16 +116,16 @@ public class Need {
      * @return  double holding price of unit need
      */
     public double getPrice() {
-        return price;
+        return this.price;
     }
 
 
     /**
      * setPrice updates the price of a singular need
-     * @param Price double holding new price of need
+     * @param price double holding new price of need
      */
-    public void setPrice(double Price) {
-        this.price = Price;
+    public void setPrice(double price) {
+        this.price = price;
     }
 
 
@@ -129,7 +134,7 @@ public class Need {
      * @return  0 for not fulfilled, 1 for fulfilled
      */
     public int getStatus() {
-        return status;
+        return this.status;
     }
 
 
@@ -137,10 +142,10 @@ public class Need {
      * setStatus changes the status of the need
      * We expect the input to be a 0 or 1, should be
      * checked by function calling this.
-     * @param Status 0 (not fulfilled) or 1 (fulfilled)
+     * @param status 0 (not fulfilled) or 1 (fulfilled)
      */
-    public void setStatus(int Status) {
-            this.status = Status;        
+    public void setStatus(int status) {
+            this.status = status;        
     }
 
 
@@ -149,17 +154,17 @@ public class Need {
      * @return  String holding category type
      */
     public String getCategory() {
-        return category;
+        return this.category;
     }
 
 
     /**
      * setCategory changes the category to the argument
      * We expect the input to be in proper formatting.
-     * @param Category  String holding new category of need
+     * @param category  String holding new category of need
      */
-    public void setCategory(String Category) {
-        this.category = Category;
+    public void setCategory(String category) {
+        this.category = category;
     }
 
 
@@ -167,11 +172,12 @@ public class Need {
     public String toString() {
         // Need is given in a format similar to JSON
         return "Need{" +
-                "Name='" + name + '\'' +
-                ", Quantity=" + quantity +
-                ", Price=" + price +
-                ", Status=" + status +
-                ", Category='" + category + '\'' +
+                "needID'" + needID + '\'' +
+                ", name='" + name + '\'' +
+                ", quantity=" + quantity +
+                ", price=" + price +
+                ", status=" + status +
+                ", category='" + category + '\'' +
                 '}';
     }
     

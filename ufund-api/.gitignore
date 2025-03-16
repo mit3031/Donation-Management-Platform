@@ -30,3 +30,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Angular Cache ###
+../ufund-ui/.angular/cache/
+../ufund-ui/node_modules/
