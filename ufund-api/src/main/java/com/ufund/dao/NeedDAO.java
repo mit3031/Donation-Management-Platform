@@ -35,10 +35,9 @@ public class NeedDAO {
         this.objectMapper = new ObjectMapper();
     }
 
-
     private int getNextID(){
         try{
-            List<Need> needs = getAllNeeds();
+            List<Need> needs = getNeeds("");
             int max = 0;
             for(Need current : needs){
                 if(current.needID > max){
@@ -50,27 +49,6 @@ public class NeedDAO {
         catch(Exception e){
             return 0;
         }
-    }
-
-    /**
-     * Gets all {@linkplain Need need} in the Needs.txt file
-     * 
-     * @return a list of every {@link Need need} object created from the listings in the Need.txt file
-     */
-    public  List<Need> getAllNeeds() throws JsonProcessingException, FileNotFoundException{
-        List<Need> needs = new ArrayList<>();
-        File myObj = new File("data/Needs.txt");
-
-        Scanner myReader = new Scanner(myObj);
-        while(myReader.hasNextLine() ){
-            String data = myReader.nextLine();
-            if(data != ""){
-                Need readNeed = this.objectMapper.readValue(data, Need.class);
-                needs.add(readNeed);
-            }
-        }
-        myReader.close();
-        return needs;
     }
 
     /**
@@ -117,7 +95,7 @@ public class NeedDAO {
         }
         myReader.close();
 
-        // save way to process an empty string
+        // safe way to process an empty string
         // should return all needs
         if (searchTerm == "") {
             return needs;
