@@ -196,6 +196,18 @@ public class BasketDAOTests {
         assertFalse(basketDAO.addBasket(newBasket));
     }
 
+    @Test
+    void testAddBasket_DuplicateNeed() throws IOException{
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        needs.add(need.getNeedID());
+        Basket newBasket = new Basket(needs);
+
+        assertFalse(basketDAO.addBasket(newBasket));
+    }
+
     /**
      * Tests searchNeeds: If a need exists in a basket, and we search for it,
      * then we should return a list of matching needs.
@@ -288,7 +300,7 @@ public class BasketDAOTests {
         needs.add(need.getNeedID());
         Need need2 = new Need("George", 10, 5.0, 0, "Essential");
         needDAO.createNeed(need2);
-        needs.add(need.getNeedID());
+        needs.add(need2.getNeedID());
         Basket basket = new Basket(needs);
         basketDAO.addBasket(basket);
 
@@ -551,5 +563,53 @@ public class BasketDAOTests {
 
         assertFalse(needIDs.contains(need.getNeedID()-1));
         assertFalse(basketDAO.purchaseBasket(helpID-1));
+    }
+
+    @Test
+    void testAddBasketNeed_Success() throws IOException{
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 1, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        int helpID = basket.getHelperID();
+        int count = basketDAO.getBasketNeedIDs(helpID).size();
+        Need need2 = new Need("Food2", 1, 5.0, 0, "Essential");
+        needDAO.createNeed(need2);
+
+        assertEquals(1,count);
+        assertTrue(basketDAO.addBasketNeed(helpID, need2.getNeedID()));
+        assertEquals(2,basketDAO.getBasketNeedIDs(helpID).size());
+    }
+
+    @Test
+    void testAddBasketNeed_InvalidNeed() throws IOException{
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 1, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        int helpID = basket.getHelperID();
+        int count = basketDAO.getBasketNeedIDs(helpID).size();
+        Need need2 = new Need("Food2", 1, 5.0, 0, "Essential");
+
+        assertEquals(1,count);
+        assertFalse(basketDAO.addBasketNeed(helpID, need2.getNeedID()));
+    }
+
+    @Test
+    void testAddBasketNeed_InvalidBasket() throws IOException{
+        List<Integer> needs = new ArrayList<>();
+        Need need = new Need("Food", 1, 5.0, 0, "Essential");
+        needDAO.createNeed(need);
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        int helpID = basket.getHelperID();
+        Need need2 = new Need("Food2", 1, 5.0, 0, "Essential");
+        needDAO.createNeed(need2);
+
+        assertFalse(basketDAO.addBasketNeed(helpID, need2.getNeedID()));
     }
 }

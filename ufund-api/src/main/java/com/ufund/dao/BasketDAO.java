@@ -261,11 +261,16 @@ public class BasketDAO {
         //check that the Need is valid
         List<Integer> newNeedIDs = newBasket.getNeedIDs();
         List<Integer> needIDs = getAllNeedIDs();
+        List<Integer> needCheck = new ArrayList<>();
         
         for(int ID : newNeedIDs){
             if(!needIDs.contains(ID)){
                 return false;
             }
+            if(needCheck.contains(ID)){
+                return false;
+            }
+            needCheck.add(ID);
         }
         if(getBasket(newBasket.getHelperID())==null){ //check that Basket does not yet exist within Baskets.txt
             Writer output = new BufferedWriter(new FileWriter(basketFileName, true));
@@ -330,7 +335,7 @@ public class BasketDAO {
      */
     public Boolean addBasketNeed(int helperID, int needID) throws IOException{
         //checks if Basket and Need is valid
-        if(getAllHelperIDs().contains(helperID)&&(getNeed(needID)!=null)){
+        if(getAllHelperIDs().contains(helperID)&&(getNeed(needID)!=null)&&!(getBasket(helperID).getNeedIDs().contains(needID))){
             Basket basket = getBasket(helperID);
             List<Integer> needs = basket.getNeedIDs();
             needs.add(needID);
