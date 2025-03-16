@@ -35,6 +35,13 @@ export class BasketService {
     );
   }
 
+  addNeedToBasket(userid: number, needId: number): Observable<boolean> {
+    return this.http.post<boolean>(this.basketURL + "/" + userid, needId).pipe(
+      tap(_ => this.log(`added need with id ${needId} to user with id ${userid}'s basket`)),
+      catchError(this.handleError<boolean>(`addNeedToBasket`))
+    );
+  }
+
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
 

@@ -5,6 +5,7 @@ import { NgFor, NgIf, UpperCasePipe } from '@angular/common';
 import { NeedService } from '../need.service';
 import { LogService } from '../log.service';
 import { LoginService } from '../login.service';
+import { BasketService } from '../funding-basket/basket.service';
 import { User } from '../login';
 
 @Component({
@@ -22,7 +23,8 @@ export class NeedComponent implements OnInit {
   constructor(
     private needService: NeedService, 
     private logService: LogService, 
-    private loginService: LoginService 
+    private loginService: LoginService,
+    private basketService: BasketService
   ) {}
 
   onSelect(need: Need): void {
@@ -46,5 +48,9 @@ export class NeedComponent implements OnInit {
   }
 
 
+  addNeedToBasket(): void {
+    this.basketService.addNeedToBasket(
+      sessionStorage.getItem("id") as unknown as number, 0).subscribe()
+  }
 
 }
