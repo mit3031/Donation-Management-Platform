@@ -22,9 +22,14 @@ import com.ufund.models.*;
 public class BasketDAO {
     private ObjectMapper objectMapper;
     //files
-    private File needList = new File("data/Needs.txt");
-    private File basketList = new File("data/Baskets.txt");
-    private File tempBasketList = new File("data/TempBaskets.txt");
+    private String needFileName = "data/Needs.txt";
+    private String basketFileName = "data/Baskets.txt";
+    private String tempBasketFileName = "data/TempBaskets.txt";
+    private String tempNeedFileName = "data/TempNeeds.txt";
+    private File needFile = new File(needFileName);
+    private File basketFile = new File(basketFileName);
+    private File tempBasketFile = new File(tempBasketFileName);
+    private File tempNeedFile = new File(tempNeedFileName);
 
     public BasketDAO(){
         this.objectMapper = new ObjectMapper();
@@ -41,7 +46,7 @@ public class BasketDAO {
         //set-up
         List<Basket> baskets = new ArrayList<>();
         //File basket = new File("data/Baskets.txt");
-        Scanner read = new Scanner(basketList);
+        Scanner read = new Scanner(basketFile);
         //iterates through each line in Baskets.txt 
         //and converts valid lines into Basket objects
         while(read.hasNextLine()){
@@ -55,6 +60,11 @@ public class BasketDAO {
         return baskets;
     }
 
+    /**
+     * Returns the amount of existing Baskets
+     * @return number of existing Baskets
+     * @throws IOException
+     */
     public int getBasketCount() throws IOException{
         return getAllBaskets().size();
     }
@@ -125,9 +135,9 @@ public class BasketDAO {
     }
 
     /**
-     * Returns a String List of all the Need IDs/ Names within a specified Basket.
+     * Returns an Integer List of all the Need IDs within a specified Basket.
      * @param helperID
-     * @return String List of all Need IDs/ Names within a specified Basket.
+     * @return Integer List of all Need IDs within a specified Basket.
      * @throws JsonProcessingException
      * @throws IOException
      * @author Maximillian K. Beale
@@ -136,9 +146,14 @@ public class BasketDAO {
         return getBasket(helperID).getNeedIDs();
     }
 
+    /**
+     * Returns an Integer List of all the existing Need IDs
+     * @return Integer List of all Need IDs
+     * @throws IOException
+     */
     public List<Integer> getAllNeedIDs() throws IOException{
         //set-up
-        Scanner read = new Scanner(needList);
+        Scanner read = new Scanner(needFile);
         List<Integer> needIDs = new ArrayList<>();
         //iterate thru needs until we find the right one
         while(read.hasNextLine()){
@@ -162,7 +177,7 @@ public class BasketDAO {
      */
     public Need getNeed(int needID) throws IOException{
         //set-up
-        Scanner read = new Scanner(needList);
+        Scanner read = new Scanner(needFile);
         //iterate thru needs until we find the right one
         while(read.hasNextLine()){
             String data = read.nextLine();
@@ -253,7 +268,7 @@ public class BasketDAO {
             }
         }
         if(getBasket(newBasket.getHelperID())==null){ //check that Basket does not yet exist within Baskets.txt
-            Writer output = new BufferedWriter(new FileWriter(basketList, true));
+            Writer output = new BufferedWriter(new FileWriter(basketFileName, true));
             String basketJson = this.objectMapper.writeValueAsString(newBasket);
             output.append("\n");
             output.append(basketJson);
@@ -274,8 +289,8 @@ public class BasketDAO {
     public Boolean deleteBasket(int helperID) throws IOException{
         if(getBasket(helperID) != null){
             //set-up
-            BufferedWriter output = new BufferedWriter(new FileWriter(tempBasketList));// Overwrite mode
-            Scanner myReader = new Scanner(basketList);
+            BufferedWriter output = new BufferedWriter(new FileWriter(tempBasketFileName));// Overwrite mode
+            Scanner myReader = new Scanner(basketFile);
             //converts Json Bakset into Bakset object and compares the Helper IDs. On match, it omits line with Json Basket 
             while (myReader.hasNextLine()) {
                 String data = myReader.nextLine();
@@ -290,12 +305,12 @@ public class BasketDAO {
             myReader.close();
             output.close();
             //check for errors in deleting Baskets.txt
-            if (!basketList.delete()) {
+            if (!basketFile.delete()) {
                 System.err.println("Failed to delete Baskets.txt");
                 return false;
             }
             //checks for errors in renaming TempBaskets.txt to Baskets.txt
-            if (!tempBasketList.renameTo(basketList)) {
+            if (!tempBasketFile.renameTo(basketFile)) {
                 return false;
             }
             return true;
@@ -313,13 +328,15 @@ public class BasketDAO {
      * @throws IOException
      * @author Maximillian K. Beale
      */
-    public Boolean addNeed(int helperID, int needID) throws IOException{
+    public Boolean addBasketNeed(int helperID, int needID) throws IOException{
         //checks if Basket and Need is valid
         if(getAllHelperIDs().contains(helperID)&&(getNeed(needID)!=null)){
             Basket basket = getBasket(helperID);
             List<Integer> needs = basket.getNeedIDs();
             needs.add(needID);
             basket.setNeedIDs(needs);
+            deleteBasket(helperID);
+            addBasket(basket);
             return true;
         }
         return false;
@@ -333,7 +350,7 @@ public class BasketDAO {
      * @throws IOException
      * @author Maximillian K. Beale
      */
-    public Boolean removeNeed(int helperID, int needID) throws IOException{
+    public Boolean removeBasketNeed(int helperID, int needID) throws IOException{
         //check that there is at least one basket and that the given basket exists
         if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
             return false;
@@ -346,12 +363,120 @@ public class BasketDAO {
         }
         if(!needs.isEmpty()){ //make sure there is at least one need in the basket
             needs.remove(needs.indexOf(needID));
+            deleteBasket(basket.getHelperID());
             basket.setNeedIDs(needs);
+            addBasket(basket);
             return true;
         }
         return false;
     }
 
-    
-    //public Boolean updateNeed(int helperID)
+
+    public Boolean purchaseBasket(int helperID) throws IOException{
+        if(getAllHelperIDs().contains(helperID)){
+            List<Need> needs = getBasketNeeds(helperID);
+            for(Need n : needs){
+                if(getAllNeedIDs().contains(n.getNeedID())){
+                    if(n.getQuantity()==1){
+                        removeBasketNeed(helperID,n.getNeedID());
+                        removeNeed(n);
+                    }else{
+                        removeBasketNeed(helperID,n.getNeedID());
+                        updatePurchaseNeed(n);
+                    }
+                }
+            }
+            return true;
+        }
+        return false;
+        // //check that there is at least one basket and that the given basket exists
+        // if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
+        //     return false;
+        // }
+        // //check that basket is not empty
+        // if(getBasketNeedIDs(helperID).size()==0){
+        //     return false;
+        // }        
+    }
+
+    /**
+     * Removes a purchased need from the cupboard.
+     * @param Need object.
+     * @return True if the removal was successful, otherwise False
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
+    public Boolean removeNeed(Need need) throws IOException{
+        List<Integer> needIDs = getAllNeedIDs();
+        if(needIDs.contains(need.getNeedID())){
+           // File existing = new File("data/Needs.txt");
+            //File updated = new File("data/TempNeeds.txt");
+        
+            BufferedWriter output = new BufferedWriter(new FileWriter(tempNeedFile));// Overwrite mode
+            Scanner myReader = new Scanner(needFile);
+        
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                if(data != ""){
+                    Need readNeed = this.objectMapper.readValue(data, Need.class);
+                    if (!readNeed.getName().equals(need.getName())) {
+                        output.write("\n" + data);
+                    }  
+                }
+            }
+        
+            myReader.close();
+            output.close();
+        
+            if (!needFile.delete()) {
+                System.err.println("Failed to delete Needs.txt");
+                return false;
+            }
+        
+            if (!tempNeedFile.renameTo(needFile)) {
+                return false;
+            }
+        
+            return true;
+        }
+        else{
+            return false;
+        }
+   }
+
+   /**
+     * Creates a line in the Need.txt file representing the {@linkplain Need need} object passed
+     * 
+     * @param newNeed {@link Need need} object to create and add in file
+     * 
+     * @return True if line was created, False if the line already exists
+     */
+    public  Boolean createNeed(Need newNeed) throws IOException{
+        if(getNeed(newNeed.getNeedID()) == null){
+            Writer output = new BufferedWriter(new FileWriter(needFileName, true));
+            String needJson = this.objectMapper.writeValueAsString(newNeed);
+
+            output.append("\n");
+            output.append(needJson);
+            output.close();  
+
+            return true;
+        }
+        else{
+            return false;
+        }
+    } 
+
+    public Boolean updatePurchaseNeed(Need need) throws IOException{
+        //make sure Need exists
+        if(getNeed(need.getNeedID())!=null){
+            need.setQuantity(need.getQuantity()-1); //
+            removeNeed(need);
+            createNeed(need);
+            return true;
+        }else{
+            return false;
+        }       
+
+    }
 }
