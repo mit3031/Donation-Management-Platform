@@ -1,5 +1,5 @@
 export interface User {
-    id: Number
+    userId: Number
     username: string,
     role: Number,
 }

@@ -1,1 +1,23 @@
-<p>basket works!</p>
+<p>Funding Basket!</p>
+<ng-template [ngIf]="role==1">
+<label for="search-box">Search for a Need:</label>
+<input #searchBox id="search-box" (input)="getBasket(searchBox.value)"/>
+
+<ul class="need">
+    <li *ngFor="let need of needs">
+        <a routerLink="/cupboard/{{need.name}}">
+            {{need.name}}
+        </a>
+    </li>
+</ul>
+
+
+<ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">There are no needs in your funding basket</ng-template>
+        
+<div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
+</ng-template>
+
+<ng-template [ngIf]="role && role==2">
+    <p> You are a Manager: You do not have a funding basket! </p>
+    <!--stuff for adding a need here-->
+</ng-template>
