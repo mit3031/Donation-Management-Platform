@@ -22,6 +22,8 @@ export class NeedComponent implements OnInit {
   
   // TODO: TEMP to change in sprint 3
   needIDs: Number[] = [];
+
+  id: number = 0; 
   
   constructor(
     private needService: NeedService, 
@@ -38,7 +40,8 @@ export class NeedComponent implements OnInit {
     this.getNeeds("");
     this.getRole();
     if (this.role==1) {
-      this.getNeedIDs();
+      this.getID();
+      this.getNeedIDs();  // if no funding basket, issue here
     }
   }
 
@@ -72,7 +75,11 @@ export class NeedComponent implements OnInit {
     this.logService.add(`NeedComponent: Subscribed to getRole`);
   }
 
-  deleteNeed(name: String): void {
+  getID(): void {
+    this.id = sessionStorage.getItem("id") as unknown as number;
+  }
+
+  deleteNeed(name: String, needid: number): void {
     // defensive check for extra help
     if (this.role != 2) {
       return;
@@ -87,14 +94,17 @@ export class NeedComponent implements OnInit {
     }
 
     // attempt to delete
-    this.needService.deleteNeed(name).subscribe(result => { this.logService.add(`NeedComponent: `), this.getNeeds("")});
- 
+    this.needService.deleteNeed(name).subscribe(result => { 
+      this.logService.add(`NeedComponent: `),
+      this.getNeeds("")
+      // safe to call even if need not in basket
+      this.basketService.removeNeedFromBaskets(needid).subscribe()
+    });
   }
 
 
   getNeedIDs(): void {
-    this.basketService.getBasketNeedIDs(
-      sessionStorage.getItem("id") as unknown as number).subscribe(
+    this.basketService.getBasketNeedIDs(this.id).subscribe(
         ids => this.needIDs = ids);
   }
 
@@ -109,14 +119,15 @@ export class NeedComponent implements OnInit {
 
 
   addNeedToBasket(needId: number): void {
-    this.basketService.addNeedToBasket(
-      sessionStorage.getItem("id") as unknown as number, needId).subscribe(
-        _ => {
-          this.getNeedIDs();
-          this.needAddable(needId); 
-          // Temp fix for sprint 3.
-          this.getNeeds(""); } 
-      );
+    this.basketService.addNeedToBasket(this.id, needId).
+    subscribe(_ => 
+      {
+        this.getNeedIDs();
+        this.needAddable(needId); 
+        // Temp fix for sprint 3.
+        this.getNeeds(""); 
+      } 
+    );
   }
 
 }

@@ -1,3 +1,3 @@
-
+{"UserId": 3, "Username": "Aidan", "Role": 1}
 {"UserId": 1,"Username": "Spencer","Role": 1}
 {"UserId": 2, "Username": "admin", "Role": 2}

@@ -9,7 +9,7 @@
             {{need.name}}
         </a>
         <ng-template [ngIf]="role==2">
-            <button type="button" (click)="deleteNeed(`${need.name}`)">Delete Need</button>
+            <button type="button" (click)="deleteNeed(`${need.name}`, need.needID)">Delete Need</button>
         </ng-template>
         <ng-template [ngIf]="role==1">
             <button #add [disabled]="!needAddable(need.needID)" type="button" (click)="addNeedToBasket(need.needID)">Add this need to your basket!</button>

@@ -72,12 +72,15 @@ public class BasketDAO {
     /**
      * Takes a helperID and attempts to locate that helper's basket.
      * @param helperID we want to find.
-     * @return the corresponding Basket or null if the helperID is not found.
+     * @return the corresponding Basket or an empty Basket if the helperID is not found.
      * @throws JsonProcessingException
      * @throws IOException
      */
     public Basket getBasket(int helperID) throws IOException{
+        Basket empty = new Basket();
         //check that there is at least one basket and that the given basket exists
+
+        // maybe create new basket here instead?
         if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
             return null;
         }

@@ -13,8 +13,10 @@ export class BasketService {
 
   constructor(
     private logService: LogService,
-    private http: HttpClient
+    private http: HttpClient,
   ) { }
+
+  
 
   private basketURL = 'http://localhost:8080/basket';
 
@@ -54,6 +56,13 @@ export class BasketService {
     return this.http.delete<boolean>(`${this.basketURL}/${userid}/${needid}`).pipe(
       tap(_ => this.log(`removed need with id ${needid} from basket with userid ${userid}`)),
       catchError(this.handleError<boolean>(`removeNeedFromBasket`))
+    );
+  }
+
+  removeNeedFromBaskets(needid: number): Observable<boolean> {
+    return this.http.delete<boolean>(`${this.basketURL}/${needid}`).pipe(
+      tap(_ => this.log(`removed need with id ${needid} from all baskets`)),
+      catchError(this.handleError<boolean>(`removeNeedFromBaskets`))
     );
   }
 

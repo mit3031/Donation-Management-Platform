@@ -107,7 +107,7 @@ public class BasketController {
             List<Integer> helperIDs = basketDAO.getAllHelperIDs();
 
             if (helperIDs.isEmpty()) {
-                return new ResponseEntity<>("No helpers with baskets found.", HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(helperIDs, HttpStatus.NOT_FOUND);
             }
             return new ResponseEntity<>(helperIDs, HttpStatus.OK);
 
@@ -131,7 +131,7 @@ public class BasketController {
             List<Need> needs = basketDAO.getBasketNeeds(userID);
 
             if (needs.isEmpty()) { // If the basket is empty or does not exist
-                return new ResponseEntity<>("No needs found in the basket.", HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(needs, HttpStatus.NOT_FOUND);
             }
             return new ResponseEntity<>(needs, HttpStatus.OK);
 
@@ -145,7 +145,7 @@ public class BasketController {
      * Retrieves the list of need IDs in the user's basket.
      *
      * @param userID The user ID of the helper whose basket need IDs are being retrieved.
-     * @return A response entity containing the list of need IDs, or an appropriate message if the basket is empty or does not exist.
+     * @return A response entity containing the list of need IDs, or an appropriate message an exception occurs.
     */
     @GetMapping("/{userID}/need-ids")
     public ResponseEntity<?> getBasketNeedIDs(@PathVariable int userID) {
@@ -155,7 +155,8 @@ public class BasketController {
             List<Integer> needIDs = basketDAO.getBasketNeedIDs(userID);
 
             if (needIDs == null || needIDs.isEmpty()) {
-                return new ResponseEntity<>("No need IDs found in the basket.", HttpStatus.NOT_FOUND);
+                // this is the same as the good condition but it may be changed later
+                return new ResponseEntity<>(needIDs, HttpStatus.OK);
             }
             return new ResponseEntity<>(needIDs, HttpStatus.OK);
 
@@ -332,6 +333,38 @@ public class BasketController {
             } else {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
+
+        } catch (Exception e) {
+            LOG.severe(e.getMessage());
+            return new ResponseEntity<>("An error occurred", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    /**
+     * Removes a need from all baskets
+     * @author Aidan Mayes Poduslo
+     * @param needID The ID of the need that has to be removed
+     * @return Response entity showing success or failure
+     */
+    @DeleteMapping("/{needID}")
+    public ResponseEntity<String> removeNeedFromBaskets(@PathVariable int needID) {
+        LOG.info("DELETE /basket/Remove Need ID: " + needID);
+
+        try {
+            // get all helperid's
+            List<Integer> helperIDs = basketDAO.getAllHelperIDs();
+
+            for (Integer userID : helperIDs) {
+                // call the dao function for removing a NeedId from the NeedId list
+                // we do not look at the return value, because DAO can also return false
+                // if we have no helpers or if its already deleted,
+                // any exceptions are caught outside
+                basketDAO.removeBasketNeed(userID, needID);
+            }
+            
+            // if we escape means no exceptions, which implies all needs were deleted!
+            return new ResponseEntity<>(HttpStatus.OK);
 
         } catch (Exception e) {
             LOG.severe(e.getMessage());
