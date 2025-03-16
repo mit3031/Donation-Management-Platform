@@ -301,9 +301,9 @@ public class BasketController {
             boolean success = basketDAO.addBasketNeed(userID, needID);
 
             if (success) {
-                return new ResponseEntity<>("Need added to basket", HttpStatus.OK);
+                return new ResponseEntity<>(HttpStatus.OK);
             } else {
-                return new ResponseEntity<>("Failed to add need to basket", HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
 
         } catch (Exception e) {

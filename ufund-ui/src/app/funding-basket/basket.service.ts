@@ -42,6 +42,14 @@ export class BasketService {
     );
   }
 
+  getBasketNeedIDs(userid: number): Observable<Number[]> {
+    return this.http.get<Number[]>(this.basketURL + "/" +
+      userid + "/need-ids").pipe(
+        tap(_ => this.log(`obtained all id's in basket`)),
+        catchError(this.handleError<Number[]>(`getBasketNeedIDs`))
+      );
+  }
+
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
 

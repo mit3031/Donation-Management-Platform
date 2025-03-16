@@ -8,6 +8,9 @@
         <a routerLink="/cupboard/{{need.name}}">
             {{need.name}}
         </a>
+        <ng-template [ngIf]="role==1">
+            <button #add [disabled]="!needAddable(need.needID)" type="button" (click)="addNeedToBasket(need.needID)">Add this need to your basket!</button>
+        </ng-template>
     </li>
 </ul>
 
