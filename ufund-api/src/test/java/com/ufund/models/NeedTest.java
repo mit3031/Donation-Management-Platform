@@ -23,8 +23,8 @@ import com.ufund.models.*;
 public class NeedTest {
 
     // temp
-    static final String STRING_FORMAT = "Need{Name='%s', Quantity=%d, " +
-        "Price=%.2f, Status=%d, Category='%s'}";
+    static final String STRING_FORMAT = "Need{needID=%d, name='%s', quantity=%d, " +
+    "price=%.2f, status=%d, category='%s'}";
 
     @Test
     public void testCreateNeed() {
@@ -159,11 +159,12 @@ public class NeedTest {
         int status = 0; 
         String category = "Object"; 
         Need need = new Need(name, quantity, price, status, category);
+        int needID = need.getNeedID();
 
         
 
         String expected_string = String.format(STRING_FORMAT, 
-        name, quantity, price, status, category);
+        needID, name, quantity, price, status, category);
 
         // Invoke
         String actual_string = need.toString();

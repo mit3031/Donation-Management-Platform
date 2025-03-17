@@ -1,7 +1,6 @@
 package com.ufund.models;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -14,7 +13,7 @@ import java.util.List;
 
  @Tag("Model-tier")
 public class BasketTest{
-    static final String STRING_FORMAT = "Basket{HelperID='%s',NeedIDs='%d'}";
+    static final String STRING_FORMAT = "Basket{helperID=%d, needIDs=%s}";
 
     /**
      * Testing that a valid basket is created.
@@ -55,5 +54,19 @@ public class BasketTest{
 
         //assertions
         assertTrue(basket.getNeedIDs().size()==2);
+    }
+
+    @Test
+    public void testToString(){
+        int need = 1;
+        List<Integer> needs = new ArrayList<>();
+        needs.add(need);
+        Basket basket = new Basket(needs);
+        int helpID = basket.getHelperID();
+
+        String expected = String.format(STRING_FORMAT, helpID, needs.toString());
+        String actual = basket.toString();
+
+        assertEquals(expected, actual);
     }
 }

@@ -269,12 +269,12 @@ public class BasketController {
      * @return Response entity indicating success or failure.
      */
     @DeleteMapping("/delete/{helperID}")
-    public ResponseEntity<String> deleteBasket(@PathVariable int helperID) {
+    public ResponseEntity<String> removeBasket(@PathVariable int helperID) {
         LOG.info("DELETE /basket/delete/{}" + helperID);
 
         try {
             // Call the DAO function to delete the basket
-            boolean success = basketDAO.deleteBasket(helperID);
+            boolean success = basketDAO.removeBasket(helperID);
             if (success) {
                 return new ResponseEntity<>("Basket deleted successfully", HttpStatus.OK);
             } else {

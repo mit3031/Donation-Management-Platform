@@ -348,37 +348,37 @@ public class BasketControllerTests {
     }
 
     /**
-    * Test that deleteBasket successfully deletes a basket when the given helper ID exists.
+    * Test that removeBasket successfully deletes a basket when the given helper ID exists.
     * @Author Marvynn Talusan
     */
     @Test
-    void testDeleteBasket_Success() throws Exception {
+    void testRemoveBasket_Success() throws Exception {
         int helperID = 1;
 
-        when(basketDAO.deleteBasket(helperID)).thenReturn(true);
+        when(basketDAO.removeBasket(helperID)).thenReturn(true);
 
-        ResponseEntity<String> response = basketController.deleteBasket(helperID);
+        ResponseEntity<String> response = basketController.removeBasket(helperID);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Basket deleted successfully", response.getBody());
-        verify(basketDAO, times(1)).deleteBasket(helperID);
+        verify(basketDAO, times(1)).removeBasket(helperID);
     }
 
     /**
-    * Test that deleteBasket returns NOT_FOUND when the given helper ID does not exist.
+    * Test that removeBasket returns NOT_FOUND when the given helper ID does not exist.
     * @Author Marvynn Talusan
     */
     @Test
-    void testDeleteBasket_NotFound() throws Exception {
+    void testremoveBasket_NotFound() throws Exception {
         int helperID = 1;
 
-        when(basketDAO.deleteBasket(helperID)).thenReturn(false);
+        when(basketDAO.removeBasket(helperID)).thenReturn(false);
 
-        ResponseEntity<String> response = basketController.deleteBasket(helperID);
+        ResponseEntity<String> response = basketController.removeBasket(helperID);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("Basket with given ID not found or deletion failed", response.getBody());
-        verify(basketDAO, times(1)).deleteBasket(helperID);
+        verify(basketDAO, times(1)).removeBasket(helperID);
     }
 
     /**

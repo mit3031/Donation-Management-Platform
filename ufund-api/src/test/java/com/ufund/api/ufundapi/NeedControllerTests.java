@@ -121,7 +121,7 @@ public class NeedControllerTests {
         ResponseEntity<List<Need>> response = needController.getNeeds("NonExisting");
         
         // TODO: DO WE WANT A DIFFERENT STATUS CODE IF NO MATCHES FOUND?
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(needDAO, times(1)).getNeeds("NonExisting");
     }
 

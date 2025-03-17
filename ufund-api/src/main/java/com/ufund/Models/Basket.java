@@ -12,12 +12,12 @@
  
  public class Basket {
  
-    static final String STRING_FORMAT = "Basket{HelperID='%s',NeedIDs='%d'}"; 
+    static final String STRING_FORMAT = "Basket{helperID=%d, needIDs=%s}"; 
     /** The helper's ID */
-     @JsonProperty("HelperID") public int helperID;
+     @JsonProperty("helperID") public int helperID;
 
      /** The list of IDs pointing to Need objects. */
-     @JsonProperty("NeedIDs") public List<Integer> needIDs;
+     @JsonProperty("needIDs") public List<Integer> needIDs;
      
     /** Used to automatically assign a basket with a unique ID */
      private static int count = 0;
@@ -65,7 +65,7 @@
      public String toString() {
          return "Basket{" +
                  "helperID=" + helperID +
-                 ", Needs='" + needIDs + '\'' +
+                 ", needIDs=" + needIDs +
                  '}';
      }
  

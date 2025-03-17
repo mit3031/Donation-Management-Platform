@@ -231,17 +231,13 @@ public class BasketDAO {
         if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
             return needs;
         }
-        //set-up
-        try{
-            needs = getBasketNeeds(helperID);
-        }catch (NullPointerException e){
-            return needs;
-        }
-        List<Need> search = new ArrayList<>();
         //check for empty search
         if(searchTerm==""){
             return needs;
         }
+        //set-up
+        needs = getBasketNeeds(helperID);
+        List<Need> search = new ArrayList<>();
         //iterate thru every need within specified basket 
         //and adds needs whose Need ID matches the search criteria into list
         for(Need need : needs){
@@ -294,7 +290,7 @@ public class BasketDAO {
      * @author Maximillian K. Beale
      * @author
      */
-    public Boolean deleteBasket(int helperID) throws IOException{
+    public Boolean removeBasket(int helperID) throws IOException{
         if(getBasket(helperID) != null){
             //set-up
             BufferedWriter output = new BufferedWriter(new FileWriter(tempBasketFileName));// Overwrite mode
@@ -343,7 +339,7 @@ public class BasketDAO {
             List<Integer> needs = basket.getNeedIDs();
             needs.add(needID);
             basket.setNeedIDs(needs);
-            deleteBasket(helperID);
+            removeBasket(helperID);
             addBasket(basket);
             return true;
         }
@@ -371,7 +367,7 @@ public class BasketDAO {
         }
         if(!needs.isEmpty()){ //make sure there is at least one need in the basket
             needs.remove(needs.indexOf(needID));
-            deleteBasket(basket.getHelperID());
+            removeBasket(basket.getHelperID());
             basket.setNeedIDs(needs);
             addBasket(basket);
             return true;
