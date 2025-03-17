@@ -231,12 +231,12 @@ public class BasketDAO {
         if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
             return needs;
         }
-        //check for empty search
-        if(searchTerm==""){
-            return needs;
-        }
         //set-up
         needs = getBasketNeeds(helperID);
+        //check for empty search
+        if(searchTerm == "" || searchTerm == null){
+            return needs;
+        }
         List<Need> search = new ArrayList<>();
         //iterate thru every need within specified basket 
         //and adds needs whose Need ID matches the search criteria into list
