@@ -1,4 +1,4 @@
 export interface Basket {
-    helperId: number,
-    needIds: number[]
+    helperID: number,
+    needIDs: number[]
 }
