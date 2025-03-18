@@ -74,6 +74,21 @@ public class BasketControllerTests {
     }
 
     /**
+    * Test getAllBaskets handles IOException properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetAllBaskets_InternalServerError() throws Exception {
+        when(basketDAO.getAllBaskets()).thenThrow(new IOException("Database connection failure"));
+
+        ResponseEntity<?> response = basketController.getAllBaskets();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred while retrieving baskets.", response.getBody());
+        verify(basketDAO, times(1)).getAllBaskets();
+    }
+
+    /**
     * Test that getBasket returns a basket successfully when the helper ID exists.
     * @Author Marvynn Talusan
     */
@@ -109,6 +124,22 @@ public class BasketControllerTests {
     }
 
     /**
+    * Test getBasket handles IOException properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetBasket_InternalServerError() throws Exception {
+        int helperID = 1;
+        when(basketDAO.getBasket(helperID)).thenThrow(new IOException("Database connection failure"));
+
+        ResponseEntity<?> response = basketController.getBasket(helperID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred while retrieving the basket.", response.getBody());
+        verify(basketDAO, times(1)).getBasket(helperID);
+    }
+
+    /**
     * Test that getAllHelperIDs returns the helper IDs successfully when there are helpers.
     * @Author Marvynn Talusan
     */
@@ -138,6 +169,21 @@ public class BasketControllerTests {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertTrue(response.getBody() instanceof List); // Ensure it's still returning a list
         assertTrue(((List<?>) response.getBody()).isEmpty()); // Ensure the list is empty
+        verify(basketDAO, times(1)).getAllHelperIDs();
+    }
+
+    /**
+    * Test getAllHelperIDs handles IOException properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetAllHelperIDs_InternalServerError() throws Exception {
+        when(basketDAO.getAllHelperIDs()).thenThrow(new IOException("Database connection failure"));
+
+        ResponseEntity<?> response = basketController.getAllHelperIDs();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred while retrieving helper IDs.", response.getBody());
         verify(basketDAO, times(1)).getAllHelperIDs();
     }
 
@@ -179,6 +225,23 @@ public class BasketControllerTests {
     }
 
     /**
+    * Test getBasketNeeds handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetBasketNeeds_InternalServerError() throws Exception {
+        int userID = 1;
+
+        when(basketDAO.getBasketNeeds(userID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<?> response = basketController.getBasketNeeds(userID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
+        verify(basketDAO, times(1)).getBasketNeeds(userID);
+    }
+
+    /**
     * Test that getBasketNeedIDs returns a list of need IDs when they exist.
     * @Author Marvynn Talusan
     */
@@ -210,6 +273,23 @@ public class BasketControllerTests {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertTrue(response.getBody() instanceof List); // Ensure it's still returning a list
         assertTrue(((List<?>) response.getBody()).isEmpty()); // Ensure the list is empty
+        verify(basketDAO, times(1)).getBasketNeedIDs(userID);
+    }
+
+    /**
+    * Test getBasketNeedIDs handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetBasketNeedIDs_InternalServerError() throws Exception {
+        int userID = 1;
+
+        when(basketDAO.getBasketNeedIDs(userID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<?> response = basketController.getBasketNeedIDs(userID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
         verify(basketDAO, times(1)).getBasketNeedIDs(userID);
     }
 
@@ -246,6 +326,23 @@ public class BasketControllerTests {
     }
 
     /**
+    * Test getBasketNeed handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetBasketNeed_InternalServerError() throws Exception {
+        int needID = 1;
+
+        when(basketDAO.getNeed(needID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<?> response = basketController.getBasketNeed(needID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
+        verify(basketDAO, times(1)).getNeed(needID);
+    }
+
+    /**
     * Test that searchBasketByHelperID returns a basket when it exists for the given helper ID.
     * @Author Marvynn Talusan
     */
@@ -275,6 +372,23 @@ public class BasketControllerTests {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("No basket found for the given helper ID.", response.getBody());
         verify(basketDAO, times(1)).searchBaskets(1);
+    }
+
+    /**
+    * Test searchBasketByHelperID handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testSearchBasketByHelperID_InternalServerError() throws Exception {
+        int helperID = 1;
+
+        when(basketDAO.searchBaskets(helperID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<?> response = basketController.searchBasketByHelperID(helperID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
+        verify(basketDAO, times(1)).searchBaskets(helperID);
     }
 
     /**
@@ -309,6 +423,24 @@ public class BasketControllerTests {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("No needs matching the search term found.", response.getBody());
         verify(basketDAO, times(1)).searchNeeds(1, "NonExistent");
+    }
+
+    /**
+    * Test searchNeedsInBasket handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testSearchNeedsInBasket_InternalServerError() throws Exception {
+        int helperID = 1;
+        String searchTerm = "medical";
+
+        when(basketDAO.searchNeeds(helperID, searchTerm)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<?> response = basketController.searchNeedsInBasket(helperID, searchTerm);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
+        verify(basketDAO, times(1)).searchNeeds(helperID, searchTerm);
     }
 
     /**
@@ -348,6 +480,23 @@ public class BasketControllerTests {
     }
 
     /**
+    * Test addBasket handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testAddBasket_InternalServerError() throws Exception {
+        Basket newBasket = new Basket(Arrays.asList(101, 102));
+
+        when(basketDAO.addBasket(newBasket)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<String> response = basketController.addBasket(newBasket);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
+        verify(basketDAO, times(1)).addBasket(newBasket);
+    }
+
+    /**
     * Test that removeBasket successfully deletes a basket when the given helper ID exists.
     * @Author Marvynn Talusan
     */
@@ -378,6 +527,23 @@ public class BasketControllerTests {
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals("Basket with given ID not found or deletion failed", response.getBody());
+        verify(basketDAO, times(1)).removeBasket(helperID);
+    }
+
+    /**
+    * Test removeBasket handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testRemoveBasket_InternalServerError() throws Exception {
+        int helperID = 101;
+
+        when(basketDAO.removeBasket(helperID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<String> response = basketController.removeBasket(helperID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
         verify(basketDAO, times(1)).removeBasket(helperID);
     }
 
@@ -416,6 +582,24 @@ public class BasketControllerTests {
     }
 
     /**
+    * Test addNeedToBasket handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testAddNeedToBasket_InternalServerError() throws Exception {
+        int userID = 3;
+        int needID = 103;
+
+        when(basketDAO.addBasketNeed(userID, needID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<String> response = basketController.addNeedToBasket(userID, needID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
+        verify(basketDAO, times(1)).addBasketNeed(userID, needID);
+    }
+
+    /**
     * Test removeNeedFromBasket successfully removes a need from the user's basket
     * @Author Marvynn Talusan
     */
@@ -446,6 +630,24 @@ public class BasketControllerTests {
         ResponseEntity<String> response = basketController.removeNeedFromBasket(userID, needID);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(basketDAO, times(1)).removeBasketNeed(userID, needID);
+    }
+
+    /**
+    * Test removeNeedFromBasket handles unexpected exceptions properly
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testRemoveNeedFromBasket_InternalServerError() throws Exception {
+        int userID = 3;
+        int needID = 103;
+
+        when(basketDAO.removeBasketNeed(userID, needID)).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<String> response = basketController.removeNeedFromBasket(userID, needID);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred", response.getBody());
         verify(basketDAO, times(1)).removeBasketNeed(userID, needID);
     }
 
