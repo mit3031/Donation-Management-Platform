@@ -1,4 +1,4 @@
-package com.ufund.api.ufundapi;
+package com.ufund.dao;
 
 import static org.junit.jupiter.api.Assertions.*;
 

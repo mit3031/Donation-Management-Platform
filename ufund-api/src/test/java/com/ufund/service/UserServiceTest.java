@@ -1,4 +1,4 @@
-package com.ufund.api.ufundapi;
+package com.ufund.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
