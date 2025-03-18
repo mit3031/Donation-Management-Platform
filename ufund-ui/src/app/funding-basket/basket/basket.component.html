@@ -28,6 +28,11 @@
 
 </ng-template>
 
+<!-- A user not logged in cannot see anything in our basket-->
+<ng-template [ngIf]="!role">
+    <p>You are not signed in as a user.</p>
+</ng-template>
+
 <!-- manager cannot have a funding basket, it is simply not displayed -->
 <ng-template [ngIf]="role && role==2">
     <p> You are a Manager: You do not have a funding basket! </p>
