@@ -1,3 +1,4 @@
+<!-- prints out all logs given in the current session until the clear is called -->
 <div *ngIf="logService.logs.length != 0">
     <h3>Log:</h3>
     <button type="button" class="clear" (click)="logService.clear()">

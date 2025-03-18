@@ -11,9 +11,17 @@ import { NgForm } from '@angular/forms';
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.css'
 })
+
+/**
+ * @fileoverview LoginPageComponent holds the view of the login page.
+ * When the user is not logged in, a login button is displayed 
+ * with a field to enter a username.
+ * When the user is logged in, a logout button is instead shown.
+ * @author Aidan Mayes Poduslo
+ */
 export class LoginPageComponent implements OnInit {
 
-
+  /** Boolean that switches the login/logout html code */
   canLogin?: boolean = false;
 
   constructor(
@@ -26,20 +34,33 @@ export class LoginPageComponent implements OnInit {
     this.loginCheck();
   }
 
+  /**
+   * getUser subscribes to the loginService to get the user's name
+   */
   getUser(): void {
     this.loginService.getUsername().subscribe(user => this.username = user);
     this.logService.add(`Login-PageComponent: Subscribed to getUser`);
   }
 
+  /**
+   * getRole subscribes to the loginService to get the user's role
+   */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
     this.logService.add(`Login-PageComponent: Subscribed to getRole`);
   }
 
+  /**
+   * printUsername adds the username to the log service in case of debugging
+   */
   printUsername(): void {
     this.logService.add(`${this.username}`);
   }
 
+  /**
+   * loginCheck is called after a login/logout operation to change the status 
+   * of the @canLogin? boolean that is checked by the html
+   */
   loginCheck(): void {
     if (this.username === undefined || this.username == null ) {
       this.enableLogin();
@@ -49,14 +70,25 @@ export class LoginPageComponent implements OnInit {
     }
   }
 
+  /**
+   * enableLogin enables the login features: the name input and login button
+   */
   enableLogin(): void {
     this.canLogin=true; 
   }
 
+  /**
+   * disableLogin disables the login features: the name input and login button
+   */
   disableLogin(): void {
     this.canLogin=false;
   }
 
+  /**
+   * login calls the loginService function to deal with the controller call
+   * then calls the functions to refresh the view components
+   * @param name username given in the input (html)
+   */
   login(name: String): void {
     this.loginService.login(name)
       .subscribe(result => {  
@@ -67,6 +99,10 @@ export class LoginPageComponent implements OnInit {
       });
   }
 
+  /**
+   * logout calls the loginService function to logout then
+   * calls the functions to refresh the view components
+   */
   logout(): void {
     this.loginService.logout().subscribe(result => {
       this.logService.add(`Login-PageComponent: Attempted to logout`);
@@ -76,6 +112,8 @@ export class LoginPageComponent implements OnInit {
     });
   }
 
+  // the input tag is not used at this stage
+  // maybe in Sprint 3 ill look into this
   @Input() username?: String;
   @Input() role?: Number;
 }
