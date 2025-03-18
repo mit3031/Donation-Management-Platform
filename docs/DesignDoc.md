@@ -254,3 +254,6 @@ Another example of Pure Fabrication being used would be in our NeedDAO, BasketDA
 **(2025/02/18): Sprint 1: Completion of Sprint 1.** This first milestone marks the end of Sprint 1. This is a major milestone: Our architecture is mostly complete, our Controller and DAO are in forms working for Sprint 1 Requirements and easily scalable for Sprint 2, and we produced a demo showcasing the features at this point. 
 
 **(2025/03/15): Sprint 2: Addition of IDs to Need Class.** This decision was to add IDs to the Need model.This made it easier to store just an array of Need IDs in a user's funding basket. It also made it easier to check for duplicate and deleted needs when modifying or deleting needs. This change involved changes to the Need DAO, Controller, and Model classes.
+
+**(2025/03/18): Sprint 2: Completion of MVP Features and Backend Development.**  
+Sprint 2 focused on implementing key functionalities from the MVP. The **Funding Basket feature** was completed, including its **Controller, Model, and DAO**. Additionally, the **UI and login functionality** were developed to allow user authentication and interaction with the system. These features ensure that helpers can search for needs and manage their funding baskets, while U-Fund Managers can add new needs to the cupboard.
