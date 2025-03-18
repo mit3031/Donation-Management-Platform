@@ -1,4 +1,4 @@
-package com.ufund.api.ufundapi;
+package com.ufund.api;
 
 import com.ufund.api.BasketController;
 import com.fasterxml.jackson.core.JsonProcessingException;

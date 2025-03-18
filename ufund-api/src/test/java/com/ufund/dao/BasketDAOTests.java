@@ -1,4 +1,4 @@
-package com.ufund.api.ufundapi;
+package com.ufund.dao;
 
 import com.ufund.dao.NeedDAO;
 import com.ufund.models.Need;
@@ -267,6 +267,12 @@ public class BasketDAOTests {
         assertTrue(needsFound.isEmpty());
     }
 
+    /**
+     * Tests searchNeeds: If the basket exists but 
+     * we search for a need that is not in the basket
+     * we should get an empty list
+     * @throws IOException
+     */
     @Test
     void testSearchNeeds_EmptySearch() throws IOException{
         List<Integer> needs = new ArrayList<>();
@@ -276,7 +282,7 @@ public class BasketDAOTests {
         Basket basket = new Basket(needs);
         basketDAO.addBasket(basket);
 
-        assertTrue(basketDAO.searchNeeds(basket.getHelperID(), "").isEmpty());
+        assertTrue(basketDAO.searchNeeds(basket.getHelperID(), "notFood").isEmpty());
     }
     
     /**
