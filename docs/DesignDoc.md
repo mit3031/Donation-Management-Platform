@@ -245,3 +245,5 @@ Another example of Pure Fabrication being used would be in our NeedDAO, BasketDA
 **(2025/02/14): Sprint 1: Delay of Service Classes.** This first big decision would be to delay the implementaion of any Service type classes that hold functionality for our Model Classes until Sprint 2's development. This was done to make the Sprint 1 architecture easier to understand and easier to implement.
 
 **(2025/02/18): Sprint 1: Completion of Sprint 1.** This first milestone marks the end of Sprint 1. This is a major milestone: Our architecture is mostly complete, our Controller and DAO are in forms working for Sprint 1 Requirements and easily scalable for Sprint 2, and we produced a demo showcasing the features at this point. 
+
+**(2025/03/15): Sprint 2: Addition of IDs to Need Class.** This decision was to add IDs to the Need model.This made it easier to store just an array of Need IDs in a user's funding basket. It also made it easier to check for duplicate and deleted needs when modifying or deleting needs. This change involved changes to the Need DAO, Controller, and Model classes.
