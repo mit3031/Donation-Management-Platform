@@ -362,10 +362,7 @@ public class BasketDAO {
         Basket basket = getBasket(helperID);
         List<Integer> needs = basket.getNeedIDs();
         //check if need is in basket
-        if(!needs.contains(needID)){
-            return false;
-        }
-        if(!needs.isEmpty()){ //make sure there is at least one need in the basket
+        if(needs.contains(needID)){
             needs.remove(needs.indexOf(needID));
             removeBasket(basket.getHelperID());
             basket.setNeedIDs(needs);
@@ -373,6 +370,7 @@ public class BasketDAO {
             return true;
         }
         return false;
+        
     }
 
 
