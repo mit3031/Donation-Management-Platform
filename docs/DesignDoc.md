@@ -183,6 +183,32 @@ Finally, our Controller is another important principle have worked to implement.
 
 > _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
 
+**In Sprint 2, we addressed the Principles of Controller and Pure Fabrication.**
+
+**Controller:**
+
+A controller class is a key part of the Model View Controller (MVC) architecture. The three parts of this architecture all serve distinct functions in the application. The model classes serve to store information and maintain persistence so that changes are stored between sessions. The view classes are used to display prepared information to users. They provide the front end view of the application. The Controller classes are used to handle backend logic for the application. This involves things like processing information, complex backend functions, and preparing data to be displayed by the view classes.
+
+Controller classes are used extensively in our api backend and serve as the layer between the front end and the backend model layer. In sprint 1 we implemented just the NeedController, but with sprint 2 we had to add more controllers to reflect the more complicated nature of the application. We added the UserController and BasketController classes which control functions related to user authentication/authorization and funding basket management respectively. We also used the controller principle somewhat when designing the front end for the application. 
+
+In our API backend, the controllers we have created exist between the model and view tier. Our front end Angular application sends requests to the controller, and the controller calls other functions based on the input to interact with the models. For example, for our entire login process, we use the controller principle heavily. When a user submits their login credentials through the Angular front end, the request is sent to the UserController in our backend. The UserController acts as an intermediary, validating the incoming request and forwarding the information to the appropriate service class. This separation of concerns allows the controller to focus solely on managing incoming requests and responses while offloading business logic to the service layer.
+
+Once the service layer completes the authentication process, it returns the result to the UserController. Depending on the outcome, the controller prepares an appropriate HTTP response to send back to the Angular front end. If authentication is successful, the UserController will handle session storage and return a success message. This structured flow ensures that each layer (controller, service, and DAO) performs a distinct role, enhancing the clarity and scalability of the codebase.
+
+The use of the controller principle in our login process exemplifies the broader application of the Model-View-Controller (MVC) architecture throughout our system. It allows us to manage complexity by dividing responsibilities across clearly defined layers. This approach not only makes the code easier to understand and maintain but also facilitates future enhancements such as multi-factor authentication or improved logging and monitoring. Each component—controller, service, and DAO—works together to deliver a robust and modular user authentication system.
+
+
+**Pure Fabrication:**
+
+Pure Fabrication is setting responsibilities to an entity outside of the business domain. This is achieved in all tiers of our application through the service classes in the UI and the DAO classes in the API. 
+
+In our User Interface, we have classes purely dedicated to the details of a singular object, similar to the object classes in our backend. These would be the interfaces basket.ts, login.ts, and need.ts. All three of these files tell the attributes of what an “object” of that type would have – they repeat the attributes given in the .java class files. These ‘data’ classes are used when communicating with our backend. If our backend returns a Need object, we can use our Need interface to keep that object consistent. Also in our User Interface, we have dedicated Service classes that exclusively handle the communication between the UI’s requests to the backend. These files in our front-end are not a concept in our problem domain. The responsibilities of these services are strongly related to themselves, being calls to their respective controller (login.service has UserController, etc). This allows the components to have the sole responsibility of displaying the data from service calls. This was all added in our Sprint 2. This is because Sprint 1 did not have an UI. 
+
+Another example of Pure Fabrication being used would be in our NeedDAO, BasketDAO, and UserDAO classes. These are all Pure Fabrication classes, where they carry no data at all. They instead have the purpose of saving their respective objects to files within our system. This allows our data classes, Need, Basket, User, all be data storing objects. This keeps almost all of the logic out of these data classes. The BasketDAO, Basket, UserDAO, and User were all added in Sprint 2 to help develop this Object Oriented Principle. Finally, the UserService class also serves as Pure Fabrication, as it is not a concept in our problem domain that enables the rest of the User suite to act easier. 
+	
+	
+
+
 > _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
 
 ## Static Code Analysis/Future Design Improvements
