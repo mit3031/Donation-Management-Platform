@@ -27,26 +27,26 @@ public class UserDAO {
 
     /**
      * Method to get a user from the Users.txt file 
+     * @author Spencer Griebel
      * @param username Username to find in the file
      * @return User object if found, null otherwise
      * @throws FileNotFoundException Error thrown if the users file is cannot be found
      * @throws JsonProcessingException Error thrown if there is an issue processing the JSON data
      */
     public User getUser(String username) throws FileNotFoundException, JsonProcessingException{
-        Scanner myReader = new Scanner(userFile);
+        try(Scanner myReader = new Scanner(userFile)){
 
-        while(myReader.hasNextLine() ){ //Loops through every line in the file and compares the stored username to the passed username
-            String data = myReader.nextLine();
-            if(data != ""){
-                User readUser = this.objectMapper.readValue(data, User.class);
-                if(readUser.getUsername().equals(username)){
-                    myReader.close();
-                    return readUser;
-                }  
+            while(myReader.hasNextLine() ){ //Loops through every line in the file and compares the stored username to the passed username
+                String data = myReader.nextLine();
+                if(data != ""){
+                    User readUser = this.objectMapper.readValue(data, User.class);
+                    if(readUser.getUsername().equals(username)){
+                        return readUser;
+                    }  
+                }
             }
         }
-
-        myReader.close();
         return null;        
     }
+    
 }
