@@ -146,6 +146,9 @@ This section describes the web interface flow; this is how the user views and in
 
 ### ViewModel Tier
 - NeedController.java: This class is a RestController class responsible for accepting and processing API requests from users. It will accept data, prepare it for use, and send it to the correct function elsewhere. The result of this function is then transformed and sent back to the user.
+- BasketController.java: This class is a RestController class that handles the operations on the Funding Basket.
+- UserController.java: This class is a RestController class that handles the operations on the Users, being to login and logout.
+- UserService.java: This class works with the UserController to store the User information into the session.
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
 > Tier above._
@@ -159,7 +162,11 @@ This section describes the web interface flow; this is how the user views and in
 - Need.java: This is the class representation of a need object. We use it to store and pass a need between different classes.
 - Receiver.java: This is the class representation of a receiver object. In future sprints, we will use it to store and pass a receiver between different classes.
 - Cupboard.java: This is the class representation of a Cupboard object. It is mainly used to store the full list of needs and will be used more heavily in future sprints.
-- NeedDAO.java: This class handles interactions with our file storage system. It is responsible for simple CRUD operations and is used in our controller class.
+- Basket.java: This is the class representation of our Funding Basket. It stores a special grouping of needs from the Cupboard chosen by a Helper.
+- User.java: This is the class representation of our User object. This stores the user's id, username, and role.
+- NeedDAO.java: This class handles interactions with our file storage system. It is responsible for simple CRUD operations and is used in our NeedController class on the Needs.txt file.
+- BasketDAO.java: This class handles interactions with our file storage system. It writes and reads from the Baskets.txt file to carry out operations given by the BasketController.
+- UserDAO.java: This class handles interactions with our file storage system. It writes and reads from the Users.txt file to carry out operations given by the UserController.
 
 > _**[Sprint 2, 3 & 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
