@@ -14,7 +14,7 @@ geometry: margin=1in
   * Aidan Mayes Poduslo
   * Maximillian K. Beale
   * Spencer Griebel
-  * MEMBER4
+  * Gurshaan Bassi
 
 ## Executive Summary
 
@@ -42,6 +42,22 @@ This section describes the features of the application.
 
 ### Definition of MVP
 > _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
+
+The U-Fund application provides basic authentication and initial functionality for helpers and U-Fund Managers.  
+
+#### **Authentication**  
+- Users can log in and log out.  
+- The reserved username **"admin"** is used for U-Fund Managers, while any other username is treated as a helper.  
+
+#### **Helper Features**  
+- Helpers can search for a need in the system.  
+- Helpers can also add and remove needs from their personal funding baskets
+
+#### **Manager Features**  
+- U-Fund Managers can add,remove, and edit the needs in the cupboard
+- U-Fund Managers should have no ability to access the funding baskets 
+
+This MVP establishes the foundation of the U-Fund system by developing the front-end UI, enhancing backend functionality, and enabling seamless communication between the two
 
 ### MVP Features
 >  _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
