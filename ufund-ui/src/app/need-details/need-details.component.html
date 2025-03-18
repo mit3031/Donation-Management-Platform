@@ -1,4 +1,4 @@
-<!-- replace with if user is not an admin show this instead -->
+<!-- if user is not an admin we show the stats plainly -->
 <ng-template [ngIf]="!admin || !(admin==2)">
     <div *ngIf="need">
         <h2>{{need.name | uppercase }}</h2>
@@ -11,9 +11,10 @@
     </div>
 </ng-template>
 
+<!-- if the user is a Manager it can edit the need-->
 <ng-template [ngIf]="admin==2">
     You are a U-Fund Manager:
-    <!-- stuff for editing and deleting a need here -->
+    <!-- stuff for editing a need here -->
     <div *ngIf="need">
         <h2>{{need.name}}</h2>
     <div>

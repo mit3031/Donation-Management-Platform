@@ -1,8 +1,7 @@
-<p>login-page works!</p>
-
-
+<!-- Login button flips on or off depending if user is logged in or not. -->
 <label for="name">Username:</label>
 
+<!-- components to show when we cannot login -->
 <div *ngIf="!canLogin">
     {{this.username}}
     <button [disabled]="canLogin" type="button" title="Login" (click)="logout()">Logout!</button>
@@ -18,6 +17,8 @@
     </button>
 </form>
 -->
+
+<!-- components to show when we can login -->
 <div *ngIf="canLogin">
     <input #name type="text" id="name" />
     <button [disabled]="!canLogin" type="button" title="Login" (click)="login(name.value); name.value=''">Login!</button>
