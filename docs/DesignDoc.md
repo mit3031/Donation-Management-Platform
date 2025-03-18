@@ -24,12 +24,25 @@ This is a summary of the project.
 >  _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
 > important user group and user goals._
 
+The U-Fund application is a donation platform designed to support homeless CS students by allowing helpers to contribute in various ways. The system facilitates need-based donations through a structured cupboard system managed by U-Fund Managers, while helpers can search for needs and add them to their funding baskets. This ensures efficient resource distribution and direct support for CS students in need.
+
 ### Glossary and Acronyms
 > _**[Sprint 2 & 4]** Provide a table of terms and acronyms._
 
 | Term | Definition |
 |------|------------|
 | SPA | Single Page |
+| CS    | Computer Science |
+| MVP   | Minimum Viable Product |
+| UI    | User Interface |
+| HTML  | HyperText Markup Language |
+| CSS   | Cascading Style Sheets |
+| API   | Application Programming Interface |
+| HTTP  | Hypertext Transfer Protocol |
+| CRUD  | Create, Read, Update, Delete |
+| DAO   | Data Access Object |
+| OO    | Object-Oriented |
+| MVVM  | Model-View-ViewModel |
 
 
 ## Requirements
