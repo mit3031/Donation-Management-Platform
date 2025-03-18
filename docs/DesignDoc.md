@@ -246,6 +246,10 @@ Another example of Pure Fabrication being used would be in our NeedDAO, BasketDA
 >_**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
 > those._
 
+![Model Tests](models_tests.PNG)
+![Controller Tests](controller_tests.PNG)
+![DAO Tests](DAO_Tests.PNG)
+
 ## Ongoing Rationale
 >_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
 
