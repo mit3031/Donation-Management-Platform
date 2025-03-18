@@ -16,6 +16,11 @@ const httpOptions = {
   providedIn: 'root'
 })
 
+/**
+ * @fileoverview LoginService holds the 
+ * UserController http calls for functionality 
+ * with the user's login capability.
+ */
 export class LoginService {
 
   constructor(
@@ -23,10 +28,19 @@ export class LoginService {
     private http: HttpClient,
   ) { }
 
+  /** Base url for UserController */
   private loginURL = 'http://localhost:8080/auth/'
 
+  /** the username of the current user */
   username?: string;
 
+  /**
+   * login sents a http request to the UserController to 
+   * sign them in. If successful, we will store the User object
+   * into the current session.
+   * @param username the username we will try to login as
+   * @returns Observable holding the User object
+   */
   login(username: String): Observable<User> {
     return this.http.post<User>(this.loginURL + "login", username)
     .pipe(
@@ -40,18 +54,38 @@ export class LoginService {
     );
   }
 
+  /**
+   * storeSession uses the angular sessionStorage
+   * functionality to set the attributes of the user object
+   * into the session storage to be accessed anytime
+   * throughout the session. 
+   * This should be called when we login.
+   * @param user User object we are signed in as
+   */
   storeSession(user: User): void {
+    sessionStorage.setItem("id", user.userId.toString());
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
     this.log(`session stored`);
   }
 
+  /**
+   * removeSession removes the attributes of the
+   * user object.
+   * This should be called when we logout.
+   */
   removeSession(): void {
+    sessionStorage.removeItem("id");
     sessionStorage.removeItem("username");
     sessionStorage.removeItem("role");
     this.log(`session removed`);
   }
 
+  /**
+   * logout calls the proper http request to the UserController
+   * then calls removeSession to remove this attributes if successful
+   * @returns Observable Boolean holding the status of the operation
+   */
   logout(): Observable<Boolean> {
     return this.http.get<Boolean>(this.loginURL + "logout")
     .pipe(
@@ -63,16 +97,29 @@ export class LoginService {
     );
   }
 
-  
+  /**
+   * getUsername calls the session storage to obtain the username
+   * @returns Observable String holding the username
+   */
   getUsername(): Observable<String> {
     return of(sessionStorage.getItem("username") as String)
   }
 
+  /**
+   * getRole calls the session storage to obtain the user's role
+   * @returns Observable Number holding the role
+   */
   getRole(): Observable<Number> {
     return of((sessionStorage.getItem("role") as unknown as Number))
   }
     
-
+  /**
+   * handleError is an internal function that handles http request errors
+   * given in the offical angular tutorial
+   * @param operation The name of the function that failed
+   * @param result an optional value to return is given
+   * @returns result parameter if given
+   */
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
   
@@ -82,7 +129,11 @@ export class LoginService {
       return of(result as T); // empty result to 'let the app keep running'
     }
   }
-  
+
+  /**
+   * log is an internal function that calls logService
+   * @param message String message to be passed to the log
+   */
   private log(message: string) {
     this.logService.add(`LoginService: ${message}`)
   }

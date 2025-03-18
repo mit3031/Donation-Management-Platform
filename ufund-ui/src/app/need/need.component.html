@@ -1,22 +1,61 @@
 <h2>Cupboard!</h2>
 
+<!-- The search box for needs updates live. An empty search gets all needs -->
 <label for="search-box">Search for a Need:</label>
 <input #searchBox id="search-box" (input)="getNeeds(searchBox.value)"/>
 
+<!-- Displays the list of needs from the search above-->
 <ul class="need">
     <li *ngFor="let need of needs">
         <a routerLink="/cupboard/{{need.name}}">
             {{need.name}}
         </a>
+
+        <!-- If the user is a manager the need can be deleted -->
+        <ng-template [ngIf]="role==2">
+            <button type="button" (click)="deleteNeed(`${need.name}`, need.needID)">Delete Need</button>
+        </ng-template>
+
+        <!-- Else, if user is a helper we have an option to add to our basket -->
+        <ng-template [ngIf]="role==1">
+            <button #add [disabled]="!needAddable(need.needID)" type="button" (click)="addNeedToBasket(need.needID)">
+                Add this need to your basket!
+            </button>
+        </ng-template>
     </li>
 </ul>
 
-
-<ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">There are no needs in the cupboard</ng-template>
-        
-<div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
-    
-<ng-template [ngIf]="role && role==2">
-    You are a Manager: You can add a need here!
-    <!--stuff for adding a need here-->
+<!-- If we searched for all needs and none are retured, our cupboard is empty -->
+<ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">
+    There are no needs in the cupboard
 </ng-template>
+        
+<!-- If we searched for some needs and none are returned, our search is bad -->
+<div *ngIf="searchBox.value!='' && needs.length==0">The search fetched no results</div>
+
+<!--stuff for manager check here-->
+<ng-template [ngIf]="role==2">
+    <p>You are a Manager: You can add a need here!</p>
+    <!--this label is the title of whatever is called 'newneed'-->
+    <p>New Need</p>
+    <label for="newname">Name:</label>
+    <input id="newname" #needName />
+
+    <label for="newquantity">Quantity:</label>
+    <input id="newquantity" type="number" #needQuantity />
+
+    <label for="newprice">Price:</label>
+    <input id="newprice" type="number" #needPrice />
+
+    <label for="newStatus">Status:</label>
+    <input id="newStatus" type="number" #needStatus />
+
+    <label for="newCategory">Category:</label>
+    <input id="newCategory" #needCategory />
+
+    <button type="button" class="addNeed" (click)="addNeed(needName.value,
+        needQuantity.valueAsNumber, needPrice.valueAsNumber, 
+        needStatus.valueAsNumber, needCategory.value
+    )" >Add Need!</button>
+</ng-template>
+

@@ -9,5 +9,4 @@ import { NeedComponent } from './need/need.component';
 })
 export class AppComponent {
   title = 'Team_2b_or_not_2b';
-  test = "test!";
 }

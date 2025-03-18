@@ -1,0 +1,39 @@
+<p>Funding Basket!</p>
+
+<!-- functionality only enabled if user is a helper -->
+<ng-template [ngIf]="role==1">
+
+    <!-- search for a need here -->
+    <label for="search-box">Search for a Need:</label>
+    <input #searchBox id="search-box" (input)="getBasket(searchBox.value)"/>
+
+    <ul class="need">
+        <li *ngFor="let need of needs">
+            <a routerLink="/cupboard/{{need.name}}">
+                {{need.name}}
+            </a>
+            <button (click)="removeNeed(need.needID)">Remove this Need!</button>
+        </li>
+    </ul>
+
+    <!-- empty basket -->
+    <ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">
+        There are no needs in your funding basket
+    </ng-template>
+
+    <!-- search fails instead! -->
+    <div *ngIf="searchBox.value!='' && needs.length==0">
+        The search fetched no results
+    </div>
+
+</ng-template>
+
+<!-- A user not logged in cannot see anything in our basket-->
+<ng-template [ngIf]="!role">
+    <p>You are not signed in as a user.</p>
+</ng-template>
+
+<!-- manager cannot have a funding basket, it is simply not displayed -->
+<ng-template [ngIf]="role && role==2">
+    <p> You are a Manager: You do not have a funding basket! </p>
+</ng-template>

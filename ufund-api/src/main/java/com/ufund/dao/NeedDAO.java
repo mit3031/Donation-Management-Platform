@@ -33,7 +33,22 @@ public class NeedDAO {
 
     public NeedDAO(){
         this.objectMapper = new ObjectMapper();
+    }
 
+    private int getNextID(){
+        try{
+            List<Need> needs = getNeeds("");
+            int max = 0;
+            for(Need current : needs){
+                if(current.needID > max){
+                    max = current.needID;
+                }
+            }
+            return max + 1;
+        }
+        catch(Exception e){
+            return 0;
+        }
     }
 
     /**
@@ -53,6 +68,24 @@ public class NeedDAO {
         // needs is an array, i cannot return the array
         // when it doesnt have the value, so we must make a
         // new need that is empty and retrun that
+        return null;
+    }
+
+    /**
+     * Gets a single {@linkplain Need need} with the id passed as argument
+     * 
+     * @param id integer representing the id of the {@link Need need} to be found
+     * 
+     * @return {@link Need need} object with name matching the input
+     */
+    public  Need getNeedfromID(int id) throws JsonProcessingException, FileNotFoundException{
+        List<Need> needs = getNeeds("");
+        for(Need current : needs){
+            if(current.getNeedID() == (id)){
+                return current;
+            }
+        }
+
         return null;
     }
 
@@ -80,7 +113,7 @@ public class NeedDAO {
         }
         myReader.close();
 
-        // save way to process an empty string
+        // safe way to process an empty string
         // should return all needs
         if (searchTerm == "") {
             return needs;
@@ -102,6 +135,7 @@ public class NeedDAO {
      * @return True if line was created, False if the line already exists
      */
     public  Boolean createNeed(Need newNeed) throws IOException{
+        newNeed.setNeedID(this.getNextID());
         if(getNeed(newNeed.getName()) == null){
             Writer output = new BufferedWriter(new FileWriter("data/Needs.txt", true));
             String needJson = this.objectMapper.writeValueAsString(newNeed);
@@ -118,11 +152,14 @@ public class NeedDAO {
     }
 
     /**
-     * Deletes the line in the Needs.txt file where the name of the {@linkplain Need need} matches the passed name
+     * Deletes the line in the Needs.txt file where the
+     * name of the {@linkplain Need need} matches the passed name
      * 
-     * @param needName The string representing the name of the {@link Need need} object that one would like to delete
+     * @param needName The string representing the name of the 
+     * {@link Need need} object that one would like to delete
      * 
-     * @return True if the item was deleted, false if the item didn't exist and was not deleted
+     * @return True if the item was deleted, 
+     * false if the item didn't exist and was not deleted
      */
     public synchronized Boolean deleteNeed(String needName)throws IOException{
         if(getNeed(needName) != null){
@@ -163,6 +200,53 @@ public class NeedDAO {
     }
 
     /**
+     * deleteNeedwithID the line in the Needs.txt file where the id
+     * of the {@linkplain Need need} matches the passed id
+     * 
+     * @param id The integer representing the id of the 
+     * {@link Need need} object that one would like to delete
+     * 
+     * @return True if the item was deleted, false if the item didn't exist and was not deleted
+     */
+    public synchronized Boolean deleteNeedwithID(int id)throws IOException{
+        if(getNeedfromID(id) != null){
+            File existing = new File("data/Needs.txt");
+            File updated = new File("data/TempNeeds.txt");
+        
+            BufferedWriter output = new BufferedWriter(new FileWriter(updated));// Overwrite mode
+            Scanner myReader = new Scanner(existing);
+        
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                if(data != ""){
+                    Need readNeed = this.objectMapper.readValue(data, Need.class);
+                    if (readNeed.getNeedID() != id) {
+                        output.write("\n" + data);
+                    }  
+                }
+            }
+        
+            myReader.close();
+            output.close();
+        
+            if (!existing.delete()) {
+                System.err.println("Failed to delete Needs.txt");
+                return false;
+            }
+        
+            if (!updated.renameTo(existing)) {
+                return false;
+            }
+        
+            return true;
+        }
+        else{
+            return false;
+        }
+
+    }
+
+    /**
      * Updates an existing {@linkplain Need need} in the Needs.txt file
      * with the information passed as a {@linkplain Need need} object argument
      * 
@@ -172,8 +256,8 @@ public class NeedDAO {
      * @return True if the object was changed, false if the object doesnt exist already
      */
     public synchronized Boolean updateNeed(Need newNeed) throws IOException{
-        if(getNeed(newNeed.getName()) != null){
-            deleteNeed(newNeed.getName());
+        if(getNeedfromID(newNeed.getNeedID()) != null){
+            deleteNeedwithID(newNeed.getNeedID());
             createNeed(newNeed);
             return true;
         }else{

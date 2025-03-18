@@ -1,4 +1,4 @@
-package com.ufund.api.ufundapi;
+package com.ufund.dao;
 
 import com.ufund.dao.NeedDAO;
 import com.ufund.models.Need;
@@ -179,6 +179,44 @@ public class NeedDAOTests {
         // Try to delete a need that does not exist.
         assertFalse(needDAO.deleteNeed("NonExistent"));
     }
+    
+    /**
+     * testDeleteNeedwithID_Success tests deleting a need by using
+     * its id instead of its name. Here is a positive case where the
+     * deletion should work as the need exists.
+     * @throws Exception An exception is thrown if the deletion fails
+     * @author Aidan Mayes Poduslo
+     */
+    @Test
+    void testDeleteNeedwithID_Success() throws Exception {
+        // Setup
+        Need need = new Need("Water", 5, 2.0, 0, "Essential");
+        assertTrue(needDAO.createNeed(need));
+
+        // Invoke
+        assertTrue(needDAO.deleteNeedwithID(need.getNeedID()));
+
+        // Analyze
+        assertNull(needDAO.getNeed("Water"));
+    }
+
+    /**
+     * testDeleteNeedwithID_NotFound tests deleting a need by using
+     * its id instead of its name. Here is a failure case where the
+     * deletion shouldn't work as id specified doesn't exist.
+     * @throws Exception An exception is thrown if the deletion fails
+     * @author Aidan Mayes Poduslo
+     */
+    @Test
+    void testDeleteNeedwithID_NotFound() throws Exception {
+        // Setup
+        Need need = new Need("Water", 5, 2.0, 0, "Essential");
+        assertTrue(needDAO.createNeed(need));
+        int wrongid = need.getNeedID()+1;
+
+        // Invoke and Analyze
+        assertFalse(needDAO.deleteNeedwithID(wrongid)); 
+    }
 
     /**
      * Test that the createNeeds function works
@@ -217,10 +255,15 @@ public class NeedDAOTests {
      * @author Maximillian K. Beale
      */
     @Test
-    void testUpdateNeed_Success() throws Exception {
+    void testUpdateNeedName_Success() throws Exception {
         Need need = new Need("Five", 3, 6.0, 0, "Essential");
         assertTrue(needDAO.createNeed(need));
-        Need testNeed = new Need("Five",2,7.0,0,"Essential");
+
+        Need testNeed = new Need("Six",2,7.0,0,"Garbage!");
+
+        // since our constructor adds an id automatically we need to manually set the id to match
+        testNeed.setNeedID(need.getNeedID());
+
         assertTrue(needDAO.updateNeed(testNeed));
     }
 

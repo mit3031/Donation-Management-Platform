@@ -1,4 +1,4 @@
-package com.ufund.api.ufundapi;
+package com.ufund.api;
 
 import com.ufund.api.NeedController;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -67,6 +68,34 @@ public class NeedControllerTests {
      }
 
      /**
+    * Test the getNeed handles JsonProcessingException
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetNeed_JsonProcessingException() throws Exception {
+        when(needDAO.getNeed("Food")).thenThrow(JsonProcessingException.class);
+
+        ResponseEntity<Need> response = needController.getNeed("Food");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNull(response.getBody());
+    }
+
+    /**
+    * Test the getNeed handles FileNotFoundException
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testGetNeed_FileNotFoundException() throws Exception {
+        when(needDAO.getNeed("Food")).thenThrow(FileNotFoundException.class);
+
+        ResponseEntity<Need> response = needController.getNeed("Food");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNull(response.getBody());
+    }
+
+    /**
      * Test that getNeeds returns an array of needs
      * when needs are present
      * @Author Marvynn Talusan
@@ -86,8 +115,6 @@ public class NeedControllerTests {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(needs, response.getBody());
      }
-
-
 
     /**
      * Test that GetNeeds returns matching needs when they exist.
@@ -121,7 +148,7 @@ public class NeedControllerTests {
         ResponseEntity<List<Need>> response = needController.getNeeds("NonExisting");
         
         // TODO: DO WE WANT A DIFFERENT STATUS CODE IF NO MATCHES FOUND?
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(needDAO, times(1)).getNeeds("NonExisting");
     }
 
@@ -204,6 +231,50 @@ public class NeedControllerTests {
         assertEquals(200, response.getStatusCodeValue());
         verify(needDAO, times(1)).createNeed(need);
     }
+
+    /**
+    * Test the createNeed returns BAD_REQUEST when invalid data is provided
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testCreateNeed_Invalid() throws Exception {
+        Need invalidNeed = new Need("", 0, 0.0, 0, ""); // Invalid need with empty fields
+
+        ResponseEntity<Need> response = needController.createNeed(invalidNeed);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    }
+
+    /**
+    * Test the createNeed returns custom 419 status when creation fails
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testCreateNeed_Failure() throws Exception {
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+
+        when(needDAO.createNeed(need)).thenReturn(false);
+
+        ResponseEntity<Need> response = needController.createNeed(need);
+
+        assertEquals(HttpStatus.valueOf(419), response.getStatusCode());
+    }
+
+    /**
+    * Test the createNeed handles IOException and returns INTERNAL_SERVER_ERROR
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void testCreateNeed_IOException() throws Exception {
+        Need need = new Need("Food", 10, 5.0, 0, "Essential");
+
+        when(needDAO.createNeed(need)).thenThrow(IOException.class);
+
+        ResponseEntity<Need> response = needController.createNeed(need);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
 
      /**
      * Test that updateNeed successfully updates a need.

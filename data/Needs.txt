@@ -1,11 +1,7 @@
-{"name":"cool","quantity":1,"price":3.0,"status":1,"category":"money"}
-{"name":"SpencerNeed","quantity":2,"price":5.0,"status":1,"category":"coolness"}
-{"name":"Spencerwant","quantity":2,"price":5.0,"status":1,"category":"coolness"}
 
-{"name":"Spencer","quantity":1,"price":3.0,"status":1,"category":"money"}
-{"name":"spung","quantity":1,"price":3.0,"status":1,"category":"money"}
-{"name":"spung","quantity":1,"price":3.0,"status":1,"category":"money"}
-{"name":"SPung2","quantity":1,"price":3.0,"status":1,"category":"money"}
-
-
-{"name":"cool20","quantity":1,"price":3.0,"status":1,"category":"true!"}
+{"needID":1,"name":"apple3","quantity":10,"price":5.0,"status":0,"category":"Essential"}
+{"needID":2,"name":"1","quantity":10,"price":5.0,"status":0,"category":"Essential"}
+{"needID":3,"name":"16","quantity":10,"price":5.0,"status":0,"category":"Essential"}
+{"needID":4,"name":"cool","quantity":10,"price":5.0,"status":0,"category":"Essential"}
+{"needID":5,"name":"cool1","quantity":10,"price":5.0,"status":0,"category":"Essential"}
+{"needID":6,"name":"cool2","quantity":10,"price":5.0,"status":0,"category":"Essential"}

@@ -1,0 +1,109 @@
+package com.ufund.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import com.ufund.dao.UserDAO;
+import com.ufund.models.User;
+import com.ufund.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
+import java.io.FileNotFoundException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+public class UserServiceTest {
+
+    @Mock
+    private UserDAO userDAO;
+
+    @Mock
+    private HttpSession session;
+
+    private UserService userService;
+
+    @BeforeEach
+    public void setUp() {
+        MockitoAnnotations.openMocks(this);
+        userService = new UserService(userDAO);
+    }
+
+    /**
+     * Test login success when a valid user is returned
+     * @Author Spencer Griebel
+     * @throws FileNotFoundException
+     * @throws JsonProcessingException
+     */
+    @Test
+    public void testLoginSuccess() throws FileNotFoundException, JsonProcessingException {
+        String username = "testUser";
+        User user = mock(User.class);
+        when(user.getUsername()).thenReturn(username);
+        when(user.getRole()).thenReturn(1);
+        when(user.getUserId()).thenReturn(42);
+        when(userDAO.getUser(username)).thenReturn(user);
+
+        User result = userService.login(username, session);
+
+        assertNotNull(result);
+        assertEquals(username, result.getUsername());
+        // Verify that the session was updated via the private storeSession method
+        verify(session).setAttribute("Username", username);
+        verify(session).setAttribute("Role", 1);
+        verify(session).setAttribute("UserId", 42);
+    }
+
+    /**
+     * Test login failure when a null user is returned
+     * @Author Spencer Griebel
+     * @throws FileNotFoundException
+     * @throws JsonProcessingException
+     */
+    @Test
+    public void testLoginFailureNull() throws FileNotFoundException, JsonProcessingException{
+        String username = "nonExistingUser";
+        when(userDAO.getUser(username)).thenReturn(null);
+
+        User result = userService.login(username, session);
+
+        assertNull(result);
+    }
+
+    /**
+     * Test login when FileNotFoundException is thrown from the DAO
+     * @Author Spencer Griebel
+     * @throws Exception
+     */
+    @Test
+    public void testLoginFileNotFoundException() throws Exception {
+        String username = "fileNotFoundUser";
+        when(userDAO.getUser(username)).thenThrow(new FileNotFoundException("File not found"));
+
+        User result = userService.login(username, session);
+
+        assertNull(result);
+        verify(session, never()).setAttribute(anyString(), any());
+    }
+
+    /**
+     * Test login when JsonProcessingException is thrown from the DAO
+     * @Author Spencer Griebel
+     * @throws Exception
+     */
+    @Test
+    public void testLoginJsonProcessingException() throws Exception {
+        String username = "jsonErrorUser";
+        // JsonProcessingException is abstract so we create an anonymous subclass instance.
+        when(userDAO.getUser(username)).thenThrow(new JsonProcessingException("Json error") {
+            private static final long serialVersionUID = 1L;
+        });
+
+        User result = userService.login(username, session);
+
+        assertNull(result);
+        verify(session, never()).setAttribute(anyString(), any());
+    }
+}
