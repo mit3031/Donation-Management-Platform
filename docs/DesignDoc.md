@@ -70,12 +70,20 @@ This MVP establishes the foundation of the U-Fund system by developing the front
 
 This section describes the application domain.
 
-![Domain Model](DomainModelSprint1.png)
+![Domain Model](DomainModelSprint2.png)
 
 > _**[Sprint 2 & 4]** Provide a high-level overview of the domain for this application. You
 > can discuss the more important domain entities and their relationship
 > to each other._
 
+The main domain entities are the Cupboard and the Funding Basket. 
+
+The domain model priortizes business oriented logic that differs from our actual application.
+There is only one cupboard, that is managed by one manager. The helper can only see the cupboard, and cannot edit any need inside it.
+
+The funding basket references the needs from the cupboard. Helpers can add needs to their funding basket through the cupboard. The helper can also see the status of each need in their funding basket.
+
+Needs are the objects the cupboard and funding basket display. They have several attributes, such as name, quantity, price, status, and catagory.
 
 ## Architecture and Design
 
