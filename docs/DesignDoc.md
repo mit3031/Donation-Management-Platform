@@ -127,9 +127,23 @@ This section describes the web interface flow; this is how the user views and in
 
 There should exist pages for each section of our application. The Login, Cupboard, and Basket are all controllers in our backend, and these should be seperate pages in our UI. Generally, users should have buttons for each action they may be able to do. If their role allows them to do an action, but they currently cannot, these buttons should be disabled. If the role itself forbids an action, the User shouldn't be able to see the button/link. 
 
+![Login Page Low-Fidelity Mockup](login.png)
+
 The login should have a input field and a login button only if the User is eligible to login (is not already logged in). On the other hand, if they are logged in, the user should see just a logout button, with potentially a profile too. 
 
-The dashboard should have links to the basket, cupboard, and login page. The basket has a list of needs displayed with ability to search and remove needs from the basket. Clicking on any need will take you to their need-details page, which is a seperate link. The cupboard page should have a sequence of needs displayed by name only. Clicking on any of these will take you to a need-details page.
+![Dashboard Low-Fidelity Mockup](dashboard.png)
+
+The dashboard should have links to the basket, cupboard, and login page. 
+
+![Basket Low-Fidelity Mockup](basket.png)
+
+The basket has a list of needs displayed with ability to search and remove needs from the basket. Clicking on any need will take you to their need-details page, which is a seperate link. 
+
+![Cupboard Low-Fidelity Mockup](cupboard.png)
+
+The cupboard page should have a sequence of needs displayed by name only. Clicking on any of these will take you to a need-details page.
+
+![Need-details page Low-Fidelity Mockup](need-details.png)
 
 Since there are multiple access points for a need, the need-details page should be able to return to the previous address. 
 
@@ -185,7 +199,7 @@ Since there are multiple access points for a need, the need-details page should 
 > _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
 > 
-![Replace with your Model Tier class diagram 1, etc.](class_diagram.png)
+![Replace with your Model Tier class diagram 1, etc.](class_diagram_full_s2.png)
 
 ## OO Design Principles
 
