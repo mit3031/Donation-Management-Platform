@@ -195,10 +195,12 @@ Since there are multiple access points for a need, the need-details page should 
 > section will follow the same instructions that are given for the View
 > Tier above._
 
+Our Need is the fundamental of our project. Note that the Basket and Cupboard can exist without having any needs. Nonetheless, both the Basket and Cupboard hold a list of needs in some way. The cupboard directly holds the needs, while the basket holds needIds that direct to a specific need. This used to keep updates easy when a need in a funding basket is updated by a manager, as the id stays the same always. All of these can exist without the other. Therefore, we only use simple associations.
 
 > _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
+>
+
 ![Replace with your Model Tier class diagram 1, etc.](class_diagram_full_s2.png)
 
 ## OO Design Principles
@@ -260,6 +262,13 @@ Another example of Pure Fabrication being used would be in our NeedDAO, BasketDA
 > criteria tests failing, and the number of user stories that
 > have not had any testing yet. Highlight the issues found during
 > acceptance testing and if there are any concerns._
+
+In Sprint 2: 14 stories from Sprint 2 and 6 user stories from sprint 2 had all their acceptance criteria passed.
+So far, all User stories that were tested had all of their acceptance criteria pass at the time of the test. 
+This is likely because our development team had done basic testing (not by the acceptance criteria) during development
+For Sprint 2, 4 user stories had no testing yet. 
+Some concerns with acceptance testing would be not testing enough; Potentially also during development for Sprint 3 instead of
+all at once for Sprint 2. In addition, testing after a new merge would be helpful in case a new merge breaks the old feature. 
 
 ### Unit Testing and Code Coverage
 > _**[Sprint 4]** Discuss your unit testing strategy. Report on the code coverage
