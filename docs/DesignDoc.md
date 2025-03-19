@@ -123,6 +123,15 @@ Both the ViewModel and Model are built using Java and Spring Framework. Details 
 This section describes the web interface flow; this is how the user views and interacts with the web application.
 
 > _Provide a summary of the application's user interface.  Describe, from the user's perspective, the flow of the pages/navigation in the web application.
+
+There should exist pages for each section of our application. The Login, Cupboard, and Basket are all controllers in our backend, and these should be seperate pages in our UI. Generally, users should have buttons for each action they may be able to do. If their role allows them to do an action, but they currently cannot, these buttons should be disabled. If the role itself forbids an action, the User shouldn't be able to see the button/link. 
+
+The login should have a input field and a login button only if the User is eligible to login (is not already logged in). On the other hand, if they are logged in, the user should see just a logout button, with potentially a profile too. 
+
+The dashboard should have links to the basket, cupboard, and login page. The basket has a list of needs displayed with ability to search and remove needs from the basket. Clicking on any need will take you to their need-details page, which is a seperate link. The cupboard page should have a sequence of needs displayed by name only. Clicking on any of these will take you to a need-details page.
+
+Since there are multiple access points for a need, the need-details page should be able to return to the previous address. 
+
 >  (Add low-fidelity mockups prior to initiating your **[Sprint 2]**  work so you have a good idea of the user interactions.) Eventually replace with representative screen shots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )_
 
 
@@ -155,8 +164,7 @@ This section describes the web interface flow; this is how the user views and in
 
 > _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
-![class diagram](class_diagram.png)
+>
 
 ### Model Tier
 - Need.java: This is the class representation of a need object. We use it to store and pass a need between different classes.
@@ -172,10 +180,11 @@ This section describes the web interface flow; this is how the user views and in
 > section will follow the same instructions that are given for the View
 > Tier above._
 
+
 > _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
 > 
-![Replace with your Model Tier class diagram 1, etc.](model-placeholder.png)
+![Replace with your Model Tier class diagram 1, etc.](class_diagram.png)
 
 ## OO Design Principles
 
