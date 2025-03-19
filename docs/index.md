@@ -1,15 +1,18 @@
-# PROJECT Home
+# 2b_or_not_2b Home
 
-Welcome to the PROJECT Project!
+Welcome to the Help for Homeless Computer Science Students and Graduates Project!
 
 ## Team
 
-* MEMBER1
-* MEMBER2
+* Aidan Mayes Poduslo
+* Spencer Griebel
+* Maximillian K. Beale
+* Marvynn Talusan
+* Gurshaan Bassi
 
 ## [Design Documentation](DesignDoc)
 
-Click above for details of the PROJECT design documentation.
+Click above for details of the Help for Homeless Computer Science Students and Graduates design documentation.
 
 ## [Setup Guide](SetupGuide)
 
