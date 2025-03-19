@@ -14,6 +14,7 @@ geometry: margin=1in
   * Aidan Mayes Poduslo
   * Maximillian K. Beale
   * Spencer Griebel
+  * Marvynn Talusan
   * Gurshaan Bassi
 
 ## Executive Summary
