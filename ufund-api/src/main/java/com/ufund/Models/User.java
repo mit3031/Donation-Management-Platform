@@ -15,6 +15,7 @@ public class User {
     @JsonProperty private int UserId;
     @JsonProperty private String Username;
     @JsonProperty private int Role;
+    @JsonProperty private double Balance;
 
     /** Empty User constructor used for JSON use */
     public User() {
@@ -25,11 +26,13 @@ public class User {
      * @param UserId ID of the user, used to link a user to a storage basket
      * @param Username Username of a user, used for login attempts
      * @param role Role of the user used for authorization. 1 = helper, and 2 = manager
+     * @param Balance Balance of a user
      */
     public User(int UserId, String Username, int Role) {
         this.UserId = UserId;
         this.Username = Username;
         this.Role = Role;
+        this.Balance = 0.0;
     }
     /**
      * Getter for the User object ID
@@ -53,5 +56,21 @@ public class User {
      */
     public int getRole() {
         return Role;
+    }
+
+    /**
+     * Getter for the User object balance
+     * @return Returns the balance of the user
+     */
+    public double getBalance() {
+        return Balance;
+    }
+
+    /**
+     * Setter for the User object balance
+     * @return Sets the balance of the user to a specific value
+     */
+    public void setBalance(double balance) {
+        this.Balance = balance;
     }
 }

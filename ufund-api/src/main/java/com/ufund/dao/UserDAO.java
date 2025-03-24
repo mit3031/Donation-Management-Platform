@@ -48,5 +48,21 @@ public class UserDAO {
         }
         return null;        
     }
+
+     /**
+     * Method to get a user's balance from the Users.txt file 
+     * @author Gurshaan Bassi
+     * @param username Username to find in the file
+     * @return User object if found, null otherwise
+     * @throws FileNotFoundException Error thrown if the users file is cannot be found
+     * @throws JsonProcessingException Error thrown if there is an issue processing the JSON data
+     */
+    public Double getBalanceForUser(String username) throws FileNotFoundException, JsonProcessingException {
+        User user = getUser(username);
+        if (user != null) {
+            return user.getBalance();
+        }
+        return null;
+    }
     
 }
