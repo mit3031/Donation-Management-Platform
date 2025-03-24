@@ -11,6 +11,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { LoginPageComponent } from './login-page/login-page.component';
 import { FundingBasketModule } from './funding-basket/funding-basket.module';
 import { BasketComponent } from './funding-basket/basket/basket.component';
+import { ComputerLabComponent } from './computer-lab/computer-lab.component';
 
 @NgModule({
   declarations: [
@@ -19,7 +20,8 @@ import { BasketComponent } from './funding-basket/basket/basket.component';
     NeedDetailsComponent,
     LoggerComponent,
     DashboardComponent,
-    LoginPageComponent
+    LoginPageComponent,
+    ComputerLabComponent
   ],
   imports: [
     BrowserModule,
