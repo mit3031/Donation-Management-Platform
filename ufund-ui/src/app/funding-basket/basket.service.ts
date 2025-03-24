@@ -35,7 +35,7 @@ export class BasketService {
   getBasket(userId: number): Observable<Basket> {
     // maybe have functionality here to double check user is a helper
     return this.http.get<Basket>(this.basketURL + "/helper/" + userId).pipe(
-      tap(_ => this.log(`obtained user basket`)),
+    //  tap(_ => this.log(`obtained user basket`)),
       catchError(this.handleError<Basket>(`getBasket`))
     );
   }
@@ -50,7 +50,7 @@ export class BasketService {
   getBasketNeeds(userId: Number, searchTerm: String): Observable<Need[]> {
     return this.http.get<Need[]>
     (`${this.basketURL}/${userId}/searchNeeds?searchTerm=${searchTerm}`).pipe(
-      tap(_ => this.log(`obtained basket's needs`)),
+    //  tap(_ => this.log(`obtained basket's needs`)),
       catchError(this.handleError<Need[]>(`getBasketNeeds`))
     );
   }
@@ -63,8 +63,8 @@ export class BasketService {
    */
   addNeedToBasket(userid: number, needId: number): Observable<boolean> {
     return this.http.post<boolean>(this.basketURL + "/" + userid, needId).pipe(
-      tap(_ => this.log(`added need with id ${needId} to user with id ${userid}'s basket`)),
-      catchError(this.handleError<boolean>(`addNeedToBasket`))
+      tap(_ => this.log(`Added the Need to your Basket!`)),
+      catchError(this.handleError<boolean>(`Failed to add this Need to your Basket`))
     );
   }
 
@@ -76,7 +76,7 @@ export class BasketService {
   getBasketNeedIDs(userid: number): Observable<Number[]> {
     return this.http.get<Number[]>(this.basketURL + "/" +
       userid + "/need-ids").pipe(
-        tap(_ => this.log(`obtained all id's in basket`)),
+      //  tap(_ => this.log(`obtained all id's in basket`)),
         catchError(this.handleError<Number[]>(`getBasketNeedIDs`))
       );
   }
@@ -89,8 +89,8 @@ export class BasketService {
    */
   removeNeedFromBasket(userid: Number, needid: number): Observable<boolean> {
     return this.http.delete<boolean>(`${this.basketURL}/${userid}/${needid}`).pipe(
-      tap(_ => this.log(`removed need with id ${needid} from basket with userid ${userid}`)),
-      catchError(this.handleError<boolean>(`removeNeedFromBasket`))
+      tap(_ => this.log(`Removed Need from your Basket!`)),
+      catchError(this.handleError<boolean>(`Failed to remove the Need from your Basket`))
     );
   }
 
@@ -103,22 +103,22 @@ export class BasketService {
    */
   removeNeedFromBaskets(needid: number): Observable<boolean> {
     return this.http.delete<boolean>(`${this.basketURL}/${needid}`).pipe(
-      tap(_ => this.log(`removed need with id ${needid} from all baskets`)),
-      catchError(this.handleError<boolean>(`removeNeedFromBaskets`))
+      tap(_ => this.log(`Removed Need from all Baskets`)),
+      catchError(this.handleError<boolean>(`Failed to remove the Need from all Baskets`))
     );
   }
 
   /**
    * handleError is an internal function that handles http request errors
-   * @param operation The name of the function that failed
+   * @param message The error message
    * @param result an optional value to return is given
    * @returns result parameter if given
    */
-  private handleError<T>(operation = 'operation', result?: T) {
+  private handleError<T>(message = 'message', result?: T) {
     return (error: any): Observable<T> => {
 
       console.error(error);
-      this.log(`${operation} failed with message ${error.message}`);
+      this.log(`${message}`);
     
       return of(result as T); // empty result to 'let the app keep running'
     }
@@ -129,6 +129,6 @@ export class BasketService {
    * @param message String message to be passed to the log
    */
   private log(message: string) {
-    this.logService.add(`BasketService: ${message}`)
+    this.logService.add(`${message}`)
   }
 }

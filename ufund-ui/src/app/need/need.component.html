@@ -38,19 +38,25 @@
     <p>You are a Manager: You can add a need here!</p>
     <!--this label is the title of whatever is called 'newneed'-->
     <p>New Need</p>
-    <label for="newname">Name:</label>
+    <label for="newname">Name: </label>
     <input id="newname" #needName />
+    <p>
+        <label for="newquantity"> Quantity: </label>
+        <input id="newquantity" type="number" #needQuantity />
+    </p>
 
-    <label for="newquantity">Quantity:</label>
-    <input id="newquantity" type="number" #needQuantity />
+    <p>
+        <label for="newprice"> Price:</label>
+        <input id="newprice" type="number" #needPrice />
+    </p>
 
-    <label for="newprice">Price:</label>
-    <input id="newprice" type="number" #needPrice />
+    <p>
+        <label for="newStatus"> Status:</label>
+        <input id="newStatus" type="number" #needStatus />
+        (0 if unfulfilled, 1 if fulfilled)
+    </p>
 
-    <label for="newStatus">Status:</label>
-    <input id="newStatus" type="number" #needStatus />
-
-    <label for="newCategory">Category:</label>
+    <label for="newCategory"> Category:</label>
     <input id="newCategory" #needCategory />
 
     <button type="button" class="addNeed" (click)="addNeed(needName.value,

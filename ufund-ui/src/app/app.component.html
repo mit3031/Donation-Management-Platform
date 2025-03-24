@@ -1,10 +1,9 @@
 <h1>{{title}}</h1>
 <nav>
     <a routerLink="/dashboard">Dashboard</a>
+</nav>
 
-</nav>
-<nav>
-    <a routerLink="/cupboard">Cupboard</a>
-</nav>
-<router-outlet></router-outlet>
-<app-logger></app-logger>
+<div style="display: flex; -ms-flex-item-align: right;">
+    <router-outlet></router-outlet>
+    <app-logger></app-logger>
+</div>
