@@ -138,4 +138,31 @@ public class UserDAOTest {
         // Act & Assert: Expect a FileNotFoundException.
         assertThrows(FileNotFoundException.class, () -> userDAO.getUser("testUser"));
     }
+
+    @Test
+    public void testCreateUser() throws Exception{
+        UserDAO userDAO = new UserDAO();
+        User user = new User("karam",1);
+        assertTrue(userDAO.createUser(user));
+    }
+    @Test
+    public void testGetUser() throws Exception{
+        UserDAO userDAO = new UserDAO();
+        User user = new User("karam",1);
+        userDAO.createUser(user);
+        User userGet = userDAO.getUser(user.getUsername());
+        assertNotNull(userGet);
+    }
+    // @Test
+    // public void testAddBalance() throws Exception{
+    //     UserDAO userDAO = new UserDAO();
+    //     File userFile = new File("data/Users.txt");
+    //     setUserFile(userDAO, userFile);
+    //     User user = new User("karam",1);
+    //     userDAO.createUser(user);
+    //     assertNotNull(userDAO.getUser("karam"));
+    //     assertTrue(userDAO.removeBalance("karam", userDAO.getUser("karam").getBalance()));
+    //     assertTrue(userDAO.addBalance("karam", 100));
+    //     assertEquals(100, userDAO.getUser("karam").getBalance());
+    // }
 }

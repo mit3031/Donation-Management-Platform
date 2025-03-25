@@ -1,7 +1,11 @@
 package com.ufund.dao;
 
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.Writer;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
@@ -10,19 +14,50 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.api.UserController;
+import com.ufund.models.Basket;
 import com.ufund.models.User;
 
 @Component
 public class UserDAO {
     private ObjectMapper objectMapper;
-    private File userFile;
+    private String userFileName = "data/Baskets.txt";
+    private String tempUserFileName = "data/TempBaskets.txt";
+    private File userFile = new File(userFileName);
+    private File tempUserFile = new File(tempUserFileName);
 
     /**
      * Constructor for the UserDAO class
      */
     public UserDAO() {
         this.objectMapper = new ObjectMapper();
-        this.userFile = new File("data/Users.txt");
+        //this.userFile = new File("data/Users.txt");
+    }
+
+    /**
+     * Method used to ge t the next ID for a user to be created
+     * @Author Spencer Griebel
+     * @return Returns the next ID to be used for a user
+     */
+    public int getNextID(){
+        try{
+            int max = 0;
+            File myObj = new File("data/Users.txt");
+            Scanner myReader = new Scanner(myObj);
+            while(myReader.hasNextLine() ){
+                String data = myReader.nextLine();
+                if(data != ""){
+                    User readUser = this.objectMapper.readValue(data, User.class);
+                    if(readUser.getUserId() > max){
+                        max = readUser.getUserId();
+                    }
+                }
+            }
+            myReader.close();
+            return max + 1;
+        }
+        catch(Exception e){
+            return 0;
+        }
     }
 
     /**
@@ -49,6 +84,27 @@ public class UserDAO {
         return null;        
     }
 
+    /**
+     * Method to create a new user and add it to the Users.txt file
+     * @Author Spencer Griebel
+     * @param user User object to be added to the file
+     */
+    public boolean createUser(User user){
+        try{
+            String jsonString = this.objectMapper.writeValueAsString(user); //converts the user object to a JSON string
+            Writer output = new BufferedWriter(new FileWriter("data/Users.txt", true));
+            output.append("\n");
+            output.append(jsonString);
+            output.close();  
+            return true;
+
+        }
+        catch(Exception e){
+            System.out.println(e.getMessage());
+            return false;
+        }
+    }
+
      /**
      * Method to get a user's balance from the Users.txt file 
      * @author Gurshaan Bassi
@@ -64,5 +120,64 @@ public class UserDAO {
         }
         return null;
     }
+
+    public Boolean removeUser(String username) throws FileNotFoundException, IOException{
+        if(getUser(username) != null){
+            //set-up
+            
+            BufferedWriter output = new BufferedWriter(new FileWriter(tempUserFileName));// Overwrite mode
+            Scanner myReader = new Scanner(userFile);
+            //converts Json Bakset into Bakset object and compares the Helper IDs. On match, it omits line with Json Basket 
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine();
+                if(data != ""){
+                    User readUser = this.objectMapper.readValue(data, User.class);
+                    String readUsername = readUser.getUsername();
+                    if (!(readUsername.equals(username))) {
+                        output.write("\n" + data);
+                    }  
+                }
+            }
+            //close writers and readers
+            myReader.close();
+            output.close();
+            //check for errors in deleting Baskets.txt
+            if (!userFile.delete()) {
+                System.err.println("Failed to delete Users.txt");
+                return false;
+            }
+            //checks for errors in renaming TempBaskets.txt to Baskets.txt
+            if (!tempUserFile.renameTo(userFile)) {
+                return false;
+            }
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    /**
+     * 
+     * @param username
+     * @param funds
+     * @return
+     * @throws FileNotFoundException
+     * @throws JsonProcessingException
+     * @author Maximillian K. Beale
+     */
+     public boolean addBalance(String username, double amount) throws FileNotFoundException, JsonProcessingException,IOException{
+        if(username!=null){
+            User user = getUser(username);
+            double balance = user.getBalance()+amount;
+            if(user != null){
+                user.setBalance(balance);
+                removeUser(username);
+                createUser(user);
+                return true;
+            }
+        }
+        return false;
+     }
     
 }
