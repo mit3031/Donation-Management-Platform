@@ -12,9 +12,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class User {
 
-    @JsonProperty private int UserId;
-    @JsonProperty private String Username;
-    @JsonProperty private int Role;
+    @JsonProperty private int userId;
+    @JsonProperty private String username;
+    @JsonProperty private int role;
 
     /** Empty User constructor used for JSON use */
     public User() {
@@ -22,21 +22,29 @@ public class User {
 
     /**
      * User constructor
-     * @param UserId ID of the user, used to link a user to a storage basket
+     * @param userId ID of the user, used to link a user to a storage basket
      * @param Username Username of a user, used for login attempts
      * @param role Role of the user used for authorization. 1 = helper, and 2 = manager
      */
     public User(int UserId, String Username, int Role) {
-        this.UserId = UserId;
-        this.Username = Username;
-        this.Role = Role;
+        this.userId = UserId;
+        this.username = Username;
+        this.role = Role;
     }
     /**
      * Getter for the User object ID
      * @return Returns the ID of the user
      */
     public int getUserId() {
-        return UserId;
+        return userId;
+    }
+
+    /**
+     * Setter for the User object ID
+     * @param id
+     */
+    public void setUserId(int id){
+        this.userId = id;
     }
 
     /**
@@ -44,14 +52,15 @@ public class User {
      * @return Returns the username of the user
      */
     public String getUsername() {
-        return Username;
+        return username;
     }
+
 
     /**
      * Getter for the User object role
      * @return Returns the role of the user
      */
     public int getRole() {
-        return Role;
+        return role;
     }
 }

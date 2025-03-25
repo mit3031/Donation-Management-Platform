@@ -1,3 +1,5 @@
-{"UserId": 3, "Username": "Aidan", "Role": 1}
-{"UserId": 1,"Username": "Spencer","Role": 1}
-{"UserId": 2, "Username": "admin", "Role": 2}
+{"userId": 3, "username": "Aidan", "role": 1}
+{"userId": 1,"username": "Spencer","role": 1}
+{"userId": 2, "username": "admin", "role": 2}
+{"userId":4,"username":"Spencer22","role":1}
+{"userId":5,"username":"spung","role":1}

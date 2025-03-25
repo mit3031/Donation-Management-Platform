@@ -3,6 +3,7 @@ package com.ufund.service;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.ufund.dao.BasketDAO;
 import com.ufund.dao.UserDAO;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
@@ -21,6 +22,9 @@ public class UserServiceTest {
     private UserDAO userDAO;
 
     @Mock
+    private BasketDAO basketDAO;
+
+    @Mock
     private HttpSession session;
 
     private UserService userService;
@@ -28,7 +32,7 @@ public class UserServiceTest {
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        userService = new UserService(userDAO);
+        userService = new UserService(userDAO, basketDAO);
     }
 
     /**
