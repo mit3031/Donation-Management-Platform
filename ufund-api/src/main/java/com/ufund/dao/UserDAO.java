@@ -121,6 +121,14 @@ public class UserDAO {
         return null;
     }
 
+    /**
+     * Delets a User entry from Users.txt
+     * @param String username
+     * @return true on success, false on fail
+     * @throws FileNotFoundException
+     * @throws IOException
+     * @author Maximillian K. Beale
+     */
     public Boolean removeUser(String username) throws FileNotFoundException, IOException{
         if(getUser(username) != null){
             //set-up
@@ -158,10 +166,10 @@ public class UserDAO {
     }
 
     /**
-     * 
-     * @param username
-     * @param funds
-     * @return
+     * Adds a given amount to a specified User's balance.
+     * @param String username
+     * @param double amount
+     * @return true upon successful update, otherwise false
      * @throws FileNotFoundException
      * @throws JsonProcessingException
      * @author Maximillian K. Beale
@@ -170,6 +178,30 @@ public class UserDAO {
         if(username!=null){
             User user = getUser(username);
             double balance = user.getBalance()+amount;
+            if(user != null){
+                user.setBalance(balance);
+                removeUser(username);
+                createUser(user);
+                return true;
+            }
+        }
+        return false;
+     }
+
+     /**
+      * Subtracts a given amount from a specified User's balance.
+      * @param String username
+      * @param double amount
+      * @return true upon successful deduction, otherwise false
+      * @throws FileNotFoundException
+      * @throws JsonProcessingException
+      * @throws IOException
+      * @author Maximillian K. Beale
+      */
+     public Boolean deductBalance(String username, double amount) throws FileNotFoundException, JsonProcessingException, IOException{
+        if(username!=null){
+            User user = getUser(username);
+            double balance = user.getBalance()-amount;
             if(user != null){
                 user.setBalance(balance);
                 removeUser(username);
