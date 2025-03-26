@@ -4,6 +4,7 @@ import com.ufund.dao.NeedDAO;
 import com.ufund.models.Need;
 import com.ufund.models.Basket;
 import com.ufund.dao.BasketDAO;
+import com.ufund.dao.UserDAO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 //import org.springframework.http.ResponseEntity;
@@ -21,10 +22,13 @@ import static org.junit.jupiter.api.Assertions.*;
 // import static org.mockito.ArgumentMatchers.eq;
 // import static org.mockito.Mockito.doReturn;
 // import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class BasketDAOTests {
 
     private BasketDAO basketDAO;
+    private UserDAO userDAO;
     private NeedDAO needDAO;
 
     private final String basketPath = "data/Baskets.txt";
@@ -39,7 +43,8 @@ public class BasketDAOTests {
      */ 
     @BeforeEach
     void setUp() throws IOException {
-        basketDAO = new BasketDAO();
+        userDAO = mock(UserDAO.class);
+        basketDAO = new BasketDAO(userDAO);
         needDAO = new NeedDAO();
         clearFiles();
         clearTempFiles();

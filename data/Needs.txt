@@ -1,4 +1,3 @@
-
 {"needID":1,"name":"apple3","quantity":10,"price":5.0,"status":0,"category":"Essential"}
 {"needID":2,"name":"1","quantity":10,"price":5.0,"status":0,"category":"Essential"}
 {"needID":3,"name":"16","quantity":10,"price":5.0,"status":0,"category":"Essential"}

@@ -1,0 +1,4 @@
+{"userId":0,"username":"karam","role":1,"balance":100.0}
+{"userId": 3, "username": "aidan", "role": 1,"balance":100.0}
+{"userId": 1,"username": "spencer","role": 1,"balance":100.0}
+{"userId": 2, "username": "admin", "role": 2,"balance":100.0}
