@@ -4,7 +4,9 @@ import java.io.File;  // Import the File class
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 
@@ -14,6 +16,11 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
@@ -30,6 +37,8 @@ public class BasketDAO {
     private String userFileName = "data/Users.txt";
     private String tempBasketFileName = "data/TempBaskets.txt";
     private String tempNeedFileName = "data/TempNeeds.txt";
+    private final String PURCHASE_HISTORY_FILE = "data/Purchases.txt";
+
     private File needFile = new File(needFileName);
     private File basketFile = new File(basketFileName);
     private File userFile = new File(userFileName);
@@ -449,8 +458,38 @@ public class BasketDAO {
         }
     }
 
+    /*Internal helper function that records all the current data on a need that is being purchased in the Purchases.txt file in the data folder
+     * @Param: ID number, NeedId, Quantity purchased, total amount of dollars used, status of the need (0 or 1)
+     * @return nothing
+     * @author Marvynn Talusan
+     */
+    public void recordPurchaseTransaction(int userId, int needId, int quantity, double total, int status,String needName) {
+        try {
+            Map<String, Object> record = new HashMap<>();
+            record.put("timestamp", LocalDateTime.now().toString());
+            record.put("userId", userId);
+            record.put("needId", needId);
+            record.put("quantity", quantity);
+            record.put("total", total);
+            record.put("status", status);
+            record.put("needName", needName);
+        
+            String jsonRecord = objectMapper.writeValueAsString(record);
+        
+            Files.write(Paths.get(PURCHASE_HISTORY_FILE), 
+                    (jsonRecord + System.lineSeparator()).getBytes(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            System.err.println("Failed to record purchase: " + e.getMessage());
+        }
+    }
+
     /* This function is responsible for purchasing a need from a helpers funding basket. It deducts balance base on the price of the need and how many they buy
      * @param: HelperID/UserID, NeedID - What need will be purcahsed, Quantity - How many shall be purchased
+     * @return String message
+     * @throws IOException
+     * @author Marvynn Talusan
      */
     public String purchaseBasketN(int helperID,int needID,int quantity) throws IOException{
         String message;
@@ -476,20 +515,25 @@ public class BasketDAO {
                         userDAO.deductBalance(username, quantity * buyNeed.getPrice());
 
                         if (buyNeed.getQuantity()-quantity == 0) { //Need is fufilled once quantity hits 0
+                            String needName = buyNeed.getName();
+                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(),1,needName);
+
                             buyNeed.setQuantity(0);
                             buyNeed.setStatus(1);
 
-                            //remove need from funding basket and cupboard
                             removeBasketNeed(helperID, buyNeed.getNeedID());
                             removeNeed(buyNeed);
 
                             message = "SUCCESS";
                             return message;
                         } else { // Need still has quantity left
+                            String needName = buyNeed.getName();
                             buyNeed.setQuantity(buyNeed.getQuantity()-quantity);
 
                             removeNeed(buyNeed); // update need by deleting its old version in cupboard and adding its new one
                             createNeed(buyNeed);
+
+                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(), buyNeed.getStatus(),needName);
                             
                             message = "SUCCESS";
                             return message;
@@ -511,6 +555,69 @@ public class BasketDAO {
             }
 
         }
+    }
+
+    /* Internal helper function that takes time and formats it into a more readable version
+     * @Param: timestamp
+     * @return String
+     * @Author Marvynn Talusan
+     */
+    private String formatTimestamp(String isoTimestamp) {
+        LocalDateTime dateTime = LocalDateTime.parse(isoTimestamp);
+        return dateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+    }
+
+    /* Internal helper function that takes all fields in Purchase.txt and formats it into a more readable string
+     * @Param: Map<String, Object> record
+     * @Return: String of statemetn
+     * @throws IOException
+     * @author Marvynn Talusan
+     */
+    private String formatPurchaseEntry(Map<String, Object> record) throws IOException {
+        String baseMessage = String.format(
+            "You bought %d quantities of %s for $%.2f at %s",
+            (Integer) record.get("quantity"),
+            record.get("needName"),  // Get name directly from record
+            (Double) record.get("total"),
+            formatTimestamp((String) record.get("timestamp"))
+        );
+        
+        // Add fulfillment status if applicable
+        return ((Integer) record.get("status") == 1) 
+            ? baseMessage + " | You have fulfilled " + record.get("needName")
+            : baseMessage;
+    }
+
+    /* This function goes through the Purchases.txt file and finds all the entries that have the given userID. Then it converts them into strings and puts them on 
+     * a list of strings.
+     * @Param: ID of the user
+     * @return: List of string statements
+     * @throws IOException
+     * @author Marvynn Talusan
+     */
+    public List<String> getUserPurchaseHistory(int userId) throws IOException {
+        List<String> historyEntries = new ArrayList<>();
+        
+        try (Scanner scanner = new Scanner(new File(PURCHASE_HISTORY_FILE))) {
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.isEmpty()) continue;
+                
+                Map<String, Object> record = objectMapper.readValue(line, Map.class);
+                int recordUserId = (Integer) record.get("userId");
+                
+                if (recordUserId == userId) {
+                    try {
+                        String entry = formatPurchaseEntry(record);
+                        historyEntries.add(entry);
+                    } catch (IOException e) {
+                        // Log failed entries but continue processing others
+                        System.err.println("Failed to format purchase entry: " + e.getMessage());
+                    }
+                }
+            }
+        }
+        return historyEntries;
     }
 
     //UNDER IS MAX'S OLD PURCHASE BASKET CODE

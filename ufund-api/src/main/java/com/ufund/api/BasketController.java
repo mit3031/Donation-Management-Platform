@@ -412,6 +412,28 @@ public class BasketController {
         }
     }
 
+    /**
+    * Retrieves the purchase history of a user.
+    * @Author Marvynn Talusan
+    */
+    @GetMapping("/{userId}/purchase-history")
+    public ResponseEntity<?> getUserPurchaseHistory(@PathVariable int userId) {
+        LOG.info("GET /basket/" + userId + "/purchase-history");
+
+        try {
+            List<String> history = basketDAO.getUserPurchaseHistory(userId);
+
+            if (history.isEmpty()) {
+                return new ResponseEntity<>("No purchase history found for user ID " + userId, HttpStatus.NOT_FOUND);
+            }
+            return new ResponseEntity<>(history, HttpStatus.OK);
+        
+        } catch (IOException e) {
+            LOG.severe("Error retrieving purchase history: " + e.getMessage());
+            return new ResponseEntity<>("An error occurred while retrieving purchase history.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
 
     /**
      * Retrieves the purchase history from the given user
