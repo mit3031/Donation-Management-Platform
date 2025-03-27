@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class User {
 
-    @JsonProperty private int userId;
+    @JsonProperty private int userID;
     @JsonProperty private String username;
     @JsonProperty private int role;
     @JsonProperty private double balance;
@@ -25,13 +25,13 @@ public class User {
 
     /**
      * User constructor
-     * @param userId ID of the user, used to link a user to a storage basket
+     * @param userID ID of the user, used to link a user to a storage basket
      * @param Username Username of a user, used for login attempts
      * @param role Role of the user used for authorization. 1 = helper, and 2 = manager
      * @param Balance Balance of a user
      */
     public User(String Username, int Role) {
-        this.userId = count++;
+        this.userID = count++;
         this.username = Username;
         this.role = Role;
         this.balance = 0.0;
@@ -40,16 +40,16 @@ public class User {
      * Getter for the User object ID
      * @return Returns the ID of the user
      */
-    public int getUserId() {
-        return userId;
+    public int getUserID() {
+        return userID;
     }
 
     /**
      * Setter for the User object ID
      * @param id
      */
-    public void setUserId(int id){
-        this.userId = id;
+    public void setUserID(int id){
+        this.userID = id;
     }
 
     /**
@@ -82,5 +82,15 @@ public class User {
      */
     public void setBalance(double balance) {
         this.balance = balance;
+    }
+
+    @Override
+    public String toString(){
+        return "User{" +
+                 "userID=" + userID +
+                 ", username=" + username +
+                 ", role=" + role +
+                 ", balance=" + balance +
+                 '}';
     }
 }
