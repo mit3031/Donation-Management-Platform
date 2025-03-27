@@ -564,7 +564,7 @@ public class BasketDAO {
      */
     private String formatTimestamp(String isoTimestamp) {
         LocalDateTime dateTime = LocalDateTime.parse(isoTimestamp);
-        return dateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+        return dateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm:ss a"));
     }
 
     /* Internal helper function that takes all fields in Purchase.txt and formats it into a more readable string
@@ -621,6 +621,7 @@ public class BasketDAO {
     }
 
     //UNDER IS MAX'S OLD PURCHASE BASKET CODE
+    //HAS NO CONTROLLER CODE
     public Boolean purchaseBasket(int helperID) throws IOException{
         if(getAllHelperIDs().contains(helperID)){
             List<Need> needs = getBasketNeeds(helperID);
