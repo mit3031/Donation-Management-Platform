@@ -448,7 +448,72 @@ public class BasketDAO {
             return false;
         }
     }
-    
+
+    /* This function is responsible for purchasing a need from a helpers funding basket. It deducts balance base on the price of the need and how many they buy
+     * @param: HelperID/UserID, NeedID - What need will be purcahsed, Quantity - How many shall be purchased
+     */
+    public String purchaseBasketN(int helperID,int needID,int quantity) throws IOException{
+        String message;
+
+        if (getBasket(helperID) == null) { //helper has no baskeet yet
+            message = "NO_BASKET";
+            return message;
+        }
+
+        if (getBasketNeedIDs(helperID).size() == 0) { //If basket is empty
+            message = "EMPTY";    
+            return message;
+        } else { // Basket has something in it, can resume purchasing functionality
+            List<Integer> needIDs = getBasketNeedIDs(helperID);
+
+            if (needIDs.contains(needID)) { //NeedID was found in the basket, can resume purchasing functionality
+                Need buyNeed = getNeed(needID); 
+
+                if (buyNeed.getQuantity() >= quantity) { // Helper has valid quantity input, passes all checks (Actual Purchasing Code Here)
+                    String username = userDAO.getUsernameById(helperID);
+
+                    if (userDAO.getBalanceForUser(username) >= (buyNeed.getPrice() * quantity)) { // If user has enough money to buy (quantity_of_need_purchased * price_of_need)
+                        userDAO.deductBalance(username, quantity * buyNeed.getPrice());
+
+                        if (buyNeed.getQuantity()-quantity == 0) { //Need is fufilled once quantity hits 0
+                            buyNeed.setQuantity(0);
+                            buyNeed.setStatus(1);
+
+                            //remove need from funding basket and cupboard
+                            removeBasketNeed(helperID, buyNeed.getNeedID());
+                            removeNeed(buyNeed);
+
+                            message = "SUCCESS";
+                            return message;
+                        } else { // Need still has quantity left
+                            buyNeed.setQuantity(buyNeed.getQuantity()-quantity);
+
+                            removeNeed(buyNeed); // update need by deleting its old version in cupboard and adding its new one
+                            createNeed(buyNeed);
+                            
+                            message = "SUCCESS";
+                            return message;
+                        }
+
+                    } else { //Too broke, not enough balance
+                        message = "INSUFFICIENT_BALANCE";
+                        return message;
+                    }
+
+                } else { //not enough quantity in need to buy with current input
+                    message = "INVALID_QUANTITY";
+                    return message;
+                }
+            
+            } else { // needId not found in basket
+                message = "NEED_NOT_FOUND";
+                return message;
+            }
+
+        }
+    }
+
+    //UNDER IS MAX'S OLD PURCHASE BASKET CODE
     public Boolean purchaseBasket(int helperID) throws IOException{
         if(getAllHelperIDs().contains(helperID)){
             List<Need> needs = getBasketNeeds(helperID);
@@ -487,106 +552,6 @@ public class BasketDAO {
             return false;
         }       
 
-    }
-
-    /* Internal Helper function that takes helperID and finds the username from the User.txt file
-     *  @param: HelperId from basket, which is equal to userID
-     *  @return: Username from Users.txt via HelperID
-     */
-    public String getUsername(int helperID) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(userFile))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                line = line.trim().replaceAll("[{}\"]", ""); // Remove braces and quotes
-                String[] pairs = line.split(",\\s*"); // Split, handling spaces
-                
-                int userId = -1;
-                String username = null;
-                
-                for (String pair : pairs) {
-                    String[] keyValue = pair.split(":", 2);
-                    if (keyValue.length != 2) continue;
-    
-                    String key = keyValue[0].trim();
-                    String value = keyValue[1].trim();
-    
-                    if (key.equals("userId")) {
-                        userId = Integer.parseInt(value);
-                    } else if (key.equals("username")) {
-                        username = value;
-                    }
-                }
-                
-                if (userId == helperID) {
-                    return username;
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (NumberFormatException e) {
-            System.err.println("Error parsing user ID: " + e.getMessage());
-        }
-    
-        return null;
-    }
-
-
-    public String purchaseBasketN(int helperID,int needID,int quantity) throws IOException{
-        String message;
-
-        if (getBasketNeedIDs(helperID).size() == 0) { //If basket is empty
-            message = "EMPTY";    
-            return message;
-        } else { // Basket has something in it, can resume purchasing functionality
-            List<Integer> needIDs = getBasketNeedIDs(helperID);
-
-            if (needIDs.contains(needID)) { //NeedID was found in the basket, can resume purchasing functionality
-                Need buyNeed = getNeed(needID); 
-
-                if (buyNeed.getQuantity() >= quantity) { // Helper has valid quantity input, passes all checks (Actual Purchasing Code Here)
-                    String username = getUsername(helperID);
-
-                    if (userDAO.getBalanceForUser(username) >= (buyNeed.getPrice() * quantity)) { // If user has enough money to buy (quantity_of_need_purchased * price_of_need)
-                        userDAO.deductBalance(username, quantity * buyNeed.getPrice());
-
-                        if (buyNeed.getQuantity()-quantity == 0) { //Need is fufilled once quantity hits 0
-                            buyNeed.setQuantity(0);
-                            buyNeed.setStatus(1);
-
-                            //remove need from funding basket and cupboard
-                            removeBasketNeed(helperID, buyNeed.getNeedID());
-                            removeNeed(buyNeed);
-
-                            message = "SUCCESS";
-                            return message;
-                        } else { // Need still has quantity left
-                            buyNeed.setQuantity(buyNeed.getQuantity()-quantity);
-
-                            removeNeed(buyNeed); // update need by deleting its old version in cupboard and adding its new one
-                            createNeed(buyNeed);
-                            
-                            message = "SUCCESS";
-                            return message;
-                        }
-
-                    } else { //Too broke, not enough balance
-                        message = "INSUFFICIENT_BALANCE";
-                        return message;
-                    }
-
-
-
-                } else { //not enough quantity in need to buy with current input
-                    message = "INVALID_QUANTITY";
-                    return message;
-                }
-            
-            } else { // needId not found in basket
-                message = "NEED_NOT_FOUND";
-                return message;
-            }
-
-        }
     }
 
 }

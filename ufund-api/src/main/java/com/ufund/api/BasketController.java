@@ -400,6 +400,8 @@ public class BasketController {
                     return new ResponseEntity<>("Not enough quantity available for purchase.", HttpStatus.BAD_REQUEST);
                 case "INSUFFICIENT_BALANCE":
                     return new ResponseEntity<>("Insufficient balance.", HttpStatus.BAD_REQUEST);
+                case "NO_BASKET":
+                    return new ResponseEntity<>("HelperID has no basket.", HttpStatus.NOT_FOUND);
                 default:
                     return new ResponseEntity<>("Unexpected error occurred.", HttpStatus.INTERNAL_SERVER_ERROR);
             }
