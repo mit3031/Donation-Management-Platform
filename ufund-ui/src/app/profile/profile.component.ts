@@ -32,6 +32,12 @@ export class ProfileComponent {
   addBalance(balance: Number): void {
     // this.getSession()
     this.loginService.addBalance(balance).subscribe();
+    this.getSession();
+  }
+
+  deductBalance(balance: Number): void {
+    this.loginService.deductBalance(balance).subscribe();
+    this.getSession(); 
   }
 
   interpret_role(): void {

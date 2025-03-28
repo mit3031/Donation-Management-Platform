@@ -119,6 +119,25 @@ export class LoginService {
   }
 
   /**
+   * deductBalance takes the amount to remove to our backend
+   * @param balance amount you want to remove from your balance, should be positive
+   * @returns Observable Boolean holding the result of the operation
+   */
+  deductBalance(balance: Number): Observable<Boolean> {
+    if (balance.valueOf() <= 0) {
+      this.log(`cannot add a balance 0 or less`);
+      return of(false); 
+    }
+    return this.http.post<Boolean>(this.loginURL + "deduct", balance.valueOf())
+    .pipe(
+      tap(_ => {
+        this.getBalance(); 
+      }),
+      catchError(this.handleError<Boolean>(`deductBalance`))
+    );
+  }
+
+  /**
    * getUsername calls the session storage to obtain the username
    * @returns Observable String holding the username
    */
