@@ -7,6 +7,11 @@
     <label type="role"> 
         <h3>Your Role: {{this.role_name}} </h3>
     </label>
+    <ng-template [ngIf]="this.role!=2">
+        <label type="balance">
+        <h3>Your Balance: ${{this.balance}}</h3>
+        </label>
+    </ng-template>
 </ng-template>
 
 

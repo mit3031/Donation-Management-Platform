@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { LoginService } from '../login.service';
 
 @Component({
   selector: 'app-profile',
@@ -8,9 +9,14 @@ import { Component } from '@angular/core';
 })
 export class ProfileComponent {
   
-  username: string | null = null;
+  username: String | null = null;
   role?: number;
   role_name?: string;
+  balance?: number;
+
+  constructor(
+    private loginService: LoginService
+  ) {}
 
   ngOnInit(): void {
     this.getSession();
@@ -18,8 +24,9 @@ export class ProfileComponent {
   }
 
   getSession(): void {
-    this.username = sessionStorage.getItem("username");
-    this.role = sessionStorage.getItem("role") as unknown as number;
+    this.loginService.getUsername().subscribe(name => this.username = name);
+    this.loginService.getRole().subscribe(role => this.role = role);
+    this.loginService.getBalance().subscribe(balance => this.balance = balance);
   }
 
   interpret_role(): void {
