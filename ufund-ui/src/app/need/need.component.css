@@ -1,0 +1,44 @@
+.need-link{
+    margin:10px ;
+    text-decoration: none;
+    color: black;
+}
+
+.need-link:hover{
+    text-decoration: underline;
+    color: blue;
+}
+button{
+    padding: 3px;
+}
+
+.view-need{
+    background-color: burlywood;
+}
+
+.add-need{
+    background-color: lightgreen;
+}
+.delete-need{
+    background-color: lightcoral;
+}
+
+.need-row{
+    background-color: lightgrey;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width:fit-content;
+    padding: 10px;
+}
+.need{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: left;
+    width:fit-content;
+    padding: 10px;
+    gap: 10px;
+}
