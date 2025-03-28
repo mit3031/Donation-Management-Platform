@@ -1,0 +1,18 @@
+<h1>Profile:</h1>
+
+<ng-template [ngIf]="this.username">
+    <label type="Username">
+        <h2>Welcome, {{this.username}}</h2>
+    </label>
+    <label type="role"> 
+        <h3>Your Role: {{this.role_name}} </h3>
+    </label>
+</ng-template>
+
+
+<ng-template [ngIf]="!this.username">
+    <label type="warning">
+        <h2>You are not logged in!</h2>
+        <a routerLink="/login"> <h3>Login Here</h3> </a>
+    </label>
+</ng-template>
