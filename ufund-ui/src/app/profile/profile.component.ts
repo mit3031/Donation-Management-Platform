@@ -29,6 +29,11 @@ export class ProfileComponent {
     this.loginService.getBalance().subscribe(balance => this.balance = balance);
   }
 
+  addBalance(balance: Number): void {
+    // this.getSession()
+    this.loginService.addBalance(balance).subscribe();
+  }
+
   interpret_role(): void {
     if (this.role) {
       if (this.role == 1) {

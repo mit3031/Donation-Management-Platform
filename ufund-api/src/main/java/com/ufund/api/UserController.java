@@ -119,7 +119,7 @@ public class UserController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<Boolean> addBalance(HttpSession session, double amount){
+    public ResponseEntity<Boolean> addBalance(HttpSession session, @RequestBody Integer amount){
         if(session.getAttribute("UserID") != null){
             try{
                 Integer userID = (Integer) session.getAttribute("UserID");

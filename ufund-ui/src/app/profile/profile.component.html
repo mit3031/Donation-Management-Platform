@@ -9,8 +9,11 @@
     </label>
     <ng-template [ngIf]="this.role!=2">
         <label type="balance">
-        <h3>Your Balance: ${{this.balance}}</h3>
+            <h3>Your Balance: ${{this.balance}}</h3>
         </label>
+        <!-- validity.valid checks if input meets the criteria (0 ) -->
+        <input #bal type="number" id="addBal" min=0 oninput="validity.valid||(value='');">
+        <button type="button" title="addBalance" (click)="addBalance(bal.valueAsNumber)"> Add to Balance </button>
     </ng-template>
 </ng-template>
 

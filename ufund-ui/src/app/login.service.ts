@@ -19,7 +19,7 @@ const httpOptions = {
 /**
  * @fileoverview LoginService holds the 
  * UserController http calls for functionality 
- * with the user's login capability.
+ * with the user's login and status capability.
  */
 export class LoginService {
 
@@ -96,6 +96,25 @@ export class LoginService {
         this.removeSession();
       }),
       catchError(this.handleError<Boolean>('logout'))
+    );
+  }
+
+  /**
+   * addBalance takes the balance addition passed from the html to our backend
+   * @param balance amount you want to add to your balance, should be positive
+   * @returns Observable Boolean holding the result of the operation
+   */
+  addBalance(balance: Number): Observable<Boolean> {
+    if (balance.valueOf() <= 0) {
+      this.log(`cannot add a balance 0 or less`);
+      return of(false); 
+    }
+    return this.http.post<Boolean>(this.loginURL + "add", balance.valueOf())
+    .pipe(
+      tap(_ => {
+        this.getBalance(); 
+      }),
+      catchError(this.handleError<Boolean>(`addBalance`))
     );
   }
 
