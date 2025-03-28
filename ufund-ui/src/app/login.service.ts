@@ -63,9 +63,10 @@ export class LoginService {
    * @param user User object we are signed in as
    */
   storeSession(user: User): void {
-    sessionStorage.setItem("id", user.userId.toString());
+    sessionStorage.setItem("id", user.userID.toString());
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
+    sessionStorage.setItem("balance", user.balance.toString());
     this.log(`session stored`);
   }
 
@@ -78,6 +79,7 @@ export class LoginService {
     sessionStorage.removeItem("id");
     sessionStorage.removeItem("username");
     sessionStorage.removeItem("role");
+    sessionStorage.removeItem("balance");
     this.log(`session removed`);
   }
 
@@ -109,10 +111,18 @@ export class LoginService {
    * getRole calls the session storage to obtain the user's role
    * @returns Observable Number holding the role
    */
-  getRole(): Observable<Number> {
-    return of((sessionStorage.getItem("role") as unknown as Number))
+  getRole(): Observable<number> {
+    return of((sessionStorage.getItem("role") as unknown as number))
   }
-    
+
+  /**
+   * getBalance uses the session storage to obtain the user's balance
+   * @requires Observable number holding the balance
+   */
+  getBalance(): Observable<number> {
+    return of((sessionStorage.getItem("balance") as unknown as number));
+  }
+
   /**
    * handleError is an internal function that handles http request errors
    * given in the offical angular tutorial
