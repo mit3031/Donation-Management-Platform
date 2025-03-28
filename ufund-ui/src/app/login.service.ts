@@ -63,7 +63,7 @@ export class LoginService {
    * @param user User object we are signed in as
    */
   storeSession(user: User): void {
-    sessionStorage.setItem("id", user.userId.toString());
+    sessionStorage.setItem("id", user.userID.toString());
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
     this.log(`session stored`);
