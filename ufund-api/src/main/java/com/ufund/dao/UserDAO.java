@@ -172,7 +172,7 @@ public class UserDAO {
                 String data = myReader.nextLine().trim();
                 if (!data.isEmpty()) {
                     User readUser = this.objectMapper.readValue(data, User.class);
-                    if (readUser.getUserId() == userId) {
+                    if (readUser.getUserID() == userId) {
                         return readUser.getUsername();
                     }
                 }

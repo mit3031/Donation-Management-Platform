@@ -509,10 +509,9 @@ public class BasketDAO {
                 Need buyNeed = getNeed(needID); 
 
                 if (buyNeed.getQuantity() >= quantity) { // Helper has valid quantity input, passes all checks (Actual Purchasing Code Here)
-                    String username = userDAO.getUsernameById(helperID);
 
-                    if (userDAO.getBalanceForUser(username) >= (buyNeed.getPrice() * quantity)) { // If user has enough money to buy (quantity_of_need_purchased * price_of_need)
-                        userDAO.deductBalance(username, quantity * buyNeed.getPrice());
+                    if (userDAO.getBalance(helperID) >= (buyNeed.getPrice() * quantity)) { // If user has enough money to buy (quantity_of_need_purchased * price_of_need)
+                        userDAO.deductBalance(helperID, quantity * buyNeed.getPrice());
 
                         if (buyNeed.getQuantity()-quantity == 0) { //Need is fufilled once quantity hits 0
                             String needName = buyNeed.getName();
@@ -533,7 +532,7 @@ public class BasketDAO {
                             removeNeed(buyNeed); // update need by deleting its old version in cupboard and adding its new one
                             createNeed(buyNeed);
 
-                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(), buyNeed.getStatus(),needName);
+                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(),0,needName);
                             
                             message = "SUCCESS";
                             return message;
