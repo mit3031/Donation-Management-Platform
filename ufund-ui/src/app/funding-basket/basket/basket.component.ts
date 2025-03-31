@@ -25,11 +25,14 @@ export class BasketComponent implements OnInit {
 
   userId?: number
   userBal?: number
+  role?: Number;
 
   /** holds the current needs in the user's basket */
   needs: Need[] = [];
 
-  role?: Number;
+  seeHist: boolean = false;
+
+  history: String[] = [];
   
 //  tryingPurchase?: boolean;
   selectedName?: String;
@@ -145,6 +148,22 @@ export class BasketComponent implements OnInit {
    */
   closePurchase(): void {
     this.selectedNeed = undefined;
+  }
+
+
+  loadHistory(): void {
+    if (this.userId) {
+      this.basketService.getPurchaseHistory(this.userId).subscribe(
+      history => this.history = history.slice(-10));
+    }
+  }
+
+  seeHistory(): void {
+    this.seeHist = true;
+  }
+
+  disableHistory(): void {
+    this.seeHist = false;
   }
 
 }

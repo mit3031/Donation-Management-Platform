@@ -126,6 +126,15 @@ export class BasketService {
     );
   }
 
+  
+  getPurchaseHistory(userid: number): Observable<String[]> {
+    return this.http.get<String[]>(`${this.basketURL}/${userid}/purchase-history`).pipe(
+      tap(_ => this.log(`purchase history gotten`)),
+      catchError(this.handleError<String[]>(`getPurchaseHistory`))
+    );
+  }
+
+
   /**
    * handleError is an internal function that handles http request errors
    * @param operation The name of the function that failed

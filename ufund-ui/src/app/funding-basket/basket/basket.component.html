@@ -51,6 +51,24 @@
         The search fetched no results
     </div>
 
+    <!-- Display purchase history with boolean flag -->
+    <div *ngIf="this.seeHist == false">
+        <button (click)="this.seeHist = true; this.loadHistory();">See History</button>
+    </div>
+
+    <div *ngIf="this.seeHist == true">
+        <button (click)="this.seeHist = false" >Stop Seeing History</button>
+    </div>
+
+    <ng-template [ngIf]="this.seeHist == true">
+        History:
+        <li *ngFor="let string of history">
+            <a>{{string}}</a>
+            <br>
+        </li>
+
+    </ng-template>
+
 </ng-template>
 
 <!-- A user not logged in cannot see anything in our basket-->
