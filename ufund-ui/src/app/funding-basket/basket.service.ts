@@ -109,6 +109,24 @@ export class BasketService {
   }
 
   /**
+   * purchaseNeedinBasket takes the need selected and passes its attributes
+   * to the controller. As this is a post operation, we need to have a body,
+   * however, our controller function uses a parameter instead, so we just
+   * pass the quantity there. In reality, it does nothing.
+   * @param userid The user's id
+   * @param needid The id of the need
+   * @param quantity The amount of the need we want to purchase
+   * @returns Observable String describing the outcome of the operation
+   */
+  purchaseNeedinBasket(userid: number, needid: number, quantity: number): Observable<String> {
+    return this.http.post<String>(`${this.basketURL}/${userid}/purchase/${needid}`, quantity)
+    .pipe(
+      tap(_ => {this.log(`cool`)}),
+      catchError(this.handleError<String>(`purchaseNeedinBasket`))
+    );
+  }
+
+  /**
    * handleError is an internal function that handles http request errors
    * @param message The error message
    * @param result an optional value to return is given

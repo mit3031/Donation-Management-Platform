@@ -43,8 +43,8 @@ public class UserServiceTest {
         User user = mock(User.class);
         when(user.getUsername()).thenReturn(username);
         when(user.getRole()).thenReturn(1);
-        when(user.getUserId()).thenReturn(42);
-        when(userDAO.getUser(username)).thenReturn(user);
+        when(user.getUserID()).thenReturn(42);
+        when(userDAO.getUser(userDAO.getUserID(username))).thenReturn(user);
 
         User result = userService.login(username, session);
 
@@ -53,7 +53,7 @@ public class UserServiceTest {
         // Verify that the session was updated via the private storeSession method
         verify(session).setAttribute("Username", username);
         verify(session).setAttribute("Role", 1);
-        verify(session).setAttribute("UserId", 42);
+        verify(session).setAttribute("UserID", 42);
     }
 
     /**
@@ -65,7 +65,7 @@ public class UserServiceTest {
     @Test
     public void testLoginFailureNull() throws FileNotFoundException, JsonProcessingException{
         String username = "nonExistingUser";
-        when(userDAO.getUser(username)).thenReturn(null);
+        when(userDAO.getUser(userDAO.getUserID(username))).thenReturn(null);
 
         User result = userService.login(username, session);
 
@@ -80,7 +80,7 @@ public class UserServiceTest {
     @Test
     public void testLoginFileNotFoundException() throws Exception {
         String username = "fileNotFoundUser";
-        when(userDAO.getUser(username)).thenThrow(new FileNotFoundException("File not found"));
+        when(userDAO.getUser(userDAO.getUserID(username))).thenThrow(new FileNotFoundException("File not found"));
 
         User result = userService.login(username, session);
 
@@ -97,7 +97,7 @@ public class UserServiceTest {
     public void testLoginJsonProcessingException() throws Exception {
         String username = "jsonErrorUser";
         // JsonProcessingException is abstract so we create an anonymous subclass instance.
-        when(userDAO.getUser(username)).thenThrow(new JsonProcessingException("Json error") {
+        when(userDAO.getUser(userDAO.getUserID(username))).thenThrow(new JsonProcessingException("Json error") {
             private static final long serialVersionUID = 1L;
         });
 

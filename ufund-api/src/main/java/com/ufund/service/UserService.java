@@ -35,7 +35,8 @@ public class UserService {
     public User login(String username, HttpSession session){ 
         User user = null;
         try {
-            user = userDAO.getUser(username);
+            int userID = userDAO.getUserID(username);
+            user = userDAO.getUser(userID);
             if(user != null){
                 storeSession(user, session); //calls helper method which performs the session storage
                 LOG.info("User login successful: " + user.getUsername());
@@ -56,7 +57,7 @@ public class UserService {
     private void storeSession(User user, HttpSession session){
         session.setAttribute("Username", user.getUsername());
         session.setAttribute("Role", user.getRole());
-        session.setAttribute("UserId", user.getUserId());
+        session.setAttribute("UserID", user.getUserID());
     }
 
     

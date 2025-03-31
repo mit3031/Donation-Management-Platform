@@ -7,16 +7,19 @@ import static org.mockito.Mockito.*;
 import com.ufund.api.UserController;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
+import com.ufund.dao.UserDAO;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.InjectMocks;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 public class UserControllerTests {
 
+    @InjectMocks
     private UserController userController;
 
     @Mock
@@ -25,10 +28,13 @@ public class UserControllerTests {
     @Mock
     private HttpSession session;
 
+    @Mock
+    private UserDAO userDAO;
+
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        userController = new UserController(userService);
+        userController = new UserController(userService,userDAO);
     }
 
     /**
@@ -177,4 +183,191 @@ public class UserControllerTests {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertTrue(response.getBody());
     }
+
+    /**
+     * Test that getBalance() returns the balance.
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testGetBalance() throws Exception {
+        User user = new User("dumb", 1); 
+        user.setBalance(100);
+        when(userDAO.getUser(user.getUserID())).thenReturn(user);
+
+        ResponseEntity<Number> response = userController.getBalance(user.getUserID());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(100.0, response.getBody());
+    }
+
+    /**
+     * Test that getBalance() returns NOT_MODIFIED if the user does not exist.
+     * @author Maximillian K. Beale
+     * @author Aidan Mayes Poduslo
+     */
+    @Test
+    public void testGetBalance_InvalidUser() throws Exception{
+        when(userDAO.getUser(10)).thenReturn(null);
+        
+        when(session.getAttribute("balance")).thenReturn(10);
+
+        ResponseEntity<Number> response = userController.getBalance(10);
+
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+    }
+
+    /**
+     * Test the addBalance() returns OK if everything is valid.
+     * @throws Exception
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testAddBalance() throws Exception{
+        when(session.getAttribute("UserID")).thenReturn(10);
+        when(userDAO.addBalance(10,100)).thenReturn(true);
+
+
+        ResponseEntity<Boolean> response = userController.addBalance(session,100);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(userDAO,times(1)).addBalance(10,100);
+    }
+
+    /**
+     * Test that addBalance() returns UNAUTHORIZED if the user is invalid.
+     * @throws Exception
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testAddBalance_InvalidUser() throws Exception{
+        when(session.getAttribute("Username")).thenReturn(null);
+        when(userDAO.addBalance(-1,100)).thenReturn(false);
+
+
+        ResponseEntity<Boolean> response = userController.addBalance(session,100);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    }
+
+    // /**
+    //  * Test that addBalance() returns NOT_MODIFIED if the user is an admin.
+    //  * @throws Exception
+    //  * @author Maximillian K. Beale
+    //  */
+    // @Test
+    // public void testAddBalance_Admin() throws Exception{
+    //     when(session.getAttribute("UserID")).thenReturn(10);
+    //     //when(session.getAttribute("Role")).thenReturn(2);
+    //     when(userDAO.addBalance(10,100)).thenReturn(false);
+
+
+    //     ResponseEntity<Boolean> response = userController.addBalance(session,100);
+
+    //     assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+    //     verify(userDAO,times(1)).addBalance(10,100);
+    // }
+
+    /**
+     * Tests that addBalance() returns NOT_MODIFIED if the operation is invalid.
+     * An operation is invalid if:
+     *  1. the amount is negative
+     *  2. the user is an Admin
+     * @throws Exception
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testAddBalance_NegativeAmount() throws Exception{
+        when(session.getAttribute("UserID")).thenReturn(10);
+        when(userDAO.addBalance(10,-100)).thenReturn(false);
+
+
+        ResponseEntity<Boolean> response = userController.addBalance(session,-100);
+
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+        verify(userDAO,times(1)).addBalance(10,-100);
+    }
+
+    /**
+     * Tests that deductBalance() returns OK if everything is valid.
+     * @throws Exception
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testDeductBalance() throws Exception{
+        when(session.getAttribute("UserID")).thenReturn(10);
+        when(userDAO.deductBalance(10,100)).thenReturn(true);
+
+        ResponseEntity<Boolean> response = userController.deductBalance(session,100);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(userDAO,times(1)).deductBalance(10,100);
+    }
+
+    /**
+     * Tests that deductBalance() returns UNAUTHORIZED if the user does not exist.
+     * @throws Exception
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testDeductBalance_InvalidUser() throws Exception{
+        when(session.getAttribute("Username")).thenReturn(null);
+
+        ResponseEntity<Boolean> response = userController.deductBalance(session,100);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    }
+
+    // /**
+    //  * Tests that deductBalance() returns NOT_MODIFIED for admins.
+    //  * @throws Exception
+    //  * @author Maximillian K. Beale
+    //  */
+    // @Test
+    // public void testDeductBalance_Admin() throws Exception{
+    //     when(session.getAttribute("Usern")).thenReturn("Admin");
+    //     when(session.getAttribute("Role")).thenReturn(2);
+    //     when(userDAO.deductBalance("Admin",100)).thenReturn(false);
+
+
+    //     ResponseEntity<Boolean> response = userController.deductBalance(session,100);
+
+    //     assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+    //     verify(userDAO,times(1)).deductBalance("Admin",100);
+    // }
+
+    /**
+     * Tests that deductBalance() returns NOT_MODIFIED if the operation is invalid.
+     * An operation is invalid if:
+     *  1. the amount is negative
+     *  2. the user is an Admin
+     *  3. the amount > the balance
+     * @throws Exception
+     * @author Maximillian K. Beale
+     */
+    @Test
+    public void testDeductBalance_NegativeAmount() throws Exception{
+        when(session.getAttribute("UserID")).thenReturn(10);
+        when(userDAO.deductBalance(10,-100)).thenReturn(false);
+
+
+        ResponseEntity<Boolean> response = userController.deductBalance(session,-100);
+
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+        verify(userDAO,times(1)).deductBalance(10,-100);
+    }
+
+    // /**
+    //  * Tests that deductBalance() returns NOT_MODIFIED when the amount > the balance.
+    //  * @throws Exception
+    //  * @author Maximillian K. Beale
+    //  */
+    // @Test
+    // public void testDeductBalance_NegativeBalance() throws Exception{
+    //     when(session.getAttribute("Username")).thenReturn("karam");
+    //     when(userDAO.deductBalance("karam",100)).thenReturn(false);
+
+    //     ResponseEntity<Boolean> response = userController.deductBalance(session,100);
+    //     assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+    //     verify(userDAO,times(1)).deductBalance("karam",100);
+    // }
 }

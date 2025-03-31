@@ -11,8 +11,32 @@
                 {{need.name}}
             </a>
             <button class="delete-need" (click)="removeNeed(need.needID)">Remove this Need!</button>
-        </div>
+            <button (click)="openPurchase(need)">Purchase this Need!</button>
+      </div>
     </div>
+    
+
+    <ng-template [ngIf]="this.selectedNeed">
+
+        <!-- display user's balance -->
+        <h3>Your Balance: {{this.userBal}}</h3>
+
+        <!-- set quantity of need to buy -->
+        <label for="quantity">How many of 
+            {{this.selectedNeed.name}} you want to buy?</label>
+    
+        <input #quantity type="number" id="quantity" min=1
+            max={{this.selectedNeed.quantity}} oninput="validity.valid||(value='');"/>
+
+        <!-- Potentially add check if number valid? -->
+        <button (click)="
+            purchaseNeed(this.selectedNeed.needID, quantity.valueAsNumber);
+            this.closePurchase();" >BUY</button>
+
+        <ng-template [ngIf]="this.userId">
+            <button (click)="this.getBalance()">get balance or something PLEASE</button>
+        </ng-template>
+    </ng-template>
 
     <!-- empty basket -->
     <ng-template [ngIf]="searchBox.value=='' && needs.length==0 ">

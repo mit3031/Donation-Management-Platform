@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ufund.dao.UserDAO;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
 
@@ -21,13 +23,15 @@ public class UserController {
 
     private static final Logger LOG = Logger.getLogger(UserController.class.getName());
     private UserService UserService;
+    private UserDAO userDAO;
 
     /**
      * Constructor for UserController
      * @param userService UserService object used to provide behavior related to logging ing and authentication
      */
-    public UserController(UserService userService){
+    public UserController(UserService userService, UserDAO userDAO){
         this.UserService = userService;
+        this.userDAO = userDAO;
     }
 
     /**
@@ -100,6 +104,67 @@ public class UserController {
     public ResponseEntity<Boolean> logout(HttpSession session){
         session.invalidate();
         return new ResponseEntity<>(true, HttpStatus.OK);
+    }
+
+    /**
+    * Retrieves the balance of the user object passed.
+    * @param userid
+    * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+    */
+    @GetMapping("/balance")
+    public ResponseEntity<Number> getBalance(@RequestParam int userid) {
+        LOG.info("POST /auth/balance/" + userid);
+        try {
+            User fileuser = userDAO.getUser(userid);
+                if (fileuser != null) {
+                    double fileuser_balance = fileuser.getBalance();
+                    return new ResponseEntity<Number>(fileuser_balance, HttpStatus.OK);
+                }
+                return new ResponseEntity<Number>(HttpStatus.NOT_MODIFIED);
+        } catch (Exception e){
+            LOG.severe(e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+    }
+        
+
+    @PostMapping("/add")
+    public ResponseEntity<Boolean> addBalance(HttpSession session, double amount){
+        if(session.getAttribute("UserID") != null){
+            try{
+                Integer userID = (Integer) session.getAttribute("UserID");
+                boolean success = userDAO.addBalance(userID,amount);
+                if(success){
+                    return new ResponseEntity<>(true,HttpStatus.OK);
+                }else{
+                    return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
+                }
+            } catch (Exception e){
+                LOG.severe(e.getMessage());
+                return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }
+        return new ResponseEntity<>(false,HttpStatus.UNAUTHORIZED);
+    }
+
+    @PostMapping("/deduct")
+    public ResponseEntity<Boolean> deductBalance(HttpSession session, double amount){
+        if(session.getAttribute("UserID") != null){
+            try{
+                Integer userID = (Integer) session.getAttribute("UserID");
+                boolean success = userDAO.deductBalance(userID,amount);
+                if(success){
+                    return new ResponseEntity<>(true,HttpStatus.OK);
+                }else{
+                    return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
+                }
+            } catch (Exception e){
+                LOG.severe(e.getMessage());
+                return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }
+        return new ResponseEntity<>(false,HttpStatus.UNAUTHORIZED);
     }
 
 }
