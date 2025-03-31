@@ -382,7 +382,7 @@ public class BasketController {
     public ResponseEntity<String> purchaseBasketNeed(
         @PathVariable int helperID,
         @PathVariable int needID,
-        @RequestParam int quantity) {
+        @RequestBody int quantity) {
     
         LOG.info("POST /basket/" + helperID + "/purchase/" + needID + "?quantity=" + quantity);
     
@@ -391,7 +391,7 @@ public class BasketController {
         
             switch (result) {
                 case "SUCCESS":
-                    return new ResponseEntity<>("Purchase successful.", HttpStatus.OK);
+                    return new ResponseEntity<>(HttpStatus.OK);
                 case "EMPTY":
                     return new ResponseEntity<>("Basket is empty.", HttpStatus.BAD_REQUEST);
                 case "NEED_NOT_FOUND":

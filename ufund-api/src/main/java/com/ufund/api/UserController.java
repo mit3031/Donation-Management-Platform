@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ufund.dao.UserDAO;
@@ -106,17 +107,27 @@ public class UserController {
     }
 
     /**
-    * Retrieves the user ID of the currently logged-in user from the session.
-    * @param session the session object containing user information
+    * Retrieves the balance of the user object passed.
+    * @param userid
     * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
     */
     @GetMapping("/balance")
-    public ResponseEntity<Integer> getBalance(HttpSession session){
-        if(session.getAttribute("UserId") != null){
-            return new ResponseEntity<>((Integer) session.getAttribute("balance"), HttpStatus.OK);
+    public ResponseEntity<Number> getBalance(@RequestParam int userid) {
+        LOG.info("POST /auth/balance/" + userid);
+        try {
+            User fileuser = userDAO.getUser(userid);
+                if (fileuser != null) {
+                    double fileuser_balance = fileuser.getBalance();
+                    return new ResponseEntity<Number>(fileuser_balance, HttpStatus.OK);
+                }
+                return new ResponseEntity<Number>(HttpStatus.NOT_MODIFIED);
+        } catch (Exception e){
+            LOG.severe(e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
+
     }
+        
 
     @PostMapping("/add")
     public ResponseEntity<Boolean> addBalance(HttpSession session, double amount){

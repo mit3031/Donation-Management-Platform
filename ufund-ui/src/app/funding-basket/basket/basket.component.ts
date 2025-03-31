@@ -23,12 +23,18 @@ import { AppRoutingModule } from '../../app-routing.module';
  */
 export class BasketComponent implements OnInit {
 
-  userId?: Number
+  userId?: number
+  userBal?: number
 
   /** holds the current needs in the user's basket */
   needs: Need[] = [];
 
   role?: Number;
+  
+//  tryingPurchase?: boolean;
+  selectedName?: String;
+  selectedId?: number;
+  selectedNeed?: Need;
 
   constructor(
     private logService: LogService,
@@ -39,6 +45,7 @@ export class BasketComponent implements OnInit {
   ngOnInit(): void {
     this.getRole();
     this.getId();
+    this.getBalance();
     this.getBasket("");
   }
 
@@ -54,7 +61,20 @@ export class BasketComponent implements OnInit {
    * getId gets the id from session storage
    */
   getId(): void {
+    this.logService.add(`${this.userId}`);
     this.userId = sessionStorage.getItem("id") as unknown as number;
+    this.logService.add(`${this.userId}`);
+  }
+
+  /**
+   * getBalance gets the user's balance from session storage
+   */
+  getBalance(): void {
+    if (this.userId != null) {
+      this.logService.add(`${this.userId}`);
+      this.loginService.getBalance(this.userId).subscribe();
+    }
+    this.userBal = sessionStorage.getItem("balance") as unknown as number;
   }
 
   /**
@@ -86,6 +106,45 @@ export class BasketComponent implements OnInit {
     this.basketService.removeNeedFromBasket(this.userId, needid).subscribe(
       _ => this.getBasket("")
     );
+  }
+
+  /**
+   * Purchasing needs in our funding basket is done one at a time.
+   * @param needid the id of the need we want to purchase
+   * @param quantity amount of that need we want to buy
+   * @returns 
+   */
+  purchaseNeed(needid: number, quantity: number): void {
+    if (!this.userId) {
+      return;
+    }
+    this.basketService.purchaseNeedinBasket(this.userId, needid, quantity).subscribe(
+      _ => {
+        if (this.userId)
+        this.loginService.getBalance(this.userId).subscribe()
+        this.getBalance();
+      }
+    );
+    
+  }
+
+  /**
+   * openPurchase sets the selectedNeed accordngly.
+   * Then, the html detects that our selectedNeed
+   * isnt blank and opens our menu to purchase that need.
+   * @param need the need we want to purchase
+   */
+  openPurchase(need: Need): void {
+    this.selectedNeed = need;
+  }
+
+  /**
+   * closePurchase removes the selected need that
+   * determines whether the menu to purchase
+   * a need is displayed. 
+   */
+  closePurchase(): void {
+    this.selectedNeed = undefined;
   }
 
 }

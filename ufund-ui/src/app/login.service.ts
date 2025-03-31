@@ -66,7 +66,12 @@ export class LoginService {
     sessionStorage.setItem("id", user.userID.toString());
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
+    sessionStorage.setItem("balance", user.balance.toFixed(2));
     this.log(`session stored`);
+  }
+
+  updateBalance(balance: number): void {
+    sessionStorage.setItem("balance", balance.toFixed(2));
   }
 
   /**
@@ -78,6 +83,7 @@ export class LoginService {
     sessionStorage.removeItem("id");
     sessionStorage.removeItem("username");
     sessionStorage.removeItem("role");
+    sessionStorage.removeItem("balance");
     this.log(`session removed`);
   }
 
@@ -111,6 +117,17 @@ export class LoginService {
    */
   getRole(): Observable<Number> {
     return of((sessionStorage.getItem("role") as unknown as Number))
+  }
+
+  getBalance(id: number): Observable<any> {
+    const name = this.loginURL + "balance?userid=" + id;
+    console.log(name);
+    console.log('why is this going on????')
+    return this.http.get<any>(name).pipe(
+      tap(balance => {
+        this.updateBalance(balance)
+      })
+    );
   }
     
   /**

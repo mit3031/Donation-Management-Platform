@@ -189,27 +189,31 @@ public class UserControllerTests {
      * @author Maximillian K. Beale
      */
     @Test
-    public void testGetBalance(){
-        when(session.getAttribute("UserId")).thenReturn(10);
-        when(session.getAttribute("balance")).thenReturn(10);
+    public void testGetBalance() throws Exception {
+        User user = new User("dumb", 1); 
+        user.setBalance(100);
+        when(userDAO.getUser(user.getUserID())).thenReturn(user);
 
-        ResponseEntity<Integer> response = userController.getBalance(session);
+        ResponseEntity<Number> response = userController.getBalance(user.getUserID());
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(10, response.getBody());
+        assertEquals(100.0, response.getBody());
     }
 
     /**
-     * Test that getBalance() returns UNAUTHORIZED if the user does not exist.
+     * Test that getBalance() returns NOT_MODIFIED if the user does not exist.
      * @author Maximillian K. Beale
+     * @author Aidan Mayes Poduslo
      */
     @Test
-    public void testGetBalance_InvalidUser(){
+    public void testGetBalance_InvalidUser() throws Exception{
+        when(userDAO.getUser(10)).thenReturn(null);
+        
         when(session.getAttribute("balance")).thenReturn(10);
 
-        ResponseEntity<Integer> response = userController.getBalance(session);
+        ResponseEntity<Number> response = userController.getBalance(10);
 
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
     }
 
     /**
