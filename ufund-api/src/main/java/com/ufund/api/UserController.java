@@ -5,6 +5,7 @@ import java.util.logging.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -111,11 +112,21 @@ public class UserController {
     * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
     */
     @GetMapping("/balance")
-    public ResponseEntity<Integer> getBalance(HttpSession session){
-        if(session.getAttribute("UserId") != null){
-            return new ResponseEntity<>((Integer) session.getAttribute("balance"), HttpStatus.OK);
+    public ResponseEntity<Double> getBalance(@PathVariable int userID){
+        LOG.info("GET /auth/balance/" + userID);
+
+        try {
+            User fileuser = userDAO.getUser(userID);
+                if (fileuser != null) {
+                    double fileuser_balance = fileuser.getBalance();
+                    return new ResponseEntity<Double>(fileuser_balance, HttpStatus.OK);
+                }
+                return new ResponseEntity<Double>(HttpStatus.NOT_FOUND);
+        } catch (Exception e){
+            LOG.severe(e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
+
     }
 
     @PostMapping("/add")

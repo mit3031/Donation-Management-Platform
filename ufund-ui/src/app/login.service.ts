@@ -33,6 +33,7 @@ export class LoginService {
 
   /** the username of the current user */
   username?: string;
+  userid?: number;
 
   /**
    * login sents a http request to the UserController to 
@@ -112,7 +113,8 @@ export class LoginService {
     return this.http.post<Boolean>(this.loginURL + "add", balance.valueOf())
     .pipe(
       tap(_ => {
-        this.getBalance(); 
+        if (this.userid)
+        this.getBalance(this.userid); 
       }),
       catchError(this.handleError<Boolean>(`addBalance`))
     );
@@ -131,7 +133,8 @@ export class LoginService {
     return this.http.post<Boolean>(this.loginURL + "deduct", balance.valueOf())
     .pipe(
       tap(_ => {
-        this.getBalance(); 
+        if (this.userid)
+        this.getBalance(this.userid); 
       }),
       catchError(this.handleError<Boolean>(`deductBalance`))
     );
@@ -153,12 +156,19 @@ export class LoginService {
     return of((sessionStorage.getItem("role") as unknown as number))
   }
 
-  /**
-   * getBalance uses the session storage to obtain the user's balance
-   * @requires Observable number holding the balance
-   */
-  getBalance(): Observable<number> {
-    return of((sessionStorage.getItem("balance") as unknown as number));
+  getBalance(id: number): Observable<any> {
+    const name = this.loginURL + "balance?userid=" + id;
+    console.log(name);
+    console.log('why is this going on????')
+    return this.http.get<any>(name).pipe(
+      tap(balance => {
+        this.updateBalance(balance)
+      })
+    );
+  }
+
+  updateBalance(balance: number): void {
+    sessionStorage.setItem("balance", balance.toFixed(2));
   }
 
   /**

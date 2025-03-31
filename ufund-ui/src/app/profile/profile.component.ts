@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { LoginService } from '../login.service';
+import { LogService } from '../log.service';
 
 @Component({
   selector: 'app-profile',
@@ -10,15 +11,18 @@ import { LoginService } from '../login.service';
 export class ProfileComponent {
   
   username: String | null = null;
+  userId?: number;
   role?: number;
   role_name?: string;
   balance?: number;
 
   constructor(
-    private loginService: LoginService
+    private loginService: LoginService,
+    private logService: LogService
   ) {}
 
   ngOnInit(): void {
+    this.getId();
     this.getSession();
     this.interpret_role();
   }
@@ -26,7 +30,26 @@ export class ProfileComponent {
   getSession(): void {
     this.loginService.getUsername().subscribe(name => this.username = name);
     this.loginService.getRole().subscribe(role => this.role = role);
-    this.loginService.getBalance().subscribe(balance => this.balance = balance);
+    if (this.userId)
+    this.loginService.getBalance(this.userId).subscribe(balance => this.balance = balance);
+  }
+
+  /**
+   * getId gets the id from session storage
+   */
+  getId(): void {
+    this.userId = sessionStorage.getItem("id") as unknown as number;
+  }
+
+  /**
+   * getBalance gets the user's balance from session storage
+   */
+  getBalance(): void {
+    if (this.userId != null) {
+      this.logService.add(`${this.userId}`);
+      this.loginService.getBalance(this.userId).subscribe();
+    }
+    this.balance = sessionStorage.getItem("balance") as unknown as number;
   }
 
   addBalance(balance: Number): void {
