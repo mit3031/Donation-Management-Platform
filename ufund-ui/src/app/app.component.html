@@ -1,10 +1,12 @@
-<h1>{{title}}</h1>
-<nav>
-    <a routerLink="/dashboard">Dashboard</a>
+<header>
+    <div class="header-items">
+        <a routerLink="/dashboard" [style.visibility]="isDashboard() ? 'hidden' : 'visible'"><button class="dash-button">&#8592;	Back To Dashboard</button></a>
+        <h1>{{ router.url.split('/').pop() | titlecase }}</h1>
+        <h2>{{title}}</h2>
+    </div>
+</header>
 
-</nav>
-<nav>
-    <a routerLink="/cupboard">Cupboard</a>
-</nav>
-<router-outlet></router-outlet>
-<app-logger></app-logger>
+<main>
+    <router-outlet></router-outlet>
+    <app-logger></app-logger>
+</main>

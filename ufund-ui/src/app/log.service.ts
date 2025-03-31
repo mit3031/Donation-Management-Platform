@@ -13,10 +13,11 @@ export class LogService {
   logs: string[] = [];
 
   /**
-   * add adds the message to our log
+   * add clears the log and adds the message to our log
    * @param message messages typically hold the piece that called it a status
    */
   add(message: string) {
+    this.clear(); // if you are debugging and want the full log, remove this line!
     this.logs.push(message);
   }
 

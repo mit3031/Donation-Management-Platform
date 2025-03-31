@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NeedComponent } from './need/need.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -8,5 +9,9 @@ import { NeedComponent } from './need/need.component';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'Team_2b_or_not_2b';
+  title = 'Team 2b or not 2b';
+  constructor(public router: Router) {} // Make router available in the template
+  isDashboard(): boolean {
+    return this.router.url.split('/').pop() === 'dashboard';
+  }
 }

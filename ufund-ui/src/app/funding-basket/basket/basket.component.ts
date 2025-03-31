@@ -54,7 +54,7 @@ export class BasketComponent implements OnInit {
    */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
-    this.logService.add(`BasketComponent: Subscribed to getRole`);
+  //  this.logService.add(`BasketComponent: Subscribed to getRole`);
   }
 
   /**
