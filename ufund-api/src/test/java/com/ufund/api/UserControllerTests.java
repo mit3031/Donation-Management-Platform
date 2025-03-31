@@ -194,7 +194,7 @@ public class UserControllerTests {
         user.setBalance(100);
         when(userDAO.getUser(user.getUserID())).thenReturn(user);
 
-        ResponseEntity<Number> response = userController.getBalance(user.getUserID());
+        ResponseEntity<Double> response = userController.getBalance(user.getUserID());
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(100.0, response.getBody());
@@ -211,7 +211,7 @@ public class UserControllerTests {
         
         when(session.getAttribute("balance")).thenReturn(10);
 
-        ResponseEntity<Number> response = userController.getBalance(10);
+        ResponseEntity<Double> response = userController.getBalance(10);
 
         assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
     }
