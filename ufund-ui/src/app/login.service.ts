@@ -67,8 +67,12 @@ export class LoginService {
     sessionStorage.setItem("id", user.userID.toString());
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
-    sessionStorage.setItem("balance", user.balance.toString());
+    sessionStorage.setItem("balance", user.balance.toFixed(2));
     this.log(`session stored`);
+  }
+
+  updateBalance(balance: number): void {
+    sessionStorage.setItem("balance", balance.toFixed(2));
   }
 
   /**
@@ -165,10 +169,6 @@ export class LoginService {
         this.updateBalance(balance)
       })
     );
-  }
-
-  updateBalance(balance: number): void {
-    sessionStorage.setItem("balance", balance.toFixed(2));
   }
 
   /**

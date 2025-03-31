@@ -374,62 +374,63 @@ public class BasketController {
 
     // BELOW IS UNDER REVISION
     /**
-     * Allows the user to purchase items from the funding basket
-     *
-     * @param userID The user ID of the helper who will purchase from the basket
-     * @return Response entity indicating success or failure
-     
-    @PostMapping("/{userID}/purchase")
-    public ResponseEntity<String> purchaseBasket(@PathVariable int userID) {
-        LOG.info("POST /basket/" + userID + "/purchase");
-
+    * Handles the purchase of a specific need from a helper's basket.
+    * @Author Marvynn Talusan
+    */
+    
+    @PostMapping("/{helperID}/purchase/{needID}")
+    public ResponseEntity<String> purchaseBasketNeed(
+        @PathVariable int helperID,
+        @PathVariable int needID,
+        @RequestBody int quantity) {
+    
+        LOG.info("POST /basket/" + helperID + "/purchase/" + needID + "?quantity=" + quantity);
+    
         try {
-            //Calls the DAO functions for purchase which will return a string indicating its status
-            String purchaseStatus = basketDAO.purchaseBasketContents(userID);
-
-            //If statements that cover the potential status responses
-            if ("success".equals(purchaseStatus)) {
-                return new ResponseEntity<>("Basket contents purchased successfully", HttpStatus.OK);
-            } else if ("empty".equals(purchaseStatus)) {
-                return new ResponseEntity<>("Your basket is empty", HttpStatus.NOT_FOUND);
-            } else if ("paymentFailed".equals(purchaseStatus)) {
-                return new ResponseEntity<>("Payment failed due to invalid funds", HttpStatus.NOT_FOUND);
-            } else {
-                return new ResponseEntity<>("Failed to purchase basket contents", HttpStatus.INTERNAL_SERVER_ERROR);
+            String result = basketDAO.purchaseBasketN(helperID, needID, quantity);
+        
+            switch (result) {
+                case "SUCCESS":
+                    return new ResponseEntity<>(HttpStatus.OK);
+                case "EMPTY":
+                    return new ResponseEntity<>("Basket is empty.", HttpStatus.BAD_REQUEST);
+                case "NEED_NOT_FOUND":
+                    return new ResponseEntity<>("Need not found in the basket.", HttpStatus.NOT_FOUND);
+                case "INVALID_QUANTITY":
+                    return new ResponseEntity<>("Not enough quantity available for purchase.", HttpStatus.BAD_REQUEST);
+                case "INSUFFICIENT_BALANCE":
+                    return new ResponseEntity<>("Insufficient balance.", HttpStatus.BAD_REQUEST);
+                case "NO_BASKET":
+                    return new ResponseEntity<>("User has no basket.", HttpStatus.NOT_FOUND);
+                default:
+                    return new ResponseEntity<>("Unexpected error occurred.", HttpStatus.INTERNAL_SERVER_ERROR);
             }
-
-        } catch (Exception e) {
-            LOG.severe(e.getMessage());
-            return new ResponseEntity<>("An error occurred", HttpStatus.INTERNAL_SERVER_ERROR);
+        
+        } catch (IOException e) {
+            LOG.severe("Error processing purchase: " + e.getMessage());
+            return new ResponseEntity<>("An error occurred while processing the purchase.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-    */
-
 
     /**
-     * Retrieves the purchase history from the given user
-     *
-     * @param userID The user ID for the specific purchase history that is being retrived.
-     * @return Response entity with the purchase history, in a list of strings, or message if empty.
-     
-    @GetMapping("/{userID}/purchaseHistory")
-    public ResponseEntity<?> getPurchaseHistory(@PathVariable int userID) {
-        LOG.info("GET /basket/" + userID + "/purchaseHistory");
+    * Retrieves the purchase history of a user.
+    * @Author Marvynn Talusan
+    */
+    @GetMapping("/{userId}/purchase-history")
+    public ResponseEntity<?> getUserPurchaseHistory(@PathVariable int userId) {
+        LOG.info("GET /basket/" + userId + "/purchase-history");
 
         try {
-            // Getting the purchase history from the DAO which will be in a list of strings
-            List<String> purchaseHistory = basketDAO.getPurchaseHistory(userID);
+            List<String> history = basketDAO.getUserPurchaseHistory(userId);
 
-            if (purchaseHistory.isEmpty()) { // if the purchase history has nothing for this user
-                return new ResponseEntity<>("Your purchase history is empty.", HttpStatus.OK);
+            if (history.isEmpty()) {
+                return new ResponseEntity<>("No purchase history found for user ID " + userId, HttpStatus.NOT_FOUND);
             }
-
-            return new ResponseEntity<>(purchaseHistory, HttpStatus.OK);
-
-        } catch (Exception e) {
-            LOG.severe(e.getMessage());
-            return new ResponseEntity<>("An error occurred", HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>(history, HttpStatus.OK);
+        
+        } catch (IOException e) {
+            LOG.severe("Error retrieving purchase history: " + e.getMessage());
+            return new ResponseEntity<>("An error occurred while retrieving purchase history.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-    */
 }

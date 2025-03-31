@@ -1,2 +1,0 @@
-
-{"userId":0,"username":"karam","role":1,"balance":100.0}

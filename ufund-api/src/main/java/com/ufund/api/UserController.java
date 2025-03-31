@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ufund.dao.UserDAO;
@@ -107,8 +108,8 @@ public class UserController {
     }
 
     /**
-    * Retrieves the user ID of the currently logged-in user from the session.
-    * @param session the session object containing user information
+    * Retrieves the balance of the user object passed.
+    * @param userid
     * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
     */
     @GetMapping("/balance")
@@ -128,6 +129,7 @@ public class UserController {
         }
 
     }
+        
 
     @PostMapping("/add")
     public ResponseEntity<Boolean> addBalance(HttpSession session, @RequestBody Integer amount){

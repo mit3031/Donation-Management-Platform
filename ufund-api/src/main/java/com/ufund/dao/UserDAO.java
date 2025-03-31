@@ -17,10 +17,12 @@ import com.ufund.models.User;
 @Component
 public class UserDAO {
     private ObjectMapper objectMapper;
-    private String userFileName;
-    private String tempUserFileName;
-    private File userFile;
-    private File tempUserFile;
+    
+    private String userFileName = "data/Users.txt";
+    private String tempUserFileName = "data/TempUsers.txt";
+
+    private File userFile = new File(userFileName);
+    private File tempUserFile = new File(tempUserFileName);
 
     /**
      * Constructor for the UserDAO class
@@ -156,6 +158,27 @@ public class UserDAO {
             System.out.println(e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Method that takes in an ID number and returns its username from the Users.txt file
+     * @Author Marvynn Talusan
+     * @param userID User number that will be searched in the file
+     */
+
+    public String getUsernameById(int userId) throws FileNotFoundException, JsonProcessingException {
+        try (Scanner myReader = new Scanner(userFile)) {
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine().trim();
+                if (!data.isEmpty()) {
+                    User readUser = this.objectMapper.readValue(data, User.class);
+                    if (readUser.getUserID() == userId) {
+                        return readUser.getUsername();
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     //  /**

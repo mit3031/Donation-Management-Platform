@@ -8,7 +8,10 @@
 
 
 package com.ufund.models;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 
 public class User {
 
@@ -36,6 +39,7 @@ public class User {
         this.role = Role;
         this.balance = 0.0;
     }
+
     /**
      * Getter for the User object ID
      * @return Returns the ID of the user
