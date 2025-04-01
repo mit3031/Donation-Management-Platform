@@ -21,6 +21,8 @@ public class User {
     @JsonProperty private double balance;
 
     private static int count = 0;
+    
+    
 
     /** Empty User constructor used for JSON use */
     public User() {
@@ -33,11 +35,10 @@ public class User {
      * @param role Role of the user used for authorization. 1 = helper, and 2 = manager
      * @param Balance Balance of a user
      */
-    public User(String Username, int Role) {
-        this.userID = count++;
+    public User(int UserID, String Username, int Role) {
+        this.userID = UserID;
         this.username = Username;
         this.role = Role;
-        this.balance = 0.0;
     }
 
     /**
@@ -63,6 +64,7 @@ public class User {
     public String getUsername() {
         return username;
     }
+
 
     /**
      * Getter for the User object role
