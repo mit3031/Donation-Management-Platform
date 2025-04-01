@@ -1,22 +1,19 @@
-<p>Funding Basket!</p>
-
 <!-- functionality only enabled if user is a helper -->
 <ng-template [ngIf]="role==1">
 
     <!-- search for a need here -->
     <label for="search-box">Search for a Need:</label>
-    <input #searchBox id="search-box" (input)="getBasket(searchBox.value)"/>
+    <input #searchBox id="search-box" type="text" (input)="getBasket(searchBox.value)"/>
 
-    <ul class="need">
-        <li *ngFor="let need of needs">
-            <a routerLink="/cupboard/{{need.name}}">
+    <div class="need">
+        <div class="need-row" *ngFor="let need of needs">
+            <a class="need-link" routerLink="/cupboard/{{need.name}}">
                 {{need.name}}
             </a>
-            <button (click)="removeNeed(need.needID)">Remove this Need!</button>
+            <button class="delete-need" (click)="removeNeed(need.needID)">Remove this Need!</button>
             <button (click)="openPurchase(need)">Purchase this Need!</button>
-        </li>
-    </ul>
-
+      </div>
+    </div>
     
 
     <ng-template [ngIf]="this.selectedNeed">

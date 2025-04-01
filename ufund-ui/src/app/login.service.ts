@@ -191,7 +191,7 @@ export class LoginService {
     return (error: any): Observable<T> => {
   
       console.error(error);
-      this.log(`${operation} failed with message ${error.message}`);
+     // this.log(`${operation} failed with message ${error.message}`);
       
       return of(result as T); // empty result to 'let the app keep running'
     }
@@ -202,6 +202,6 @@ export class LoginService {
    * @param message String message to be passed to the log
    */
   private log(message: string) {
-    this.logService.add(`LoginService: ${message}`)
+   // this.logService.add(`LoginService: ${message}`)
   }
 }
