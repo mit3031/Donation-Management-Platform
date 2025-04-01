@@ -60,7 +60,6 @@ export class BasketComponent implements OnInit {
    */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
-  //  this.logService.add(`BasketComponent: Subscribed to getRole`);
   }
 
   /**
@@ -75,9 +74,10 @@ export class BasketComponent implements OnInit {
    */
   getBalance(): void {
     if (this.userId != null) {
-      this.loginService.getBalance(this.userId).subscribe();
+      this.loginService.getBalance(this.userId).subscribe(
+        _ => this.userBal = sessionStorage.getItem("balance") as unknown as number
+      );
     }
-    this.userBal = sessionStorage.getItem("balance") as unknown as number;
   }
 
   /**

@@ -7,6 +7,14 @@ import { LoginService } from '../login.service';
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
+
+/**
+ * @fileoverview DashboardComponent holds the links
+ * to the rest of the website.
+ * It tracks whether the user is a role, as only
+ * helpers can access the funding basket and the profile.
+ * @author Aidan Mayes Poduslo
+ */
 export class DashboardComponent implements OnInit {
   
   isHelper: Boolean = false;

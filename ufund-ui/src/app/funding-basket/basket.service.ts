@@ -121,7 +121,7 @@ export class BasketService {
   purchaseNeedinBasket(userid: number, needid: number, quantity: number): Observable<String> {
     return this.http.post<String>(`${this.basketURL}/${userid}/purchase/${needid}`, quantity)
     .pipe(
-      tap(_ => {this.log(`cool`)}),
+      tap(_ => {this.log(`Need Purchased!`)}),
       catchError(this.handleError<String>(`purchaseNeedinBasket`))
     );
   }
@@ -129,7 +129,7 @@ export class BasketService {
   
   getPurchaseHistory(userid: number): Observable<String[]> {
     return this.http.get<String[]>(`${this.basketURL}/${userid}/purchase-history`).pipe(
-      tap(_ => this.log(`purchase history gotten`)),
+      tap(_ => this.log(`Purchase History Received`)),
       catchError(this.handleError<String[]>(`getPurchaseHistory`))
     );
   }
