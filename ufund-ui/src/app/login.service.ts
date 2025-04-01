@@ -31,9 +31,6 @@ export class LoginService {
   /** Base url for UserController */
   private loginURL = 'http://localhost:8080/auth/'
 
-  /** the username of the current user */
-  username?: string;
-  userid?: number;
 
   /**
    * login sents a http request to the UserController to 
@@ -71,10 +68,6 @@ export class LoginService {
     this.log(`session stored`);
   }
 
-  updateBalance(balance: number): void {
-    sessionStorage.setItem("balance", balance.toFixed(2));
-  }
-
   /**
    * removeSession removes the attributes of the
    * user object.
@@ -106,19 +99,21 @@ export class LoginService {
 
   /**
    * addBalance takes the balance addition passed from the html to our backend
+   * @param userid userid of the helper trying to add to their balance
    * @param balance amount you want to add to your balance, should be positive
    * @returns Observable Boolean holding the result of the operation
    */
-  addBalance(balance: Number): Observable<Boolean> {
+  addBalance(userid: number, balance: Number): Observable<Boolean> {
     if (balance.valueOf() <= 0) {
       this.log(`cannot add a balance 0 or less`);
       return of(false); 
     }
-    return this.http.post<Boolean>(this.loginURL + "add", balance.valueOf())
+    return this.http.post<Boolean>(this.loginURL + "add/" 
+      + userid, balance)
     .pipe(
       tap(_ => {
-        if (this.userid)
-        this.getBalance(this.userid); 
+        if (userid)
+        this.getBalance(userid); 
       }),
       catchError(this.handleError<Boolean>(`addBalance`))
     );
@@ -126,19 +121,20 @@ export class LoginService {
 
   /**
    * deductBalance takes the amount to remove to our backend
+   * @param userid userid of the helper trying to add to their balance
    * @param balance amount you want to remove from your balance, should be positive
    * @returns Observable Boolean holding the result of the operation
    */
-  deductBalance(balance: Number): Observable<Boolean> {
+  deductBalance(userid: number, balance: Number): Observable<Boolean> {
     if (balance.valueOf() <= 0) {
       this.log(`cannot add a balance 0 or less`);
       return of(false); 
     }
-    return this.http.post<Boolean>(this.loginURL + "deduct", balance.valueOf())
+    return this.http.post<Boolean>(this.loginURL + "deduct/"+ userid, balance)
     .pipe(
       tap(_ => {
-        if (this.userid)
-        this.getBalance(this.userid); 
+        if (userid)
+        this.getBalance(userid); 
       }),
       catchError(this.handleError<Boolean>(`deductBalance`))
     );
@@ -160,15 +156,28 @@ export class LoginService {
     return of((sessionStorage.getItem("role") as unknown as number))
   }
 
-  getBalance(id: number): Observable<any> {
-    const name = this.loginURL + "balance?userid=" + id;
-    console.log(name);
-    console.log('why is this going on????')
-    return this.http.get<any>(name).pipe(
+  /**
+   * getBalance calls the UserController to get the 
+   * balance of the current user.
+   * @param id the user's id
+   * @returns Observable number holding the new balance
+   */
+  getBalance(id: number): Observable<number> {
+    // using pathvariable
+    const name = this.loginURL + "balance/" + id;
+    return this.http.get<number>(name).pipe(
       tap(balance => {
         this.updateBalance(balance)
       })
     );
+  }
+
+  /**
+   * updateBalance updates the session storage
+   * @param balance the value of our new balance
+   */
+  updateBalance(balance: number): void {
+    sessionStorage.setItem("balance", balance.toFixed(2));
   }
 
   /**

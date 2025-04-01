@@ -55,46 +55,46 @@ public class UserController {
             return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
-        }
+    }
 
-        /**
-         * Retrieves the username of the currently logged-in user from the session.
-         * @param session the session object containing user information
-         * @return the username if present in the session, or an empty string with UNAUTHORIZED status if not
-         */
-        @GetMapping("/username")
-        public ResponseEntity<String> getUsername(HttpSession session){
+    /**
+     * Retrieves the username of the currently logged-in user from the session.
+     * @param session the session object containing user information
+     * @return the username if present in the session, or an empty string with UNAUTHORIZED status if not
+     */
+    @GetMapping("/username")
+    public ResponseEntity<String> getUsername(HttpSession session){
         if(session.getAttribute("Username") != null){
             return new ResponseEntity<>((String) session.getAttribute("Username"), HttpStatus.OK);
         }
         return new ResponseEntity<>("", HttpStatus.UNAUTHORIZED);
-        }
+    }
 
-        /**
-         * Retrieves the role of the currently logged-in user from the session.
-         * @param session the session object containing user information
-         * @return the role as an integer if present in the session, or -1 with UNAUTHORIZED status if not
-         */
-        @GetMapping("/role")
-        public ResponseEntity<Integer> getRole(HttpSession session){
+    /**
+     * Retrieves the role of the currently logged-in user from the session.
+     * @param session the session object containing user information
+     * @return the role as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+     */
+    @GetMapping("/role")
+    public ResponseEntity<Integer> getRole(HttpSession session){
         if(session.getAttribute("Role") != null){
             return new ResponseEntity<>((Integer) session.getAttribute("Role"), HttpStatus.OK);
         }
         return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
-        }
+    }
 
-        /**
-         * Retrieves the user ID of the currently logged-in user from the session.
-         * @param session the session object containing user information
-         * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
-         */
-        @GetMapping("/id")
-        public ResponseEntity<Integer> getId(HttpSession session){
+    /**
+     * Retrieves the user ID of the currently logged-in user from the session.
+     * @param session the session object containing user information
+     * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+     */
+     @GetMapping("/id")
+    public ResponseEntity<Integer> getId(HttpSession session){
         if(session.getAttribute("UserId") != null){
             return new ResponseEntity<>((Integer) session.getAttribute("UserId"), HttpStatus.OK);
         }
         return new ResponseEntity<>(-1, HttpStatus.UNAUTHORIZED);
-        }
+    }
 
     /**
      * Logout method to end a user's session
@@ -109,14 +109,15 @@ public class UserController {
 
     /**
     * Retrieves the balance of the user object passed.
-    * @param userid
-    * @return the user ID as an integer if present in the session, or -1 with UNAUTHORIZED status if not
+    * @param userid The userID of the user calling the function
+    * @return Returns the updated balance an HTTP 200 OK if found; HTTP NOT_FOUND otherwise
     */
-    @GetMapping("/balance")
+    @GetMapping("/balance/{userID}")
     public ResponseEntity<Double> getBalance(@PathVariable int userID){
         LOG.info("GET /auth/balance/" + userID);
 
         try {
+            // see if given user exists
             User fileuser = userDAO.getUser(userID);
                 if (fileuser != null) {
                     double fileuser_balance = fileuser.getBalance();
@@ -130,43 +131,64 @@ public class UserController {
 
     }
         
+    /**
+     * addBalance adds the given balance to the user. It trusts
+     * the user in passing its own userID, but checks if the userID exists.
+     * @param userID The userID of the user calling the function
+     * @param amount The amount that the user wants to add to their balance
+     * @return Boolean True or False if operation worked with accompanying HTTP OK or NOT_MODIFIED
+     */
+    @PostMapping("/add/{userID}")
+    public ResponseEntity<Boolean> addBalance(@PathVariable int userID, @RequestBody Integer amount){
+        LOG.info("POST /auth/add/" + userID);
 
-    @PostMapping("/add")
-    public ResponseEntity<Boolean> addBalance(HttpSession session, @RequestBody Integer amount){
-        if(session.getAttribute("UserID") != null){
-            try{
-                Integer userID = (Integer) session.getAttribute("UserID");
-                boolean success = userDAO.addBalance(userID,amount);
-                if(success){
-                    return new ResponseEntity<>(true,HttpStatus.OK);
-                }else{
-                    return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
+        try{
+            // see if the user exists
+            User fileuser = userDAO.getUser(userID);
+                if (fileuser != null) {
+                    boolean success = userDAO.addBalance(userID,amount);
+                    if(success){
+                        return new ResponseEntity<>(true,HttpStatus.OK);
+                    }else{
+                        return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
+                    }
                 }
-            } catch (Exception e){
-                LOG.severe(e.getMessage());
-                return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
-            }
+                
+        } catch (Exception e){
+            LOG.severe(e.getMessage());
+            return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>(false,HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
     }
 
-    @PostMapping("/deduct")
-    public ResponseEntity<Boolean> deductBalance(HttpSession session, double amount){
-        if(session.getAttribute("UserID") != null){
-            try{
-                Integer userID = (Integer) session.getAttribute("UserID");
+    /**
+     * deductBalance removes the given balance from the user. It trusts
+     * the user in passing its own userID, but checks if the userID exists.
+     * @param userID The userID of the user calling the function
+     * @param amount The amount that the user wants to remove from their balance
+     * @return Boolean True or False if operation worked with accompanying HTTP OK or NOT_MODIFIED
+     */
+    @PostMapping("/deduct/{userID}")
+    public ResponseEntity<Boolean> deductBalance(@PathVariable int userID, @RequestBody Integer amount){
+        LOG.info("POST /auth/deduct/" + userID);
+
+        try{
+            // check if user is real
+            User fileuser = userDAO.getUser(userID);
+            if (fileuser != null) {
                 boolean success = userDAO.deductBalance(userID,amount);
                 if(success){
                     return new ResponseEntity<>(true,HttpStatus.OK);
                 }else{
                     return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
                 }
-            } catch (Exception e){
-                LOG.severe(e.getMessage());
-                return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
             }
+
+        } catch (Exception e){
+            LOG.severe(e.getMessage());
+            return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>(false,HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
     }
 
 }

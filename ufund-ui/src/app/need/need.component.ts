@@ -28,7 +28,7 @@ export class NeedComponent implements OnInit {
 
   @Output() role?:Number;  // may be passed to the child
   
-  // TODO: TEMP to change in sprint 3
+  /** NeedIDs in the current user's funding basket */
   needIDs: Number[] = [];
 
   /** userId of the current user */

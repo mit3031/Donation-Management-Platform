@@ -22,7 +22,7 @@
     <ng-template [ngIf]="this.selectedNeed">
 
         <!-- display user's balance -->
-        <h3>Your Balance: {{this.userBal}}</h3>
+        <h3>Your Balance: ${{this.userBal}}</h3>
 
         <!-- set quantity of need to buy -->
         <label for="quantity">How many of 
@@ -35,10 +35,6 @@
         <button (click)="
             purchaseNeed(this.selectedNeed.needID, quantity.valueAsNumber);
             this.closePurchase();" >BUY</button>
-
-        <ng-template [ngIf]="this.userId">
-            <button (click)="this.getBalance()">get balance or something PLEASE</button>
-        </ng-template>
     </ng-template>
 
     <!-- empty basket -->

@@ -23,18 +23,21 @@ import { AppRoutingModule } from '../../app-routing.module';
  */
 export class BasketComponent implements OnInit {
 
+  /** Fields of the current user */
   userId?: number
   userBal?: number
   role?: Number;
 
-  /** holds the current needs in the user's basket */
+  /** Holds the current needs in the user's basket */
   needs: Need[] = [];
 
+  /** Boolean if we need to see the history */
   seeHist: boolean = false;
 
+  /** List of Strings, where each String is an element in the history */
   history: String[] = [];
   
-//  tryingPurchase?: boolean;
+  /** Selected attributes of our need */
   selectedName?: String;
   selectedId?: number;
   selectedNeed?: Need;
@@ -64,9 +67,7 @@ export class BasketComponent implements OnInit {
    * getId gets the id from session storage
    */
   getId(): void {
-    this.logService.add(`${this.userId}`);
     this.userId = sessionStorage.getItem("id") as unknown as number;
-    this.logService.add(`${this.userId}`);
   }
 
   /**
@@ -74,7 +75,6 @@ export class BasketComponent implements OnInit {
    */
   getBalance(): void {
     if (this.userId != null) {
-      this.logService.add(`${this.userId}`);
       this.loginService.getBalance(this.userId).subscribe();
     }
     this.userBal = sessionStorage.getItem("balance") as unknown as number;
@@ -123,8 +123,6 @@ export class BasketComponent implements OnInit {
     }
     this.basketService.purchaseNeedinBasket(this.userId, needid, quantity).subscribe(
       _ => {
-        if (this.userId)
-        this.loginService.getBalance(this.userId).subscribe()
         this.getBalance();
       }
     );
@@ -139,6 +137,8 @@ export class BasketComponent implements OnInit {
    */
   openPurchase(need: Need): void {
     this.selectedNeed = need;
+    // ensure our balance is updated before we purchase
+    this.getBalance();
   }
 
   /**
@@ -150,7 +150,11 @@ export class BasketComponent implements OnInit {
     this.selectedNeed = undefined;
   }
 
-
+  /**
+   * loadHistory calls the basket service to get the
+   * current user history. We take the most recent 10
+   * entries to save space.
+   */
   loadHistory(): void {
     if (this.userId) {
       this.basketService.getPurchaseHistory(this.userId).subscribe(
@@ -158,10 +162,16 @@ export class BasketComponent implements OnInit {
     }
   }
 
+  /**
+   * seeHistory enables our boolean flag in seeing the history
+   */
   seeHistory(): void {
     this.seeHist = true;
   }
 
+  /**
+   * disableHistory disables our boolean flag in seeing the history
+   */
   disableHistory(): void {
     this.seeHist = false;
   }

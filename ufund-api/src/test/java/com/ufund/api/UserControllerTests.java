@@ -208,8 +208,6 @@ public class UserControllerTests {
     @Test
     public void testGetBalance_InvalidUser() throws Exception{
         when(userDAO.getUser(10)).thenReturn(null);
-        
-        when(session.getAttribute("balance")).thenReturn(10);
 
         ResponseEntity<Double> response = userController.getBalance(10);
 
@@ -223,30 +221,33 @@ public class UserControllerTests {
      */
     @Test
     public void testAddBalance() throws Exception{
-        when(session.getAttribute("UserID")).thenReturn(10);
-        when(userDAO.addBalance(10,100)).thenReturn(true);
+        User user = new User("dumb", 1); 
+
+        when(userDAO.getUser(user.getUserID())).thenReturn(user);
+
+        when(userDAO.addBalance(user.getUserID(),100)).thenReturn(true);
 
 
-        ResponseEntity<Boolean> response = userController.addBalance(session,100);
+        ResponseEntity<Boolean> response = userController.addBalance(user.getUserID(),100);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(userDAO,times(1)).addBalance(10,100);
     }
 
     /**
-     * Test that addBalance() returns UNAUTHORIZED if the user is invalid.
+     * Test that addBalance() returns NOT_MODIFIED if the user is invalid.
      * @throws Exception
      * @author Maximillian K. Beale
      */
     @Test
     public void testAddBalance_InvalidUser() throws Exception{
-        when(session.getAttribute("Username")).thenReturn(null);
+        when(userDAO.getUser(-1)).thenReturn(null);
         when(userDAO.addBalance(-1,100)).thenReturn(false);
 
 
-        ResponseEntity<Boolean> response = userController.addBalance(session,100);
+        ResponseEntity<Boolean> response = userController.addBalance(-1,100);
 
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
     }
 
     // /**
@@ -277,14 +278,17 @@ public class UserControllerTests {
      */
     @Test
     public void testAddBalance_NegativeAmount() throws Exception{
-        when(session.getAttribute("UserID")).thenReturn(10);
-        when(userDAO.addBalance(10,-100)).thenReturn(false);
+        // we use whatever the user's id is. We could ignore it altogether as well.
+        User user = new User("dumb", 1); 
+        
+        when(userDAO.getUser(user.getUserID())).thenReturn(user);
+        when(userDAO.addBalance(user.getUserID(),-100)).thenReturn(false);
 
 
-        ResponseEntity<Boolean> response = userController.addBalance(session,-100);
+        ResponseEntity<Boolean> response = userController.addBalance(user.getUserID(),-100);
 
         assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
-        verify(userDAO,times(1)).addBalance(10,-100);
+        verify(userDAO,times(1)).addBalance(user.getUserID(),-100);
     }
 
     /**
@@ -294,27 +298,30 @@ public class UserControllerTests {
      */
     @Test
     public void testDeductBalance() throws Exception{
-        when(session.getAttribute("UserID")).thenReturn(10);
-        when(userDAO.deductBalance(10,100)).thenReturn(true);
+        User user = new User("dumb", 1); 
 
-        ResponseEntity<Boolean> response = userController.deductBalance(session,100);
+        when(userDAO.getUser(user.getUserID())).thenReturn(user);
+
+        when(userDAO.deductBalance(user.getUserID(),100)).thenReturn(true);
+
+        ResponseEntity<Boolean> response = userController.deductBalance(user.getUserID(),100);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(userDAO,times(1)).deductBalance(10,100);
+        verify(userDAO,times(1)).deductBalance(user.getUserID(),100);
     }
 
     /**
-     * Tests that deductBalance() returns UNAUTHORIZED if the user does not exist.
+     * Tests that deductBalance() returns NOT_MODIFIED if the user does not exist.
      * @throws Exception
      * @author Maximillian K. Beale
      */
     @Test
     public void testDeductBalance_InvalidUser() throws Exception{
-        when(session.getAttribute("Username")).thenReturn(null);
+        when(userDAO.getUser(-1)).thenReturn(null);
 
-        ResponseEntity<Boolean> response = userController.deductBalance(session,100);
+        ResponseEntity<Boolean> response = userController.deductBalance(-1,100);
 
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
     }
 
     // /**
@@ -346,14 +353,17 @@ public class UserControllerTests {
      */
     @Test
     public void testDeductBalance_NegativeAmount() throws Exception{
-        when(session.getAttribute("UserID")).thenReturn(10);
-        when(userDAO.deductBalance(10,-100)).thenReturn(false);
+        // we use whatever the user's id is. We could ignore it altogether as well.
+        User user = new User("dumb", 1); 
+        
+        when(userDAO.getUser(user.getUserID())).thenReturn(user);
+        when(userDAO.deductBalance(user.getUserID(),-100)).thenReturn(false);
 
 
-        ResponseEntity<Boolean> response = userController.deductBalance(session,-100);
+        ResponseEntity<Boolean> response = userController.deductBalance(user.getUserID(),-100);
 
         assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
-        verify(userDAO,times(1)).deductBalance(10,-100);
+        verify(userDAO,times(1)).deductBalance(user.getUserID(),-100);
     }
 
     // /**
