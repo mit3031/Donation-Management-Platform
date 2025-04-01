@@ -190,7 +190,7 @@ public class UserControllerTests {
      */
     @Test
     public void testGetBalance() throws Exception {
-        User user = new User("dumb", 1); 
+        User user = new User(1, "dumb", 1); 
         user.setBalance(100);
         when(userDAO.getUser(user.getUserID())).thenReturn(user);
 
@@ -221,7 +221,7 @@ public class UserControllerTests {
      */
     @Test
     public void testAddBalance() throws Exception{
-        User user = new User("dumb", 1); 
+        User user = new User(1, "dumb", 1); 
 
         when(userDAO.getUser(user.getUserID())).thenReturn(user);
 
@@ -279,7 +279,7 @@ public class UserControllerTests {
     @Test
     public void testAddBalance_NegativeAmount() throws Exception{
         // we use whatever the user's id is. We could ignore it altogether as well.
-        User user = new User("dumb", 1); 
+        User user = new User(1, "dumb", 1); 
         
         when(userDAO.getUser(user.getUserID())).thenReturn(user);
         when(userDAO.addBalance(user.getUserID(),-100)).thenReturn(false);
@@ -298,7 +298,7 @@ public class UserControllerTests {
      */
     @Test
     public void testDeductBalance() throws Exception{
-        User user = new User("dumb", 1); 
+        User user = new User(1, "dumb", 1); 
 
         when(userDAO.getUser(user.getUserID())).thenReturn(user);
 
@@ -354,7 +354,7 @@ public class UserControllerTests {
     @Test
     public void testDeductBalance_NegativeAmount() throws Exception{
         // we use whatever the user's id is. We could ignore it altogether as well.
-        User user = new User("dumb", 1); 
+        User user = new User(1, "dumb", 1); 
         
         when(userDAO.getUser(user.getUserID())).thenReturn(user);
         when(userDAO.deductBalance(user.getUserID(),-100)).thenReturn(false);

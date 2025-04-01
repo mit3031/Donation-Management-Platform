@@ -16,7 +16,7 @@ public class UserTest {
         String username = "karam";
         int role = 1;
 
-        User user = new User(username,role);
+        User user = new User(1, username,role);
 
         assertTrue(user.getUserID()>-1);
         assertEquals(username, user.getUsername());
@@ -26,7 +26,7 @@ public class UserTest {
 
     @Test
     public void testSetUserID(){
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
 
         user.setUserID(20);
 
@@ -35,7 +35,7 @@ public class UserTest {
 
     @Test
     public void testToString(){
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
 
         user.setBalance(100);
 

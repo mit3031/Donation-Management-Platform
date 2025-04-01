@@ -54,8 +54,8 @@ public class UserDAO {
                 String data = myReader.nextLine();
                 if(data != ""){
                     User readUser = this.objectMapper.readValue(data, User.class);
-                    if(readUser.getUserId() > max){
-                        max = readUser.getUserId();
+                    if(readUser.getUserID() > max){
+                        max = readUser.getUserID();
                     }
                 }
             }

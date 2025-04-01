@@ -20,10 +20,6 @@ public class User {
     @JsonProperty private int role;
     @JsonProperty private double balance;
 
-    private static int count = 0;
-    
-    
-
     /** Empty User constructor used for JSON use */
     public User() {
     }

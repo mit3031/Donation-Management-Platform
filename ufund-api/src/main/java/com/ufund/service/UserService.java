@@ -67,7 +67,7 @@ public class UserService {
     public User createUser(String username, HttpSession session) {
         User user = new User(userDAO.getNextID(), username, 1); //default role is helper
         userDAO.createUser(user);
-        Basket newBasket = new Basket(user.getUserId());
+        Basket newBasket = new Basket(user.getUserID());
         try{
             basketDAO.addBasket(newBasket); //create a new basket for the user
         }

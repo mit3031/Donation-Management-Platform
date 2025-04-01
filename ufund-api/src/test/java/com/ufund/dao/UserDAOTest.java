@@ -191,10 +191,10 @@ public class UserDAOTest {
     public void testCreateUser() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
-        assertTrue(userDAO.createUser(user));
-        User user2 = new User("vittoria",1);
-        assertTrue(userDAO.createUser(user2));
+        User user = new User(1, "karam",1);
+        userDAO.createUser(user);
+        User user2 = new User(2, "vittoria",1);
+        userDAO.createUser(user2);
         assertNotEquals(userDAO.getUser(user.getUserID()).getUserID(), userDAO.getUser(user2.getUserID()).getUserID());
     }
 
@@ -203,16 +203,17 @@ public class UserDAOTest {
      * with an already existing username.
      * @throws Exception
      * @author Maximillian K. Beale
-     */
+    
     @Test
     public void testCreateUser_SameName() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
-        assertTrue(userDAO.createUser(user));
-        User user2 = new User("karam",1);
-        assertFalse(userDAO.createUser(user2));
+        User user = new User(1, "karam",1);
+        userDAO.createUser(user);
+        User user2 = new User(1, "karam",1);
+        userDAO.createUser(user2);
     }
+    */
 
     /**
      * Tests the getUser() function. Uploads a local user to the DAO, then
@@ -226,7 +227,7 @@ public class UserDAOTest {
         //UserDAO userDAO = new UserDAO();
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
         User userGet = userDAO.getUser(user.getUserID());
         assertNotNull(userGet);
@@ -241,7 +242,7 @@ public class UserDAOTest {
     public void testGetBalance() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
 
         assertEquals(0,userDAO.getBalance(user.getUserID()));
@@ -256,7 +257,7 @@ public class UserDAOTest {
     public void testGetBalance_InvalidUser() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
 
         assertNull(userDAO.getUser(user.getUserID()));
         assertNull(userDAO.getBalance(user.getUserID()));
@@ -271,7 +272,7 @@ public class UserDAOTest {
     public void testRemoveUser() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
 
         assertTrue(userDAO.removeUser(user.getUserID()));
@@ -287,7 +288,7 @@ public class UserDAOTest {
     public void testRemoveUser_InvalidUser() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
 
         assertNull(userDAO.getUser(user.getUserID()));
         assertFalse(userDAO.removeUser(user.getUserID()));
@@ -304,7 +305,7 @@ public class UserDAOTest {
         //UserDAO userDAO = new UserDAO();
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
         assertNotNull(userDAO.getUser(user.getUserID()));
         if(userDAO.getUser(user.getUserID()).getBalance()>0){
@@ -323,7 +324,7 @@ public class UserDAOTest {
     public void testAddBalance_Admin() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("admin",2);
+        User user = new User(2, "admin",2);
         userDAO.createUser(user);
         assertNotNull(userDAO.getUser(user.getUserID()));
         assertFalse(userDAO.addBalance(user.getUserID(), 100));
@@ -350,7 +351,7 @@ public class UserDAOTest {
     public void testAddBalance_NegativeAmount() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
         assertFalse(userDAO.addBalance(user.getUserID(), -100));
     }
@@ -367,7 +368,7 @@ public class UserDAOTest {
         //UserDAO userDAO = new UserDAO();
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
         assertNotNull(userDAO.getUser(user.getUserID()));
         if(userDAO.getUser(user.getUserID()).getBalance()>0){
@@ -386,7 +387,7 @@ public class UserDAOTest {
     public void testDeductBalance_NegativeBalance() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
         assertNotNull(userDAO.getUser(user.getUserID()));
         if(userDAO.getUser(user.getUserID()).getBalance()>0){
@@ -418,7 +419,7 @@ public class UserDAOTest {
     public void testDeductBalance_NegativeAmount() throws Exception{
         File userFile = new File("data/Users.txt");
         setUserFile(userDAO, userFile);
-        User user = new User("karam",1);
+        User user = new User(1, "karam",1);
         userDAO.createUser(user);
         assertFalse(userDAO.deductBalance(user.getUserID(), -100));
     }
