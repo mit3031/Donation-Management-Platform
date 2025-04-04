@@ -507,6 +507,28 @@ public class BasketDAO {
 
             if (needIDs.contains(needID)) { //NeedID was found in the basket, can resume purchasing functionality
                 Need buyNeed = getNeed(needID); 
+                
+                // SPECIAL CASE 
+                if (buyNeed.getStatus() == 1) {
+                    if (userDAO.getBalance(helperID) >= (buyNeed.getPrice() * quantity)) { // If user has enough money to buy (quantity_of_need_purchased * price_of_need)
+                        userDAO.deductBalance(helperID, quantity * buyNeed.getPrice());
+
+                        // Need still has quantity left
+                            String needName = buyNeed.getName();
+                            // keep quantity the same
+                            // need isnt updated so we dont create a new need
+
+                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(),1,needName);
+                            
+                            message = "SUCCESS";
+                            return message;
+                    
+
+                    } else { //Too broke, not enough balance
+                        message = "INSUFFICIENT_BALANCE";
+                        return message;
+                    }
+                }
 
                 if (buyNeed.getQuantity() >= quantity) { // Helper has valid quantity input, passes all checks (Actual Purchasing Code Here)
 

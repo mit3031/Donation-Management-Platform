@@ -51,9 +51,23 @@
     </div>
 
     <div class="need-field">
-        <label for="newStatus"> Status:</label>
+        <label for="new2Status"> Status:</label>
+        
+<!-- 
+        <select name="newStatusReal" id="newStatusReal">
+            <option id="new2Status" value=0 #need2Status>Limited</option>
+            <option id="new2Status" value=1 #need2Status>Unlimited</option>
+        </select>
+
+    <script>
+        var selectPlease = document.getElementByID("newStatusReal");
+        var selectedValue = selectPlease.value;
+        <label for="comeon" value="selectedValue" > T</label>
+    </script>
+-->
+
         <input id="newStatus" type="number" #needStatus />
-        <div>(0 if unfulfilled, 1 if fulfilled)</div>
+        <div>(0 if limited, 1 if unlimited)</div>
     </div>
 
     <div class="need-field">
