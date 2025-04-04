@@ -12,6 +12,7 @@ import { LoginPageComponent } from './login-page/login-page.component';
 import { FundingBasketModule } from './funding-basket/funding-basket.module';
 import { BasketComponent } from './funding-basket/basket/basket.component';
 import { ProfileComponent } from './profile/profile.component';
+import { ComputerLabComponent } from './computer-lab/computer-lab.component';
 
 @NgModule({
   declarations: [
@@ -21,7 +22,8 @@ import { ProfileComponent } from './profile/profile.component';
     LoggerComponent,
     DashboardComponent,
     LoginPageComponent,
-    ProfileComponent
+    ProfileComponent,
+    ComputerLabComponent
   ],
   imports: [
     BrowserModule,
