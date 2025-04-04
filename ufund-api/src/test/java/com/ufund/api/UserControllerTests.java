@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import com.ufund.api.UserController;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
+import com.ufund.service.SubscriptionService;
 import com.ufund.dao.UserDAO;
 import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,9 @@ public class UserControllerTests {
     private UserService userService;
 
     @Mock
+    private SubscriptionService subscriptionService;
+
+    @Mock
     private HttpSession session;
 
     @Mock
@@ -34,7 +38,7 @@ public class UserControllerTests {
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        userController = new UserController(userService,userDAO);
+        userController = new UserController(userService,userDAO,subscriptionService);
     }
 
     /**

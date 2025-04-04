@@ -92,6 +92,23 @@ public class UserDAO {
     //     return null;        
     // }
     
+
+    public List<User> getAllUsers() {
+        List<User> users = new ArrayList<>();
+        try (Scanner myReader = new Scanner(userFile)) {
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine().trim();
+                if (!data.isEmpty()) {
+                    User user = this.objectMapper.readValue(data, User.class);
+                    users.add(user);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error reading users: " + e.getMessage());
+        }
+        return users;
+    }
+
     /**
      * Parses Users.txt file and returns an existing User's ID
      * @param String username
@@ -401,6 +418,43 @@ public class UserDAO {
         return false;
     }
         
-    
+    public boolean updateUser(User updatedUser) {
+        boolean updated = false;
+        try (
+            Scanner myReader = new Scanner(userFile);
+            BufferedWriter writer = new BufferedWriter(new FileWriter(tempUserFile))
+        ) {
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine().trim();
+                if (!data.isEmpty()) {
+                    User currentUser = this.objectMapper.readValue(data, User.class);
+                    if (currentUser.getUserID() == updatedUser.getUserID()) {
+                        writer.write(this.objectMapper.writeValueAsString(updatedUser));
+                        updated = true;
+                    } else {
+                        writer.write(data);
+                    }
+                    writer.newLine();
+                }
+            }
+
+            writer.close();
+            myReader.close();
+
+            if (!userFile.delete()) {
+                System.err.println("Failed to delete old Users.txt");
+                return false;
+            }
+            if (!tempUserFile.renameTo(userFile)) {
+                System.err.println("Failed to rename temp file to Users.txt");
+                return false;
+            }
+
+        }catch (Exception e) {
+            System.err.println("Error updating user: " + e.getMessage());
+            return false;
+        }
+        return updated;
+    }
     
 }

@@ -1,4 +1,3 @@
-
 {"userID":1,"username":"karam","role":1,"balance":0.0}
 {"userID":2,"username":"admin","role":2,"balance":0.0}
-{"userID":3,"username":"Aidan","role":1,"balance":810.0}
+{"userID":3,"username":"Aidan","role":1,"balance":805.0,"subscribedToProgrammingLessons":false,"subscribedToUpkeep":false}

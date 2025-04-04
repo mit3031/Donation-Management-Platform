@@ -19,6 +19,8 @@ public class User {
     @JsonProperty private String username;
     @JsonProperty private int role;
     @JsonProperty private double balance;
+    @JsonProperty private boolean subscribedToProgrammingLessons = false;
+    @JsonProperty private boolean subscribedToUpkeep = false;
 
     /** Empty User constructor used for JSON use */
     public User() {
@@ -84,6 +86,22 @@ public class User {
      */
     public void setBalance(double balance) {
         this.balance = balance;
+    }
+
+    public boolean isSubscribedToProgrammingLessons() {
+        return subscribedToProgrammingLessons;
+    }
+
+    public void setSubscribedToProgrammingLessons(boolean subscribed) {
+        this.subscribedToProgrammingLessons = subscribed;
+    }
+
+    public boolean isSubscribedToUpkeep() {
+        return subscribedToUpkeep;
+    }
+
+    public void setSubscribedToUpkeep(boolean subscribed) {
+        this.subscribedToUpkeep = subscribed;
     }
 
     @Override

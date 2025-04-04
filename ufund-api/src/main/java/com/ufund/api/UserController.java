@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ufund.dao.UserDAO;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
+import com.ufund.service.SubscriptionService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -24,15 +25,17 @@ public class UserController {
 
     private static final Logger LOG = Logger.getLogger(UserController.class.getName());
     private UserService UserService;
+    private final SubscriptionService subscriptionService;
     private UserDAO userDAO;
 
     /**
      * Constructor for UserController
      * @param userService UserService object used to provide behavior related to logging ing and authentication
      */
-    public UserController(UserService userService, UserDAO userDAO){
+    public UserController(UserService userService, UserDAO userDAO,SubscriptionService subscriptionService){
         this.UserService = userService;
         this.userDAO = userDAO;
+        this.subscriptionService = subscriptionService;
     }
 
     /**
@@ -189,6 +192,70 @@ public class UserController {
             return new ResponseEntity<>(false,HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
+    }
+
+    @PostMapping("/{userId}/lessons")
+    public ResponseEntity<String> subscribeToLessons(@PathVariable int userId) {
+        try {
+            String result = subscriptionService.subscribeToLessons(userId);
+            switch (result) {
+                case "Subscribed to Fund Programming Lessons":
+                    return new ResponseEntity<>(result, HttpStatus.OK);
+                case "User not found":
+                    return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
+                case "Insufficient balance":
+                    return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+                default:
+                    return new ResponseEntity<>("Unexpected error", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } catch (Exception e) {
+            return new ResponseEntity<>("Internal error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/{userId}/upkeep")
+    public ResponseEntity<String> subscribeToUpkeep(@PathVariable int userId) {
+        try {
+            String result = subscriptionService.subscribeToUpkeep(userId);
+            switch (result) {
+                case "Subscribed to Fund Upkeep":
+                    return new ResponseEntity<>(result, HttpStatus.OK);
+                case "User not found":
+                    return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
+                case "Insufficient balance":
+                    return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+                default:
+                    return new ResponseEntity<>("Unexpected error", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } catch (Exception e) {
+            return new ResponseEntity<>("Internal error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/{userId}/lessons/unsubscribe")
+    public ResponseEntity<String> unsubscribeFromLessons(@PathVariable int userId) {
+        try {
+            String result = subscriptionService.unsubscribeFromLessons(userId);
+            if (result.equals("User not found")) {
+                return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
+            }
+            return new ResponseEntity<>(result, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>("Internal error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("/{userId}/upkeep/unsubscribe")
+    public ResponseEntity<String> unsubscribeFromUpkeep(@PathVariable int userId) {
+        try {
+            String result = subscriptionService.unsubscribeFromUpkeep(userId);
+            if (result.equals("User not found")) {
+                return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
+            }
+            return new ResponseEntity<>(result, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>("Internal error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 }
