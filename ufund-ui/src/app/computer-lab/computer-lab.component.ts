@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { LogService } from '../log.service';
 
 
 @Component({
@@ -16,6 +17,10 @@ export class ComputerLabComponent implements OnInit {
   edu_subbed?: boolean;
   upkeep_subbed?: boolean;
 
+  constructor(
+    private logService: LogService
+  ) {}
+
   ngOnInit(): void {
     this.getSession();
   }
@@ -27,27 +32,28 @@ export class ComputerLabComponent implements OnInit {
   }
 
   education_subscribe(): void {
-    this.message="subscribed";
+    this.logService.add(`Subscribed to Education!`);
     sessionStorage.setItem("edu", "1");
     this.edu_subbed = true;
     // change user file
   }
 
   education_unsubscribe(): void {
+    this.logService.add(`Unubscribed to Education!`);
     // change user file
     sessionStorage.setItem("edu", "0");
     this.edu_subbed = false;
   }
 
   upkeep_subscribe(): void {
-    this.message="subscribed to upkeep";
+    this.logService.add(`Subscribed to Upkeep!`);
     sessionStorage.setItem("upkeep", "1");
     // update user file
     this.upkeep_subbed = true;
   }
 
   upkeep_unsubscibe(): void {
-    this.message="unsubscribed from upkeep";
+    this.logService.add(`Unsubscribed from Upkeep!`);
     sessionStorage.setItem("upkeep", "0");
     // update user file
     this.upkeep_subbed = false;
