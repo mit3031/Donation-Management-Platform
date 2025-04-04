@@ -518,7 +518,7 @@ public class BasketDAO {
                             // keep quantity the same
                             // need isnt updated so we dont create a new need
 
-                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(),1,needName);
+                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(),0,needName);
                             
                             message = "SUCCESS";
                             return message;
