@@ -372,7 +372,6 @@ public class BasketController {
         }
     }
 
-    // BELOW IS UNDER REVISION
     /**
     * Handles the purchase of a specific need from a helper's basket.
     * @Author Marvynn Talusan

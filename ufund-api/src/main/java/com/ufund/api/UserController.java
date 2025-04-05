@@ -194,6 +194,12 @@ public class UserController {
         return new ResponseEntity<>(false,HttpStatus.NOT_MODIFIED);
     }
 
+    /**
+     * Controller function that will take in a userID and make them subscribe to lessons, while also deducting an intial balance
+     * @Author Marvynn Talusan
+     * @param userId UserID that requests to subscribe
+     * @return Result in the form of string and an accompanying HTTP status
+     */
     @PostMapping("/{userId}/lessons")
     public ResponseEntity<String> subscribeToLessons(@PathVariable int userId) {
         try {
@@ -205,6 +211,8 @@ public class UserController {
                     return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
                 case "Insufficient balance":
                     return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+                case "Already subscribed to lessons":
+                    return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
                 default:
                     return new ResponseEntity<>("Unexpected error", HttpStatus.INTERNAL_SERVER_ERROR);
             }
@@ -213,6 +221,12 @@ public class UserController {
         }
     }
 
+    /**
+     * Controller function that will take in a userID and make them subscribe to upkeep, while also deducting an intial balance
+     * @Author Marvynn Talusan
+     * @param userId UserID that requests to subscribe
+     * @return Result in the form of string and an accompanying HTTP status
+     */
     @PostMapping("/{userId}/upkeep")
     public ResponseEntity<String> subscribeToUpkeep(@PathVariable int userId) {
         try {
@@ -224,6 +238,8 @@ public class UserController {
                     return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
                 case "Insufficient balance":
                     return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+                case "Already subscribed to upkeep":
+                    return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
                 default:
                     return new ResponseEntity<>("Unexpected error", HttpStatus.INTERNAL_SERVER_ERROR);
             }
@@ -232,6 +248,12 @@ public class UserController {
         }
     }
 
+    /**
+     * Controller function that will take in a userID and make the unsubscribe to lessons, by changing the boolean value in the user model
+     * @Author Marvynn Talusan
+     * @param UserID that requests to unsubscribe
+     * @return Result in the form of string
+     */
     @PostMapping("/{userId}/lessons/unsubscribe")
     public ResponseEntity<String> unsubscribeFromLessons(@PathVariable int userId) {
         try {
@@ -239,20 +261,37 @@ public class UserController {
             if (result.equals("User not found")) {
                 return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
             }
-            return new ResponseEntity<>(result, HttpStatus.OK);
+
+            if (result.equals("Already not subscribed to lessons")) { //User wasn't subscribed in the first place
+                return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+            }
+
+            return new ResponseEntity<>(result, HttpStatus.OK); //Unsubscribe successful
         } catch (Exception e) {
             return new ResponseEntity<>("Internal error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
+    /**
+     * Function that will take in a userID and make the unsubscribe to upkeep, by changing the boolean value in the user model
+     * @Author Marvynn Talusan
+     * @param UserID that requests to unsubscribe
+     * @return Result in the form of string
+     */
     @PostMapping("/{userId}/upkeep/unsubscribe")
     public ResponseEntity<String> unsubscribeFromUpkeep(@PathVariable int userId) {
         try {
             String result = subscriptionService.unsubscribeFromUpkeep(userId);
+
             if (result.equals("User not found")) {
                 return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
             }
-            return new ResponseEntity<>(result, HttpStatus.OK);
+
+            if (result.equals("Already not subscribed to upkeep")) { //User wasn't subscribed in the first place
+                return new ResponseEntity<>(result, HttpStatus.BAD_REQUEST);
+            }
+
+            return new ResponseEntity<>(result, HttpStatus.OK); // Unsubscribe successful
         } catch (Exception e) {
             return new ResponseEntity<>("Internal error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
