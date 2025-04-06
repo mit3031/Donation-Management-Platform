@@ -92,7 +92,12 @@ public class UserDAO {
     //     return null;        
     // }
     
-
+    /**
+    * Returns a list of all users currently in the program
+    * @param Nothing
+    * @return A list of users
+    * @Author Marvynn Talusan
+    */
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
         try (Scanner myReader = new Scanner(userFile)) {
@@ -417,7 +422,13 @@ public class UserDAO {
         }
         return false;
     }
-        
+    
+    /**
+    * When a user's attributes is changed, call this function to update the changes to the txt file
+    * @param User user object
+    * @return boolean value if the update was successful or not
+    * @Author Marvynn Talusan
+    */
     public boolean updateUser(User updatedUser) {
         boolean updated = false;
         try (

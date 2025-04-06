@@ -2,6 +2,7 @@ package com.ufund.api;
 
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 import com.ufund.api.UserController;
@@ -384,4 +385,359 @@ public class UserControllerTests {
     //     assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
     //     verify(userDAO,times(1)).deductBalance("karam",100);
     // }
+
+    /**
+    * Tests successful subscription to programming lessons
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToLessons_WhenValidUser_ReturnsOk() {
+        when(subscriptionService.subscribeToLessons(anyInt()))
+            .thenReturn("Subscribed to Fund Programming Lessons");
+
+        ResponseEntity<String> response = userController.subscribeToLessons(1);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Subscribed to Fund Programming Lessons", response.getBody());
+        verify(subscriptionService).subscribeToLessons(1);
+    }
+
+    /**
+    * Tests subscription attempt with non-existent user
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToLessons_WhenUserNotFound_ReturnsNotFound() {
+       
+        when(subscriptionService.subscribeToLessons(anyInt()))
+            .thenReturn("User not found");
+        
+        ResponseEntity<String> response = userController.subscribeToLessons(999);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("User not found", response.getBody());
+    }
+
+    /**
+    * Tests subscription attempt with insufficient balance
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToLessons_WhenInsufficientBalance_ReturnsBadRequest() {
+        
+        when(subscriptionService.subscribeToLessons(anyInt()))
+            .thenReturn("Insufficient balance");
+
+        ResponseEntity<String> response = userController.subscribeToLessons(1);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Insufficient balance", response.getBody());
+    }
+
+    /**
+    * Tests duplicate subscription attempt
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToLessons_WhenAlreadySubscribed_ReturnsBadRequest() {
+        
+        when(subscriptionService.subscribeToLessons(anyInt()))
+            .thenReturn("Already subscribed to lessons");
+
+        ResponseEntity<String> response = userController.subscribeToLessons(1);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Already subscribed to lessons", response.getBody());
+    }
+
+    /**
+    * Tests unexpected service response
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToLessons_WhenUnknownResponse_ReturnsServerError() {
+        
+        when(subscriptionService.subscribeToLessons(anyInt()))
+            .thenReturn("Unknown response");
+
+        ResponseEntity<String> response = userController.subscribeToLessons(1);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Unexpected error", response.getBody());
+    }
+
+    /**
+    * Tests exception handling during subscription
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToLessons_WhenServiceThrowsException_ReturnsServerError() {
+
+        when(subscriptionService.subscribeToLessons(anyInt()))
+            .thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<String> response = userController.subscribeToLessons(1);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertTrue(response.getBody().contains("Internal error"));
+    }
+
+    /**
+    * Tests successful subscription to fund upkeep service
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToUpkeep_WhenValidUser_ReturnsOk() {
+
+        when(subscriptionService.subscribeToUpkeep(anyInt()))
+            .thenReturn("Subscribed to Fund Upkeep");
+
+        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Subscribed to Fund Upkeep", response.getBody());
+        verify(subscriptionService).subscribeToUpkeep(1);
+    }
+
+    /**
+    * Tests upkeep subscription for non-existent user
+    *@Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToUpkeep_WhenUserNotFound_ReturnsNotFound() {
+
+        when(subscriptionService.subscribeToUpkeep(anyInt()))
+            .thenReturn("User not found");
+
+        ResponseEntity<String> response = userController.subscribeToUpkeep(999);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("User not found", response.getBody());
+    }
+
+    /**
+    * Tests upkeep subscription with insufficient funds
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToUpkeep_WhenInsufficientBalance_ReturnsBadRequest() {
+
+        when(subscriptionService.subscribeToUpkeep(anyInt()))
+            .thenReturn("Insufficient balance");
+
+        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Insufficient balance", response.getBody());
+    }
+
+    /**
+    * Tests duplicate upkeep subscription attempt
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToUpkeep_WhenAlreadySubscribed_ReturnsConflict() {
+
+        when(subscriptionService.subscribeToUpkeep(anyInt()))
+            .thenReturn("Already subscribed to upkeep");
+
+        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Already subscribed to upkeep", response.getBody());
+    }
+
+    /**
+    * Tests unexpected service response for upkeep subscription
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToUpkeep_WhenUnknownResponse_ReturnsServerError() {
+        
+        when(subscriptionService.subscribeToUpkeep(anyInt()))
+            .thenReturn("Unknown status");
+
+        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Unexpected error", response.getBody());
+    }
+
+    /**
+    * Tests exception handling during upkeep subscription
+    * @Author Marvynn Talusan
+    */
+    @Test
+    void subscribeToUpkeep_WhenServiceThrowsException_ReturnsServerError() {
+
+        when(subscriptionService.subscribeToUpkeep(anyInt()))
+            .thenThrow(new RuntimeException("Database connection failed"));
+
+        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertTrue(response.getBody().startsWith("Internal error"));
+    }
+
+    /**
+     * Tests successful unsubscription from programming lessons
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromLessons_WhenSubscribed_ReturnsOk() {
+
+        when(subscriptionService.unsubscribeFromLessons(anyInt()))
+            .thenReturn("Unsubscribed from Fund Programming Lessons");
+
+        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Unsubscribed from Fund Programming Lessons", response.getBody());
+        verify(subscriptionService).unsubscribeFromLessons(1);
+    }
+
+    /**
+     * Tests unsubscription for non-existent user
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromLessons_WhenUserNotFound_ReturnsNotFound() {
+
+        when(subscriptionService.unsubscribeFromLessons(anyInt()))
+            .thenReturn("User not found");
+
+        ResponseEntity<String> response = userController.unsubscribeFromLessons(999);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("User not found", response.getBody());
+    }
+
+    /**
+     * Tests unsubscription when user wasn't subscribed
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromLessons_WhenNotSubscribed_ReturnsBadRequest() {
+
+        when(subscriptionService.unsubscribeFromLessons(anyInt()))
+            .thenReturn("Already not subscribed to lessons");
+
+        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Already not subscribed to lessons", response.getBody());
+    }
+
+    /**
+     * Tests exception handling during unsubscription
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromLessons_WhenServiceThrowsException_ReturnsServerError() {
+
+        when(subscriptionService.unsubscribeFromLessons(anyInt()))
+            .thenThrow(new RuntimeException("Database timeout"));
+
+        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertTrue(response.getBody().startsWith("Internal error"));
+    }
+
+    /**
+     * Tests unexpected service response handling
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromLessons_WhenUnknownResponse_ReturnsOkByDefault() {
+
+        when(subscriptionService.unsubscribeFromLessons(anyInt()))
+            .thenReturn("Unexpected response");
+
+        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Unexpected response", response.getBody());
+    }
+
+    /**
+     * Tests successful unsubscription from fund upkeep service  
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromUpkeep_WhenSubscribed_ReturnsOk() {
+
+        when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
+            .thenReturn("Unsubscribed from Fund Upkeep");
+
+        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Unsubscribed from Fund Upkeep", response.getBody());
+        verify(subscriptionService).unsubscribeFromUpkeep(1);
+    }
+
+    /**
+     * Tests unsubscription for non-existent user
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromUpkeep_WhenUserNotFound_ReturnsNotFound() {
+
+        when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
+            .thenReturn("User not found");
+
+        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(999);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("User not found", response.getBody());
+    }
+
+    /**
+     * Tests unsubscription when user wasn't subscribed to upkeep
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromUpkeep_WhenNotSubscribed_ReturnsBadRequest() {
+
+        when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
+            .thenReturn("Already not subscribed to upkeep");
+
+        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Already not subscribed to upkeep", response.getBody());
+    }
+
+    /**
+     * Tests exception handling during upkeep unsubscription
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromUpkeep_WhenServiceThrowsException_ReturnsServerError() {
+
+        when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
+            .thenThrow(new RuntimeException("Database connection failed"));
+
+        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertTrue(response.getBody().startsWith("Internal error"));
+    }
+
+    /**
+     * Tests handling of unexpected service responses
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void unsubscribeFromUpkeep_WhenUnknownResponse_ReturnsOkByDefault() {
+
+        when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
+            .thenReturn("Unexpected response");
+
+        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Unexpected response", response.getBody());
+    }
 }

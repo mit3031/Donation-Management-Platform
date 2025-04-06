@@ -200,7 +200,7 @@ public class UserController {
      * @param userId UserID that requests to subscribe
      * @return Result in the form of string and an accompanying HTTP status
      */
-    @PostMapping("/{userId}/lessons")
+    @PostMapping("/{userId}/lessons/subscribe")
     public ResponseEntity<String> subscribeToLessons(@PathVariable int userId) {
         try {
             String result = subscriptionService.subscribeToLessons(userId);
@@ -227,7 +227,7 @@ public class UserController {
      * @param userId UserID that requests to subscribe
      * @return Result in the form of string and an accompanying HTTP status
      */
-    @PostMapping("/{userId}/upkeep")
+    @PostMapping("/{userId}/upkeep/subscribe")
     public ResponseEntity<String> subscribeToUpkeep(@PathVariable int userId) {
         try {
             String result = subscriptionService.subscribeToUpkeep(userId);

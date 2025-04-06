@@ -200,7 +200,7 @@ public class SubscriptionService {
      * @param Nothing
      * @return void
      */
-    @Scheduled(fixedRate = 5000)
+    @Scheduled(fixedRate = 7000) // Every 7 seconds
     public void deductSubscriptions() {
         LOG.info("Starting subscription deductions for " + userMap.size() + " users");
         int successCount = 0;
