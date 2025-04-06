@@ -206,9 +206,10 @@ public class UserControllerTests {
     }
 
     /**
-     * Test that getBalance() returns NOT_MODIFIED if the user does not exist.
+     * Test that getBalance() returns NOT_FOUND if the user does not exist.
      * @author Maximillian K. Beale
      * @author Aidan Mayes Poduslo
+     * @author Marvynn Talusan
      */
     @Test
     public void testGetBalance_InvalidUser() throws Exception{
@@ -216,27 +217,28 @@ public class UserControllerTests {
 
         ResponseEntity<Double> response = userController.getBalance(10);
 
-        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
     /**
-     * Test the addBalance() returns OK if everything is valid.
-     * @throws Exception
-     * @author Maximillian K. Beale
+     * Tests successful balance addition for existing user
+     * @Author Marvynn Talusan
      */
     @Test
-    public void testAddBalance() throws Exception{
-        User user = new User(1, "dumb", 1); 
+    void addBalance_ReturnsOk() throws Exception {
 
-        when(userDAO.getUser(user.getUserID())).thenReturn(user);
+        User testUser = new User(1, "testUser", 1);
+        int amount = 100;
+        
+        when(userDAO.getUser(testUser.getUserID())).thenReturn(testUser);
+        when(userDAO.addBalance(testUser.getUserID(), amount)).thenReturn(true);
 
-        when(userDAO.addBalance(user.getUserID(),100)).thenReturn(true);
-
-
-        ResponseEntity<Boolean> response = userController.addBalance(user.getUserID(),100);
+        ResponseEntity<Boolean> response = userController.addBalance(testUser.getUserID(), amount);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(userDAO,times(1)).addBalance(10,100);
+        assertTrue(response.getBody());
+        verify(userDAO).getUser(testUser.getUserID());
+        verify(userDAO).addBalance(testUser.getUserID(), amount);
     }
 
     /**

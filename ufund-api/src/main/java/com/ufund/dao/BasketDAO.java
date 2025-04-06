@@ -583,7 +583,7 @@ public class BasketDAO {
      * @return String
      * @Author Marvynn Talusan
      */
-    private String formatTimestamp(String isoTimestamp) {
+    public String formatTimestamp(String isoTimestamp) {
         LocalDateTime dateTime = LocalDateTime.parse(isoTimestamp);
         return dateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm:ss a"));
     }
@@ -594,7 +594,7 @@ public class BasketDAO {
      * @throws IOException
      * @author Marvynn Talusan
      */
-    private String formatPurchaseEntry(Map<String, Object> record) throws IOException {
+    public String formatPurchaseEntry(Map<String, Object> record) throws IOException {
         String baseMessage = String.format(
             "You bought %d quantities of %s for $%.2f at %s",
             (Integer) record.get("quantity"),

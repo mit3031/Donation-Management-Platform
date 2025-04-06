@@ -3,19 +3,30 @@ package com.ufund.dao;
 import com.ufund.dao.NeedDAO;
 import com.ufund.models.Need;
 import com.ufund.models.Basket;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.dao.BasketDAO;
 import com.ufund.dao.UserDAO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 //import org.springframework.http.ResponseEntity;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 
 import static org.junit.jupiter.api.Assertions.*;
 // import static org.mockito.ArgumentMatchers.anyString;
@@ -23,8 +34,11 @@ import static org.junit.jupiter.api.Assertions.*;
 // import static org.mockito.Mockito.doReturn;
 // import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+
+@ExtendWith(MockitoExtension.class)
 public class BasketDAOTests {
 
     private BasketDAO basketDAO;
@@ -35,7 +49,7 @@ public class BasketDAOTests {
     private final String tempBasketPath = "data/TempBaskets.txt";
     private final String needPath = "data/Needs.txt";
     private final String tempNeedPath = "data/TempNeeds.txt";
-
+    private final String PURCHASE_HISTORY_FILE = "data/Purchases.txt";
 
     /**
      * Sets up the test environment by initializing the NeedDAO and clearing the Needs.txt file.
@@ -48,6 +62,7 @@ public class BasketDAOTests {
         needDAO = new NeedDAO();
         clearFiles();
         clearTempFiles();
+        clearPurchaseFile();
     }
 
         /**
@@ -69,6 +84,14 @@ public class BasketDAOTests {
             file.getParentFile().mkdirs();
             file.createNewFile();
         }
+
+        file = new File(PURCHASE_HISTORY_FILE);
+        if (file.exists()) {
+            new BufferedWriter(new FileWriter(file, false)).close();
+        } else {
+            file.getParentFile().mkdirs();
+            file.createNewFile();
+        }
     }
     
     /**
@@ -82,6 +105,17 @@ public class BasketDAOTests {
         file = new File(tempNeedPath);
         if (file.exists()) {
             file.delete();
+        }
+    }
+
+    /**
+     * Specifically clears the purchase history file before each test.
+     * This ensures test isolation for purchase recording tests.
+     */
+    private void clearPurchaseFile() throws IOException {
+        File file = new File(PURCHASE_HISTORY_FILE);
+        if (file.exists()) {
+            new BufferedWriter(new FileWriter(file, false)).close();
         }
     }
 
@@ -799,4 +833,367 @@ public class BasketDAOTests {
         assertFalse(basketDAO.getAllHelperIDs().contains(890));
         assertNull(basketDAO.getBasket(890));
     }
+
+    // Below is the Unit Test for Purchase Basket And Purchase History that we use
+
+    /**
+     * Test that purchaseBasketN returns "NO_BASKET" when helper has no basket.
+     * @Author Marvynn Talusasn
+     */
+    @Test
+    void testPurchaseBasketN_NoBasket() throws IOException {
+        String result = basketDAO.purchaseBasketN(1, 101, 1);
+        assertEquals("NO_BASKET", result);
+    }
+
+    /**
+     * Test that purchaseBasketN returns "EMPTY" when basket exists but contains no needs.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testPurchaseBasketN_EmptyBasket() throws IOException {
+        // Setup empty basket
+        Basket basket = new Basket(new ArrayList<>());
+        basketDAO.addBasket(basket);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), 101, 1);
+        assertEquals("EMPTY", result);
+    }
+
+    /**
+     * Test that purchaseBasketN returns "NEED_NOT_FOUND" when requested need ID isn't in basket.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testPurchaseBasketN_NeedNotFound() throws IOException {
+        // Setup two different needs
+        Need needInBasket = new Need("InBasket", 5, 10.0, 0, "Essential");
+        Need needToPurchase = new Need("ToPurchase", 5, 10.0, 0, "Essential");
+        needDAO.createNeed(needInBasket);
+        needDAO.createNeed(needToPurchase);
+        
+        // Setup basket with only one need
+        List<Integer> needs = new ArrayList<>();
+        needs.add(needInBasket.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), 
+            needToPurchase.getNeedID(), 1);
+        assertEquals("NEED_NOT_FOUND", result);
+    }
+
+    /**
+     * Test that purchaseBasketN returns "INVALID_QUANTITY" when requested quantity exceeds available.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testPurchaseBasketN_InvalidQuantity() throws IOException {
+        // Setup test need and basket
+        Need need = new Need("Food", 5, 10.0, 0, "Essential");
+        needDAO.createNeed(need);
+        
+        List<Integer> needs = new ArrayList<>();
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), need.getNeedID(), 6);
+        assertEquals("INVALID_QUANTITY", result);
+    }
+
+    /**
+     * Test that purchaseBasketN returns "INSUFFICIENT_BALANCE" when user lacks funds.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testPurchaseBasketN_InsufficientBalance() throws IOException {
+        // Setup test need and basket
+        Need need = new Need("Food", 5, 10.0, 0, "Essential");
+        needDAO.createNeed(need);
+        
+        List<Integer> needs = new ArrayList<>();
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        // Mock insufficient balance
+        when(userDAO.getBalance(basket.getHelperID())).thenReturn(15.0);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), need.getNeedID(), 2);
+        assertEquals("INSUFFICIENT_BALANCE", result);
+    }
+
+    /**
+     * Test that purchaseBasketN returns "SUCCESS" and properly updates quantity for regular needs with a status of 0
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testPurchaseBasketN_Success_RegularNeed() throws IOException {
+        // Setup test need and basket
+        Need need = new Need("Food", 5, 10.0, 0, "Essential");
+        needDAO.createNeed(need);
+        
+        List<Integer> needs = new ArrayList<>();
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        // Mock sufficient balance
+        when(userDAO.getBalance(basket.getHelperID())).thenReturn(100.0);
+        when(userDAO.deductBalance(basket.getHelperID(), 20.0)).thenReturn(true);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), need.getNeedID(), 2);
+        assertEquals("SUCCESS", result);
+        
+        // Verify need was updated
+        Need updatedNeed = needDAO.getNeedfromID(need.getNeedID());
+        assertEquals(3, updatedNeed.getQuantity());
+    }
+
+    /**
+     * Test that purchaseBasketN returns "SUCCESS" without changing quantity for special needs (status=1).
+     * @Author Marvynn Talusan
+     */
+
+    @Test
+    void testPurchaseBasketN_Success_SpecialNeed() throws IOException {
+        // Setup test need (status=1) and basket
+        Need need = new Need("Medicine", 5, 10.0, 1, "Special");
+        needDAO.createNeed(need);
+        
+        List<Integer> needs = new ArrayList<>();
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        //sufficient balance
+        when(userDAO.getBalance(basket.getHelperID())).thenReturn(100.0);
+        when(userDAO.deductBalance(basket.getHelperID(), 20.0)).thenReturn(true);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), need.getNeedID(), 2);
+        assertEquals("SUCCESS", result);
+        
+        // Verify need quantity wasn't changed (special need)
+        Need updatedNeed = needDAO.getNeedfromID(need.getNeedID());
+        assertEquals(5, updatedNeed.getQuantity());
+    }
+
+    /**
+     * Test that purchaseBasketN returns "SUCCESS" and removes need when quantity reaches zero.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testPurchaseBasketN_Success_FullyFulfilled() throws IOException {
+        // Setup test need and basket
+        Need need = new Need("Food", 2, 10.0, 0, "Essential");
+        needDAO.createNeed(need);
+        
+        List<Integer> needs = new ArrayList<>();
+        needs.add(need.getNeedID());
+        Basket basket = new Basket(needs);
+        basketDAO.addBasket(basket);
+        
+        // sufficient balance
+        when(userDAO.getBalance(basket.getHelperID())).thenReturn(100.0);
+        when(userDAO.deductBalance(basket.getHelperID(), 20.0)).thenReturn(true);
+        
+        String result = basketDAO.purchaseBasketN(basket.getHelperID(), need.getNeedID(), 2);
+        assertEquals("SUCCESS", result);
+        
+        // Verify need was removed
+        assertNull(needDAO.getNeedfromID(need.getNeedID()));
+        
+        // Verify basket need was removed
+        assertFalse(basketDAO.getBasketNeedIDs(basket.getHelperID()).contains(need.getNeedID()));
+    }
+
+    /**
+     * Test that recordPurchaseTransaction successfully writes a purchase record to file.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testRecordPurchaseTransaction_Success() throws IOException {
+    
+        int userId = 1;
+        int needId = 101;
+        int quantity = 2;
+        double total = 29.99;
+        int status = 0;
+        String needName = "Notebook";
+
+  
+        basketDAO.recordPurchaseTransaction(userId, needId, quantity, total, status, needName);
+
+        List<String> lines = Files.readAllLines(Paths.get(PURCHASE_HISTORY_FILE));
+        assertEquals(1, lines.size());
+        assertTrue(lines.get(0).contains("\"userId\":" + userId));
+        assertTrue(lines.get(0).contains("\"needName\":\"" + needName + "\""));
+    }
+
+    /**
+     * Test that recordPurchaseTransaction appends to existing file without overwriting.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testRecordPurchaseTransaction_AppendsToFile() throws IOException {
+        
+        new FileWriter(PURCHASE_HISTORY_FILE, false).close();
+    
+        // 1. Write initial record WITH newline
+        String initialRecord = "{\"userId\":1,\"needId\":100,\"quantity\":1,\"total\":10.0}\n";
+        Files.write(Paths.get(PURCHASE_HISTORY_FILE), 
+                initialRecord.getBytes(),
+                StandardOpenOption.CREATE);
+        
+        // 2. Add new record
+        basketDAO.recordPurchaseTransaction(2, 101, 3, 45.0, 1, "Textbook");
+        
+        List<String> lines = Files.readAllLines(Paths.get(PURCHASE_HISTORY_FILE));
+        assertEquals(2, lines.size(), 
+            "Should have 2 records - actual lines: " + lines);
+        assertTrue(lines.get(0).contains("\"userId\":1"), 
+            "First record should contain initial data");
+        assertTrue(lines.get(1).contains("\"userId\":2"), 
+            "Second record should contain new data");
+    }
+
+    /**
+     * Test that recordPurchaseTransaction handles all required fields correctly.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testRecordPurchaseTransaction_AllFieldsPresent() throws IOException {
+
+        basketDAO.recordPurchaseTransaction(1, 101, 2, 20.0, 0, "Pencil");
+
+        String record = Files.readString(Paths.get(PURCHASE_HISTORY_FILE));
+        assertTrue(record.contains("\"userId\":1"));
+        assertTrue(record.contains("\"needId\":101"));
+        assertTrue(record.contains("\"quantity\":2"));
+        assertTrue(record.contains("\"total\":20.0"));
+        assertTrue(record.contains("\"status\":0"));
+        assertTrue(record.contains("\"needName\":\"Pencil\""));
+        assertTrue(record.contains("\"timestamp\""));
+    }
+
+    /**
+     * Test that recordPurchaseTransaction creates file if it doesn't exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testRecordPurchaseTransaction_CreatesFile() {
+        //Ensure file dosen't exist
+        new File(PURCHASE_HISTORY_FILE).delete();
+
+        basketDAO.recordPurchaseTransaction(1, 101, 1, 10.0, 0, "Eraser");
+
+        // Verify
+        assertTrue(Files.exists(Paths.get(PURCHASE_HISTORY_FILE)));
+    }
+
+    /**
+     * Test that formatTimestamp correctly converts ISO timestamp to readable format.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testFormatTimestamp() {
+        String isoTime = "2023-12-15T14:30:45.123";
+        String formatted = basketDAO.formatTimestamp(isoTime);
+        assertTrue(formatted.matches("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}:\\d{2} (AM|PM)"));
+    }
+
+    /**
+     * Test that formatPurchaseEntry creates correct message for regular purchases.
+     * @Autho Marvynn Talusan
+     */
+    @Test
+    void testFormatPurchaseEntry_Regular() throws Exception {
+        Map<String, Object> record = new HashMap<>();
+        record.put("quantity", 2);
+        record.put("needName", "Notebook");
+        record.put("total", 29.99);
+        record.put("timestamp", "2023-12-15T14:30:45.123");
+        record.put("status", 0);
+        
+        String result = basketDAO.formatPurchaseEntry(record);
+        assertTrue(result.contains("You bought 2 quantities of Notebook for $29.99"));
+        assertFalse(result.contains("fulfilled"));
+    }
+
+    /**
+     * Test that formatPurchaseEntry adds fulfillment text for status=1 purchases.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testFormatPurchaseEntry_Fulfilled() throws Exception {
+        Map<String, Object> record = new HashMap<>();
+        record.put("quantity", 1);
+        record.put("needName", "Textbook");
+        record.put("total", 45.00);
+        record.put("timestamp", "2023-12-15T14:30:45.123");
+        record.put("status", 1);
+        
+        String result = basketDAO.formatPurchaseEntry(record);
+        assertTrue(result.contains("You have fulfilled Textbook"));
+    }
+
+    /**
+     * Test that getUserPurchaseHistory returns empty list when no purchases exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserPurchaseHistory_NoPurchases() throws IOException {
+    
+        new FileWriter(PURCHASE_HISTORY_FILE, false).close();
+        
+        List<String> history = basketDAO.getUserPurchaseHistory(1);
+        assertTrue(history.isEmpty());
+    }
+
+    /**
+     * Test that getUserPurchaseHistory correctly filters by user ID.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserPurchaseHistory_FiltersByUser() throws IOException {
+
+        String purchase1 = "{\"userId\":1,\"needId\":101,\"quantity\":2,\"total\":20.0,\"status\":0,\"needName\":\"Pencil\",\"timestamp\":\"2023-12-15T14:30:45.123\"}";
+        String purchase2 = "{\"userId\":2,\"needId\":102,\"quantity\":1,\"total\":15.0,\"status\":1,\"needName\":\"Notebook\",\"timestamp\":\"2023-12-15T14:35:00.000\"}";
+        
+        Files.write(Paths.get(PURCHASE_HISTORY_FILE), 
+                (purchase1 + "\n" + purchase2).getBytes(),
+                StandardOpenOption.CREATE);
+        
+        List<String> user1History = basketDAO.getUserPurchaseHistory(1);
+        assertEquals(1, user1History.size());
+        assertTrue(user1History.get(0).contains("Pencil"));
+        
+        List<String> user2History = basketDAO.getUserPurchaseHistory(2);
+        assertEquals(1, user2History.size());
+        assertTrue(user2History.get(0).contains("Notebook"));
+    }
+
+    /**
+     * Test that getUserPurchaseHistory returns multiple entries in order.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserPurchaseHistory_MultipleEntries() throws IOException {
+       // Setup with complete purchase records
+        String purchase1 = "{\"userId\":1,\"needId\":101,\"quantity\":1,\"total\":10.0,\"status\":0,\"needName\":\"First\",\"timestamp\":\"2023-12-15T14:30:00.000\"}";
+        String purchase2 = "{\"userId\":1,\"needId\":102,\"quantity\":2,\"total\":20.0,\"status\":0,\"needName\":\"Second\",\"timestamp\":\"2023-12-15T14:35:00.000\"}";
+        
+        Files.write(Paths.get(PURCHASE_HISTORY_FILE), 
+                (purchase1 + "\n" + purchase2).getBytes(),
+                StandardOpenOption.CREATE);
+        
+        List<String> history = basketDAO.getUserPurchaseHistory(1);
+        assertEquals(2, history.size(), 
+            "Should return 2 purchases. Actual: " + history.size());
+        assertTrue(history.get(0).contains("First"), 
+            "First purchase should be first in list");
+        assertTrue(history.get(1).contains("Second"), 
+            "Second purchase should be second in list");
+        }
 }
