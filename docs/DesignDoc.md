@@ -216,7 +216,15 @@ Finally, our Controller is another important principle have worked to implement.
 
 > _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
 
-**In Sprint 2, we addressed the Principles of Controller and Pure Fabrication.**
+**Single Responsibility**
+
+Single responsibility is one of the fundamental principles of Object-Oriented Design that says each class should have only one distinct purpose. The focus on the single responsibility ensures that each class should encapsulate a distinct functionality, and thus the code becomes more readable, maintainable, and extensible. In our project, this principle is first demonstrated in our Models, where each class, such as Need.java or Cupboard.java, is concerned with handling its own behaviors and attributes without being intermingled with unrelated concerns.
+
+The design of our NeedController also demonstrates the Single Responsibility Principle. By confining its responsibility to handling API requests and organizing responses, the controller avoids the problems of mixed responsibilities. This tight boundary guarantees that the NeedController doesn't mix business logic or data persistence, leaving them to dedicated service or DAO classes. Not only does the separation of duties make testing easier by allowing us to test controllers independently, but it also makes our API interactions straightforward and simple to maintain.
+
+Similarly, our Data Access Object (DAO) classes also adhere to this principle rigidly. For instance, the NeedDAO solely handles file operations for persisting need data. With file input/output logic encapsulated in a separate DAO of its own, we can replace or modify our persistence mechanism without the need to alter the logic within our Models or Controllers. This decoupling minimizes side effects during modification and enhances overall system robustness by preventing unexpected interactions among the various parts of our application.
+
+The Angular framework also promotes the separation of concerns, dividing the application into definitive, manageable segments. The user interface in Angular consists of components that handle presentation and view logic, while services wrap business rules and data interactions. Angular modules provide organized structures, grouping related components, services, and other features together. This pattern not only encourages developers to separate concerns, echoing the Single Responsibility Principle, but also aids in maintaining a maintainable and scalable codebase as the application grows.
 
 **Controller:**
 
@@ -237,9 +245,7 @@ Pure Fabrication is setting responsibilities to an entity outside of the busines
 
 In our User Interface, we have classes purely dedicated to the details of a singular object, similar to the object classes in our backend. These would be the interfaces basket.ts, login.ts, and need.ts. All three of these files tell the attributes of what an “object” of that type would have – they repeat the attributes given in the .java class files. These ‘data’ classes are used when communicating with our backend. If our backend returns a Need object, we can use our Need interface to keep that object consistent. Also in our User Interface, we have dedicated Service classes that exclusively handle the communication between the UI’s requests to the backend. These files in our front-end are not a concept in our problem domain. The responsibilities of these services are strongly related to themselves, being calls to their respective controller (login.service has UserController, etc). This allows the components to have the sole responsibility of displaying the data from service calls. This was all added in our Sprint 2. This is because Sprint 1 did not have an UI. 
 
-Another example of Pure Fabrication being used would be in our NeedDAO, BasketDAO, and UserDAO classes. These are all Pure Fabrication classes, where they carry no data at all. They instead have the purpose of saving their respective objects to files within our system. This allows our data classes, Need, Basket, User, all be data storing objects. This keeps almost all of the logic out of these data classes. The BasketDAO, Basket, UserDAO, and User were all added in Sprint 2 to help develop this Object Oriented Principle. Finally, the UserService class also serves as Pure Fabrication, as it is not a concept in our problem domain that enables the rest of the User suite to act easier. 
-	
-	
+Another example of Pure Fabrication being used would be in our NeedDAO, BasketDAO, and UserDAO classes. These are all Pure Fabrication classes, where they carry no data at all. They instead have the purpose of saving their respective objects to files within our system. This allows our data classes, Need, Basket, User, all be data storing objects. This keeps almost all of the logic out of these data classes. The BasketDAO, Basket, UserDAO, and User were all added in Sprint 2 to help develop this Object Oriented Principle. Finally, the UserService class also serves as Pure Fabrication, as it is not a concept in our problem domain that enables the rest of the User suite to act easier. 	
 
 
 > _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
