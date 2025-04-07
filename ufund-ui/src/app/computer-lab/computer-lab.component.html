@@ -20,27 +20,28 @@
 <p>{{message}}</p>
 
 <ng-template [ngIf]="this.username && this.role == 1">
-    <div *ngIf="!edu_subbed">
+    <p>If you want to support Recievers developing their skills, 
+        you can here.</p>
+    <div *ngIf="edu_subbed=='false'">
         <button mat-stroked-button (click)="this.education_subscribe()">
             Subscribe to Education!
         </button>
-        <p>If you want to support Recievers developing their skills, 
-            you can here.</p>
     </div>
-    <div *ngIf="edu_subbed">
+    <div *ngIf="edu_subbed=='true'">
         <button mat-stroked-button (click)="this.education_unsubscribe()">
             Unsubscribe from Education!
         </button>
     </div>
     <br style="width: 30%;">
-    <div *ngIf="!upkeep_subbed">
+    <p>Upkeep works to pay for assorted needs,
+        such as electricity, internet, and other utilties. </p>
+    <div *ngIf="upkeep_subbed=='false'">
         <button mat-stroked-button (click)="this.upkeep_subscribe()">
             Subscribe to Upkeep!
         </button>
-        <p>Upkeep works to pay for assorted needs,
-            such as electricity, internet, and other utilties. </p>
+        
     </div>
-    <div *ngIf="upkeep_subbed">
+    <div *ngIf="upkeep_subbed=='true'">
         <button mat-stroked-button (click)="this.upkeep_unsubscibe()">
             Unsubscribe from Upkeep!
         </button>

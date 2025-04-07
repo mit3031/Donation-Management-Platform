@@ -65,6 +65,8 @@ export class LoginService {
     sessionStorage.setItem("username", user.username);
     sessionStorage.setItem("role", user.role.toString());
     sessionStorage.setItem("balance", user.balance.toFixed(2));
+    sessionStorage.setItem("education", user.subscribedToProgrammingLessons.toString());
+    sessionStorage.setItem("upkeep", user.subscribedToUpkeep.toString());
     this.log(`session stored`);
   }
 
@@ -78,6 +80,8 @@ export class LoginService {
     sessionStorage.removeItem("username");
     sessionStorage.removeItem("role");
     sessionStorage.removeItem("balance");
+    sessionStorage.removeItem("education");
+    sessionStorage.removeItem("upkeep");
     this.log(`session removed`);
   }
 
@@ -181,6 +185,106 @@ export class LoginService {
   }
 
   /**
+   * getEducation calls the UserController to get the 
+   * education subscription status of the current user.
+   * @param id the user's id
+   * @returns Observable boolean holding the status
+   */
+  getEducation(id: number): Observable<boolean> {
+    // using pathvariable
+    const name = this.loginURL + "edu/" + id;
+    return this.http.get<boolean>(name).pipe(
+      tap(status => {
+        this.updateEduStatus(status);
+      })
+    );
+  }
+
+  /**
+   * updateEduStatus updates the session storage
+   * @param status the status of the user's education subscription
+   */
+  updateEduStatus(status: boolean): void {
+    sessionStorage.setItem("education", status.toString());
+  }
+
+  /**
+   * subscribeEducation calls the UserController function to have
+   * the current user, given by the id, subscribe to the education subscription
+   * @param id the user's id
+   * @returns Observable containing a boolean of the updated subscription status
+   */
+  subscribeEducation(id: number): Observable<boolean> {
+    return this.http.post<boolean>(`${this.loginURL}${id}/lessons/subscribe`, true).pipe(
+      tap(status => this.updateEduStatus(status)),
+      catchError(this.handleError<boolean>(`subscribeEducation`))
+    )
+  }
+
+  /**
+   * unsubscribeEducation calls the UserController function to have
+   * the current user, given by the id, unsubscribe to the education subscription
+   * @param id the user's id
+   * @returns Observable containing a boolean of the updated subscription status
+   */
+  unsubscribeEducation(id: number): Observable<boolean> {
+    return this.http.post<boolean>(`${this.loginURL}${id}/lessons/unsubscribe`, false).pipe(
+      tap(status => this.updateEduStatus(!status)), // returns true if it worked
+      catchError(this.handleError<boolean>(`unsubscribeEducation`))
+    )
+  }
+
+  /**
+   * getUpkeep calls the UserController to get the 
+   * upkeep subscription status of the current user.
+   * @param id the user's id
+   * @returns Observable boolean holding the status
+   */
+  getUpkeep(id: number): Observable<boolean> {
+    // using pathvariable
+    const name = this.loginURL + "upkeep/" + id;
+    return this.http.get<boolean>(name).pipe(
+      tap(status => {
+        this.updateUpkeepStatus(status);
+      })
+    );
+  }
+  
+  /**
+   * updateEduStatus updates the session storage
+   * @param status the status of the user's upkeep subscription
+   */
+  updateUpkeepStatus(status: boolean): void {
+    sessionStorage.setItem("upkeep", status.toString());
+  }
+
+  /**
+   * subscribeUpkeep calls the UserController function to have
+   * the current user, given by the id, subscribe to the upkeep subscription
+   * @param id the user's id
+   * @returns Observable containing a boolean of the updated subscription status
+   */
+  subscribeUpkeep(id: number): Observable<boolean> {
+    return this.http.post<boolean>(`${this.loginURL}/${id}/upkeep/subscribe`, true).pipe(
+      tap(status => this.updateUpkeepStatus(status)),
+      catchError(this.handleError<boolean>(`subscribeUpkeep`))
+    )
+  }
+
+  /**
+   * unsubscribeUpkeep calls the UserController function to have
+   * the current user, given by the id, unsubscribe to the upkeep subscription
+   * @param id the user's id
+   * @returns Observable containing a boolean of the updated subscription status
+   */
+  unsubscribeUpkeep(id: number): Observable<boolean> {
+    return this.http.post<boolean>(`${this.loginURL}/${id}/upkeep/unsubscribe`, true).pipe(
+      tap(status => this.updateUpkeepStatus(!status)),  // returns true if it worked
+      catchError(this.handleError<boolean>(`unsubscribeUpkeep`))
+    )
+  }
+
+  /**
    * handleError is an internal function that handles http request errors
    * given in the offical angular tutorial
    * @param operation The name of the function that failed
@@ -190,7 +294,7 @@ export class LoginService {
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
   
-      console.error(error);
+     // console.error(error);
      // this.log(`${operation} failed with message ${error.message}`);
       
       return of(result as T); // empty result to 'let the app keep running'
