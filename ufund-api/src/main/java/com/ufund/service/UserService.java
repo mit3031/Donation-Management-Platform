@@ -41,19 +41,39 @@ public class UserService {
         try {
             int userID = userDAO.getUserID(username);
             user = userDAO.getUser(userID);
-            if(user != null){
-                storeSession(user, session); //calls helper method which performs the session storage
-                LOG.info("User login successful: " + user.getUsername());
-            }
-            else{
-                user = createUser(username, session);
-                storeSession(user, session); //calls helper method which performs the session storage
-            }
+            storeSession(user, session); //calls helper method which performs the session storage
+            LOG.info("User login successful: " + user.getUsername());
+            
             return user;
 
         } catch (Exception e) {
             LOG.warning("User login failed: " + e.getMessage());
             return user;
+        }
+    }
+/**
+ * Method to register a new user
+ * @param username Username of the new user to be registered
+ * @param role Role of the new user to be registered
+ * @param session HttpSession object to store the user information
+ * @return A user object, containing the user properties if not null
+ */
+    public User register(String username, int role, HttpSession session) {
+        User user = null;
+        try {
+            User existing = userDAO.checkUsername(username);
+            if (existing != null) {
+                LOG.warning("User already exists: " + username);
+                return null; 
+            } else {
+                user = createUser(username, role, session); 
+                storeSession(user, session); 
+                LOG.info("User registration successful: " + user.getUsername());
+                return user;
+            }
+        } catch (Exception e) {
+            LOG.warning("User registration failed: " + e.getMessage());
+            return null;
         }
     }
 
@@ -64,15 +84,15 @@ public class UserService {
      * @param session HttpSession object to store the user information
      * @return The new User object created
      */
-    public User createUser(String username, HttpSession session) {
-        User user = new User(userDAO.getNextID(), username, 1); //default role is helper
+    public User createUser(String username, int role, HttpSession session) {
+        User user = new User(userDAO.getNextID(), username, role); //default role is helper
         userDAO.createUser(user);
         Basket newBasket = new Basket(user.getUserID());
         try{
             basketDAO.addBasket(newBasket); //create a new basket for the user
         }
         catch (Exception e){
-            LOG.warning("error creating new basket" + e.getMessage());
+            LOG.warning("error creating new user" + e.getMessage());
         }
         return user;
     }

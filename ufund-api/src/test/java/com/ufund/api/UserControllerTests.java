@@ -2,10 +2,13 @@ package com.ufund.api;
 
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import com.ufund.api.UserController;
+import com.ufund.models.RegisterRequest;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
 import com.ufund.service.SubscriptionService;
@@ -372,6 +375,47 @@ public class UserControllerTests {
         assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
         verify(userDAO,times(1)).deductBalance(user.getUserID(),-100);
     }
+    @Test
+    void testRegisterSuccess() {
+        RegisterRequest request = new RegisterRequest("newUser", 1);
+        User mockUser = new User(1, "newUser", 1);
+
+        when(userService.register(request.getUsername(), request.getRole(), session)).thenReturn(mockUser);
+
+        ResponseEntity<User> response = userController.register(request, session);
+
+        assertEquals(200, response.getStatusCodeValue(), "Expected HTTP 200 OK");
+        assertNotNull(response.getBody(), "User should be returned");
+        assertEquals("newUser", response.getBody().getUsername(), "Usernames should match");
+    }
+
+    // Test registration when username already exists
+    @Test
+    void testRegisterUserAlreadyExists() {
+        RegisterRequest request = new RegisterRequest("existingUser", 1);
+
+        when(userService.register(request.getUsername(), request.getRole(), session)).thenReturn(null);
+
+        ResponseEntity<User> response = userController.register(request, session);
+
+        assertEquals(400, response.getStatusCodeValue(), "Expected HTTP 400 BAD REQUEST");
+        assertNull(response.getBody(), "No user should be returned for duplicate username");
+    }
+
+    // Test when an exception occurs
+    @Test
+    void testRegisterExceptionHandling() {
+        RegisterRequest request = new RegisterRequest("errorUser", 1);
+
+        when(userService.register(anyString(), anyInt(), any())).thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<User> response = userController.register(request, session);
+
+        assertEquals(400, response.getStatusCodeValue(), "Expected HTTP 400 BAD REQUEST");
+        assertNull(response.getBody(), "User should not be created if an exception occurs");
+    }
+}
+
 
     // /**
     //  * Tests that deductBalance() returns NOT_MODIFIED when the amount > the balance.
@@ -742,4 +786,4 @@ public class UserControllerTests {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Unexpected response", response.getBody());
     }
-}
+

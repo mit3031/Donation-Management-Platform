@@ -22,8 +22,20 @@
 <div *ngIf="canLogin">
     <p>You are not logged in.</p>
     <input #name type="text" id="name" />
+    <br>
     <button [disabled]="!canLogin" type="button" title="Login" (click)="login(name.value); name.value=''">Login!</button>
 </div>
 
 
-
+<!-- components to show when we can register a new account -->
+<div *ngIf="canLogin">
+    <hr>
+    Register a new user:
+    <input #registerName type="text" id="registerName" />
+    <br>
+    <button [disabled]="!canLogin" type="button" title="Login" (click)="register(registerName.value, role.value); registerName.value='' ">Register!</button>
+    <select #role style="visibility: hidden;" id="role" name="role" >
+        <option selected value=1>User</option>
+        <option value=0>Admin</option>
+    </select>
+</div>
