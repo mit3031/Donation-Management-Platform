@@ -1,8 +1,7 @@
 <!-- prints out all logs given in the current session until the clear is called -->
 <div *ngIf="logService.logs.length != 0">
-    <h3>STATUS:</h3>
-    <button type="button" class="clear" (click)="logService.clear()">
-        Clear Message
-    </button>
-    <div *ngFor="let log of logService.logs">{{log}}</div>
+    <div class="log-container">
+        <div class="log-message" *ngFor="let log of logService.logs">{{log}}</div>
+        <div class="log-clear" (click)="logService.clear()">&#9747;</div>
+    </div>
 </div>
