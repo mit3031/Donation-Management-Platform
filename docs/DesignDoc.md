@@ -171,8 +171,9 @@ Since there are multiple access points for a need, the need-details page should 
 ### ViewModel Tier
 - NeedController.java: This class is a RestController class responsible for accepting and processing API requests from users. It will accept data, prepare it for use, and send it to the correct function elsewhere. The result of this function is then transformed and sent back to the user.
 - BasketController.java: This class is a RestController class that handles the operations on the Funding Basket.
-- UserController.java: This class is a RestController class that handles the operations on the Users, being to login and logout.
+- UserController.java: This class is a RestController class that handles the operations on the Users, being to login and logout. It also hndles operations from the SubscriptionService, which involve subscribing and unsubscribing from the two subscriptions avaliable.
 - UserService.java: This class works with the UserController to store the User information into the session.
+- SubscriptionService.java: This class works with the UserController to check and set User's subscription status. It also handles the deduction of User balance, as well as the scheduled deduction based on a set time frame.
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
 > Tier above._
@@ -300,6 +301,12 @@ all at once for Sprint 2. In addition, testing after a new merge would be helpfu
 
 **(2025/03/18): Sprint 2: Completion of MVP Features and Backend Development.**  
 Sprint 2 focused on implementing key functionalities from the MVP. The **Funding Basket feature** was completed, including its **Controller, Model, and DAO**. Additionally, the **UI and login functionality** were developed to allow user authentication and interaction with the system. These features ensure that helpers can search for needs and manage their funding baskets, while U-Fund Managers can add new needs to the cupboard.
+
+**(2025/03/31): Sprint 3: Completion of Purchasing Functionality**
+The backend and UI were completed on this date. The website now contains the ability to purchase a need from the basket, along with all the necessary checks. The purchases of needs are also recorded and displayed in the "purchase history" section. We decided to limit the display to the most recent 10 purchases.    
+
+**(2025/04/07): Sprint 3: Completion of Subscription Functionality** 
+The backend and UI of the subscription functionality were connected on this day. We had to change the controller function returns from a body to booleans due to issues incorperating it into UI. Correspondigly, unit test for those controller functions had to be changed. 
 
 **(2025/04/07): Sprint 3: Completion of User Interface**  
 The user interface of the project was completed on this date. The website now has functionality to further optimize user interaction. There is CSS present on all pages of the website, and some user run-paths have been optimized, such as when you login you are redirected to the dashboard. 
