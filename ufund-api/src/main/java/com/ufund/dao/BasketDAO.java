@@ -507,6 +507,28 @@ public class BasketDAO {
 
             if (needIDs.contains(needID)) { //NeedID was found in the basket, can resume purchasing functionality
                 Need buyNeed = getNeed(needID); 
+                
+                // SPECIAL CASE 
+                if (buyNeed.getStatus() == 1) {
+                    if (userDAO.getBalance(helperID) >= (buyNeed.getPrice() * quantity)) { // If user has enough money to buy (quantity_of_need_purchased * price_of_need)
+                        userDAO.deductBalance(helperID, quantity * buyNeed.getPrice());
+
+                        // Need still has quantity left
+                            String needName = buyNeed.getName();
+                            // keep quantity the same
+                            // need isnt updated so we dont create a new need
+
+                            recordPurchaseTransaction(helperID, needID, quantity, quantity*buyNeed.getPrice(),0,needName);
+                            
+                            message = "SUCCESS";
+                            return message;
+                    
+
+                    } else { //Too broke, not enough balance
+                        message = "INSUFFICIENT_BALANCE";
+                        return message;
+                    }
+                }
 
                 if (buyNeed.getQuantity() >= quantity) { // Helper has valid quantity input, passes all checks (Actual Purchasing Code Here)
 
@@ -561,7 +583,7 @@ public class BasketDAO {
      * @return String
      * @Author Marvynn Talusan
      */
-    private String formatTimestamp(String isoTimestamp) {
+    public String formatTimestamp(String isoTimestamp) {
         LocalDateTime dateTime = LocalDateTime.parse(isoTimestamp);
         return dateTime.format(DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm:ss a"));
     }
@@ -572,7 +594,7 @@ public class BasketDAO {
      * @throws IOException
      * @author Marvynn Talusan
      */
-    private String formatPurchaseEntry(Map<String, Object> record) throws IOException {
+    public String formatPurchaseEntry(Map<String, Object> record) throws IOException {
         String baseMessage = String.format(
             "You bought %d quantities of %s for $%.2f at %s",
             (Integer) record.get("quantity"),
@@ -618,47 +640,4 @@ public class BasketDAO {
         }
         return historyEntries;
     }
-
-    //UNDER IS MAX'S OLD PURCHASE BASKET CODE
-    //HAS NO CONTROLLER CODE
-    public Boolean purchaseBasket(int helperID) throws IOException{
-        if(getAllHelperIDs().contains(helperID)){
-            List<Need> needs = getBasketNeeds(helperID);
-            for(Need n : needs){
-                if(getAllNeedIDs().contains(n.getNeedID())){
-                    if(n.getQuantity()==1){
-                        removeBasketNeed(helperID,n.getNeedID());
-                        removeNeed(n);
-                    }else{
-                        removeBasketNeed(helperID,n.getNeedID());
-                        updatePurchaseNeed(n);
-                    }
-                }
-            }
-            return true;
-        }
-        return false;
-        // //check that there is at least one basket and that the given basket exists
-        // if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
-        //     return false;
-        // }
-        // //check that basket is not empty
-        // if(getBasketNeedIDs(helperID).size()==0){
-        //     return false;
-        // }        
-    }
-    
-    public Boolean updatePurchaseNeed(Need need) throws IOException{
-        //make sure Need exists
-        if(getNeed(need.getNeedID())!=null){
-            need.setQuantity(need.getQuantity()-1); //
-            removeNeed(need);
-            createNeed(need);
-            return true;
-        }else{
-            return false;
-        }       
-
-    }
-
 }

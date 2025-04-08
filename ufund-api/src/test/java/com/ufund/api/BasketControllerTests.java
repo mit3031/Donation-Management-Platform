@@ -6,6 +6,8 @@ import com.ufund.dao.BasketDAO;
 import com.ufund.models.Basket;
 import com.ufund.models.Need;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,20 +15,23 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.containsString;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -42,10 +47,15 @@ public class BasketControllerTests {
     @InjectMocks
     private BasketController basketController;
 
+    @Mock
+    private HttpServletRequest request;
+
+
+    @Autowired
     private MockMvc mockMvc;
 
     @BeforeEach
-    void setUp() {
+    void setup() {
         mockMvc = MockMvcBuilders.standaloneSetup(basketController).build();
     }
 
@@ -717,129 +727,171 @@ public class BasketControllerTests {
     }
 
     /**
-    * Test purchasing a need successfully
-    * @Author Marvynn Talusan
-    */
+     * Tests successful purchase with valid parameters
+     * @Author Marvynn Talusan
+     */
     @Test
-    void testPurchaseSuccess() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 2;
+    void purchaseBasketNeed_WhenSuccessful_ReturnsOk() throws IOException {
 
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenReturn("SUCCESS");
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("SUCCESS");
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNull(response.getBody());
+        verify(basketDAO).purchaseBasketN(1, 101, 2);
+    }
+    
+    /**
+     * Tests purchase when basket is empty
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void purchaseBasketNeed_WhenBasketEmpty_ReturnsBadRequest() throws IOException {
+   
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("EMPTY");
 
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isOk())
-                .andExpect(content().string("Purchase successful."));
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Basket is empty.", response.getBody());
+    }
+    
+    /**
+     * Tests purchase when need not found in basket
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void purchaseBasketNeed_WhenNeedNotFound_ReturnsNotFound() throws IOException {
+  
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("NEED_NOT_FOUND");
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("Need not found in the basket.", response.getBody());
+    }
+    
+    /**
+     * Tests purchase with invalid quantity
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void purchaseBasketNeed_WhenInvalidQuantity_ReturnsBadRequest() throws IOException {
+
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("INVALID_QUANTITY");
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Not enough quantity available for purchase.", response.getBody());
+    }
+    
+    /**
+     * Tests purchase with insufficient balance
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void purchaseBasketNeed_WhenInsufficientBalance_ReturnsBadRequest() throws IOException {
+
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("INSUFFICIENT_BALANCE");
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Insufficient balance.", response.getBody());
+    }
+    
+    /**
+     * Tests purchase when user has no basket
+     * @Author
+     */
+    @Test
+    void purchaseBasketNeed_WhenNoBasket_ReturnsNotFound() throws IOException {
+
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("NO_BASKET");
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("User has no basket.", response.getBody());
+    }
+    
+    /**
+     * Tests handling of unexpected response codes
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void purchaseBasketNeed_WhenUnexpectedResult_ReturnsInternalError() throws IOException {
+
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenReturn("UNKNOWN_CODE");
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Unexpected error occurred.", response.getBody());
+    }
+    
+    /**
+     * Tests exception handling during purchase
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void purchaseBasketNeed_WhenIOException_ReturnsInternalError() throws IOException {
+
+        when(basketDAO.purchaseBasketN(1, 101, 2)).thenThrow(new IOException("DB error"));
+        
+        ResponseEntity<String> response = basketController.purchaseBasketNeed(1, 101, 2);
+        
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("An error occurred while processing the purchase.", response.getBody());
     }
 
     /**
-    * Test purchasing from an empty basket
-    * @Author Marvynn Talusan
-    */
+     * Test that getUserPurchaseHistory returns 200 OK with purchase history when purchases exist.
+     * @Author Marvynn Talusan
+     */
     @Test
-    void testPurchaseEmptyBasket() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 2;
+    void testGetUserPurchaseHistory_Success() throws Exception {
+        List<String> mockHistory = Arrays.asList(
+            "You bought 2 quantities of Notebook for $29.99 at 12/15/2023 02:30:45 PM",
+            "You bought 1 quantities of Pencil for $1.99 at 12/15/2023 03:15:30 PM"
+        );
+        
+        when(basketDAO.getUserPurchaseHistory(1)).thenReturn(mockHistory);
 
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenReturn("EMPTY");
-
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Basket is empty."));
+        mockMvc.perform(get("/basket/1/purchase-history"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(2)))
+            .andExpect(jsonPath("$[0]", containsString("Notebook")))
+            .andExpect(jsonPath("$[1]", containsString("Pencil")));
     }
 
     /**
-    * Test purchasing a need that does not exist in the basket
-    * @Author Marvynn Talusan
-    */
+     * Test that getUserPurchaseHistory returns 404 when no history exists.
+     * @Author Marvynn Talusan
+     */
     @Test
-    void testPurchaseNeedNotFound() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 2;
+    void testGetUserPurchaseHistory_Empty() throws Exception {
+        when(basketDAO.getUserPurchaseHistory(1)).thenReturn(Collections.emptyList());
 
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenReturn("NEED_NOT_FOUND");
-
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isNotFound())
-                .andExpect(content().string("Need not found in the basket."));
+        mockMvc.perform(get("/basket/1/purchase-history"))
+            .andExpect(status().isNotFound())
+            .andExpect(content().string(containsString("No purchase history found")));
     }
 
     /**
-    * Test purchasing with an invalid quantity (more than available)
-    * @Author Marvynn Talusan
-    */
+     * Test that getUserPurchaseHistory returns 500 when DAO throws IOException.
+     * @Author Marvynn Talusan
+     */
     @Test
-    void testPurchaseInvalidQuantity() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 10;
+    void testGetUserPurchaseHistory_IOException() throws Exception {
+        when(basketDAO.getUserPurchaseHistory(1))
+            .thenThrow(new IOException("Test error"));
 
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenReturn("INVALID_QUANTITY");
-
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Not enough quantity available for purchase."));
-    }
-
-    /**
-    * Test purchasing with insufficient balance
-    * @Author Marvynn Talusan
-    */
-    @Test
-    void testPurchaseInsufficientBalance() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 2;
-
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenReturn("INSUFFICIENT_BALANCE");
-
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("Insufficient balance."));
-    }
-
-    /**
-    * Test purchasing with an unexpected error
-    * @Author Marvynn Talusan
-    */
-    @Test
-    void testPurchaseUnexpectedError() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 2;
-
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenReturn("UNKNOWN_ERROR");
-
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isInternalServerError())
-                .andExpect(content().string("Unexpected error occurred."));
-    }
-
-    /**
-    * Test purchasing with an IOEXCEPTION
-    * @Author Marvynn Talusan
-    */
-    @Test
-    void testPurchaseIOException() throws Exception {
-        int helperID = 1;
-        int needID = 101;
-        int quantity = 2;
-
-        Mockito.when(basketDAO.purchaseBasketN(helperID, needID, quantity)).thenThrow(new IOException("Database error"));
-
-        mockMvc.perform(post("/basket/{helperID}/purchase/{needID}", helperID, needID)
-                .param("quantity", String.valueOf(quantity)))
-                .andExpect(status().isInternalServerError())
-                .andExpect(content().string("An error occurred while processing the purchase."));
+        mockMvc.perform(get("/basket/1/purchase-history"))
+            .andExpect(status().isInternalServerError())
+            .andExpect(content().string(containsString("An error occurred")));
     }
 
 }

@@ -106,6 +106,25 @@ export class LoginPageComponent implements OnInit {
   }
 
   /**
+  * register takes the user information and passes
+  * it to the loginService to create a new user. 
+  * @param name username given in the input 
+  * @param role role given in the input 
+  */
+  register(name: String, role: String): void {
+    this.loginService.register(name, <Number><unknown>role)
+      .subscribe(result => {  
+        if (result) {
+          this.logService.add(`User ` + name + ` registered!`);
+        }
+        else {
+          this.logService.add(`Failed to Register`);
+        }
+        
+      });
+  }
+
+  /**
    * logout calls the loginService function to logout then
    * calls the functions to refresh the view components
    */

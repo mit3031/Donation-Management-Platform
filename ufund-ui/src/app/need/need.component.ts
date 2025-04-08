@@ -41,16 +41,6 @@ export class NeedComponent implements OnInit {
     private basketService: BasketService
   ) {}
 
-  /**
-   * onSelect is ran when a need is selected in the html 
-   * view we are directed to the need-details component.
-   * This logs the select. 
-   * @param need Need selected
-   */
-  onSelect(need: Need): void {
-  //  this.logService.add(`NeedComponent: Selected need with id:${need.needID} and name:${need.name}`);
-  }
-
   ngOnInit(): void {
     this.getNeeds("");
     this.getRole();
@@ -67,7 +57,6 @@ export class NeedComponent implements OnInit {
    */
   getNeeds(name: String): void {
     this.needService.getNeeds(name).subscribe(needs => this.needs = needs); 
-  //  this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
 
   /**
@@ -78,7 +67,6 @@ export class NeedComponent implements OnInit {
    * @param price dollar price of our need
    * @param status 0 if unfulfilled, 1 if fulfilled
    * @param category type of need
-   * @returns 
    */
   addNeed(newname: String, quantity: number, 
   price: number, status: number, category: string): void {
@@ -109,7 +97,6 @@ export class NeedComponent implements OnInit {
    */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
- //   this.logService.add(`NeedComponent: Subscribed to getRole`);
   }
 
   /**
@@ -141,7 +128,6 @@ export class NeedComponent implements OnInit {
 
     // attempt to delete
     this.needService.deleteNeed(name).subscribe(result => { 
-    //  this.logService.add(`NeedComponent: `),
       this.getNeeds("")
       // safe to call even if need not in basket
       this.basketService.removeNeedFromBaskets(needid).subscribe()
@@ -181,7 +167,6 @@ export class NeedComponent implements OnInit {
       {
         this.getNeedIDs();
         this.needAddable(needId); 
-        // Temp fix for sprint 3.
         this.getNeeds(""); 
       } 
     );

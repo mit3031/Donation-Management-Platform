@@ -1,6 +1,9 @@
 package com.ufund.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import com.ufund.dao.BasketDAO;
@@ -63,17 +66,21 @@ public class UserServiceTest {
     /**
      * Test login failure when a null user is returned
      * @Author Spencer Griebel
+     * @Author Marvynn Talusan
      * @throws FileNotFoundException
      * @throws JsonProcessingException
      */
     @Test
     public void testLoginFailureNull() throws FileNotFoundException, JsonProcessingException{
         String username = "nonExistingUser";
-        when(userDAO.getUser(userDAO.getUserID(username))).thenReturn(null);
-
+        when(userDAO.getUserID(username)).thenThrow(new FileNotFoundException("User not found"));
+        when(userDAO.getUser(anyInt())).thenReturn(null);
+        
         User result = userService.login(username, session);
-
+        
         assertNull(result);
+        verify(userDAO).getUserID(username);
+        verify(userDAO, never()).getUser(anyInt());
     }
 
     /**

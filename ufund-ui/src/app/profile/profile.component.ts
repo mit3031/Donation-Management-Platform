@@ -25,6 +25,11 @@ export class ProfileComponent {
   role_name?: string;
   balance?: number;
 
+  /** Subscriptions are Strings as they 
+   * cannot be changed on this page */
+  education?: String;
+  upkeep?: String;
+
   constructor(
     private loginService: LoginService,
     private logService: LogService
@@ -43,6 +48,8 @@ export class ProfileComponent {
     this.loginService.getUsername().subscribe(name => this.username = name);
     this.loginService.getRole().subscribe(role => this.role = role);
     this.getBalance();
+    this.getEducation();
+    this.getUpkeep();
   }
 
   /**
@@ -53,7 +60,7 @@ export class ProfileComponent {
   }
 
   /**
-   * getBalance gets the user's balance from session storage
+   * getBalance gets the user's balance from the loginService
    */
   getBalance(): void {
     if (this.userId != null) {
@@ -62,6 +69,40 @@ export class ProfileComponent {
       );
     }
     
+  }
+
+  /**
+   * getEducation gets the user's education 
+   * subscription status from the loginService
+   */
+  getEducation(): void {
+    if (this.userId != null) {
+      this.loginService.getEducation(this.userId).subscribe(edu => {
+        if (edu == true) {
+          this.education = "Subscribed";
+        }
+        else {
+          this.education = "Not Subscribed";
+        }
+      });
+    }
+  }
+
+  /**
+   * getUpkeep gets the user's upkeep 
+   * subscription status from the loginService
+   */
+  getUpkeep(): void {
+    if (this.userId != null) {
+      this.loginService.getUpkeep(this.userId).subscribe(upkeep => {
+        if (upkeep == true) {
+          this.upkeep = "Subscribed";
+        }
+        else {
+          this.upkeep = "Not Subscribed";
+        }
+      });
+    }
   }
 
   /**

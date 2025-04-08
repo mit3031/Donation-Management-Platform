@@ -5,3 +5,5 @@
 {"needID":4,"name":"cool","quantity":9,"price":5.0,"status":0,"category":"Essential"}
 {"needID":5,"name":"cool1","quantity":9,"price":5.0,"status":0,"category":"Essential"}
 {"needID":6,"name":"cool2","quantity":100,"price":5.0,"status":0,"category":"Essential"}
+{"needID":0,"name":"Computer","quantity":99,"price":5.0,"status":1,"category":"Lab"}
+{"needID":7,"name":"5","quantity":4,"price":4.0,"status":0,"category":"242"}

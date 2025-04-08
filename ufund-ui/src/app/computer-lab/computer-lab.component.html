@@ -1,0 +1,63 @@
+<h1>LAB</h1>
+
+<!-- This section is available to any user on the website -->
+
+<h2>Welcome to the Computer Lab! </h2>
+
+<p>
+    If you are a helper, you can fulfill special needs here. 
+    <br>
+    These needs are subscriptions, where they will deduct daily from your balance. 
+    <br><br>
+    Firstly, you can help fund education. 
+    <br>
+    Secondly, you can help fund the upkeep of the lab.
+    <br><br>
+    If you do not want to be part of a subscription
+    but you want to support the lab, you can purchase a computer.
+    <br>
+    This need is available in the cupboard. 
+</p>
+
+<!-- Below is only available to a Helper -->
+
+<ng-template [ngIf]="this.username && this.role == 1">
+    <p>If you want to support Recievers developing their skills, 
+        you can here.</p>
+  
+    <div *ngIf="edu_subbed=='false'">
+        <button mat-stroked-button (click)="this.education_subscribe()">
+            Subscribe to Education!
+        </button>
+
+    </div>
+    <div *ngIf="edu_subbed=='true'">
+        <button mat-stroked-button (click)="this.education_unsubscribe()">
+            Unsubscribe from Education!
+        </button>
+    </div>
+    <br style="width: 30%;">
+    <p>Upkeep works to pay for assorted needs,
+        such as electricity, internet, and other utilties. </p>
+    <div *ngIf="upkeep_subbed=='false'">
+
+        <button mat-stroked-button (click)="this.upkeep_subscribe()">
+            Subscribe to Upkeep!
+        </button>
+        
+    </div>
+    <div *ngIf="upkeep_subbed=='true'">
+        <button mat-stroked-button (click)="this.upkeep_unsubscibe()">
+            Unsubscribe from Upkeep!
+        </button>
+    </div>
+</ng-template>
+
+<!-- Below is the section displayed when the User is not a Helper -->
+
+<ng-template [ngIf]="!this.username || this.role != 1">
+    <label type="warning">
+        <h2>You are not logged in as a Helper!</h2>
+        <a routerLink="/login"> <h3><button> Login Here </button></h3></a>
+    </label>
+</ng-template>

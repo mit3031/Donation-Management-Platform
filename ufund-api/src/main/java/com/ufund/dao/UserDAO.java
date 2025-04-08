@@ -68,30 +68,52 @@ public class UserDAO {
     }
 
 
-    // /**
-    //  * Method to get a user from the Users.txt file 
-    //  * @author Spencer Griebel
-    //  * @param username Username to find in the file
-    //  * @return User object if found, null otherwise
-    //  * @throws FileNotFoundException Error thrown if the users file is cannot be found
-    //  * @throws JsonProcessingException Error thrown if there is an issue processing the JSON data
-    //  */
-    // public User getUser(String username) throws FileNotFoundException, JsonProcessingException{
-    //     try(Scanner myReader = new Scanner(userFile)){
+    /**
+     * Method to get a user from the Users.txt file 
+     * @author Spencer Griebel
+     * @param username Username to find in the file
+     * @return User object if found, null otherwise
+     * @throws FileNotFoundException Error thrown if the users file is cannot be found
+     * @throws JsonProcessingException Error thrown if there is an issue processing the JSON data
+     */
+    public User checkUsername(String username) throws FileNotFoundException, JsonProcessingException{
+        try(Scanner myReader = new Scanner(userFile)){
 
-    //         while(myReader.hasNextLine() ){ //Loops through every line in the file and compares the stored username to the passed username
-    //             String data = myReader.nextLine();
-    //             if(data != ""){
-    //                 User readUser = this.objectMapper.readValue(data, User.class);
-    //                 if(readUser.getUsername().equals(username)){
-    //                     return readUser;
-    //                 }  
-    //             }
-    //         }
-    //     }
-    //     return null;        
-    // }
+            while(myReader.hasNextLine() ){ //Loops through every line in the file and compares the stored username to the passed username
+                String data = myReader.nextLine();
+                if(data != ""){
+                    User readUser = this.objectMapper.readValue(data, User.class);
+                    if(readUser.getUsername().equals(username)){
+                        return readUser;
+                    }  
+                }
+            }
+        }
+        return null;        
+    }
     
+    /**
+    * Returns a list of all users currently in the program
+    * @param Nothing
+    * @return A list of users
+    * @Author Marvynn Talusan
+    */
+    public List<User> getAllUsers() {
+        List<User> users = new ArrayList<>();
+        try (Scanner myReader = new Scanner(userFile)) {
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine().trim();
+                if (!data.isEmpty()) {
+                    User user = this.objectMapper.readValue(data, User.class);
+                    users.add(user);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error reading users: " + e.getMessage());
+        }
+        return users;
+    }
+
     /**
      * Parses Users.txt file and returns an existing User's ID
      * @param String username
@@ -400,7 +422,50 @@ public class UserDAO {
         }
         return false;
     }
-        
     
+    /**
+    * When a user's attributes is changed, call this function to update the changes to the txt file
+    * @param User user object
+    * @return boolean value if the update was successful or not
+    * @Author Marvynn Talusan
+    */
+    public boolean updateUser(User updatedUser) {
+        boolean updated = false;
+        try (
+            Scanner myReader = new Scanner(userFile);
+            BufferedWriter writer = new BufferedWriter(new FileWriter(tempUserFile))
+        ) {
+            while (myReader.hasNextLine()) {
+                String data = myReader.nextLine().trim();
+                if (!data.isEmpty()) {
+                    User currentUser = this.objectMapper.readValue(data, User.class);
+                    if (currentUser.getUserID() == updatedUser.getUserID()) {
+                        writer.write(this.objectMapper.writeValueAsString(updatedUser));
+                        updated = true;
+                    } else {
+                        writer.write(data);
+                    }
+                    writer.newLine();
+                }
+            }
+
+            writer.close();
+            myReader.close();
+
+            if (!userFile.delete()) {
+                System.err.println("Failed to delete old Users.txt");
+                return false;
+            }
+            if (!tempUserFile.renameTo(userFile)) {
+                System.err.println("Failed to rename temp file to Users.txt");
+                return false;
+            }
+
+        }catch (Exception e) {
+            System.err.println("Error updating user: " + e.getMessage());
+            return false;
+        }
+        return updated;
+    }
     
 }
