@@ -641,46 +641,4 @@ public class BasketDAO {
         return historyEntries;
     }
 
-    //UNDER IS MAX'S OLD PURCHASE BASKET CODE
-    //HAS NO CONTROLLER CODE
-    public Boolean purchaseBasket(int helperID) throws IOException{
-        if(getAllHelperIDs().contains(helperID)){
-            List<Need> needs = getBasketNeeds(helperID);
-            for(Need n : needs){
-                if(getAllNeedIDs().contains(n.getNeedID())){
-                    if(n.getQuantity()==1){
-                        removeBasketNeed(helperID,n.getNeedID());
-                        removeNeed(n);
-                    }else{
-                        removeBasketNeed(helperID,n.getNeedID());
-                        updatePurchaseNeed(n);
-                    }
-                }
-            }
-            return true;
-        }
-        return false;
-        // //check that there is at least one basket and that the given basket exists
-        // if((getAllHelperIDs().size()==0)||!(getAllHelperIDs().contains(helperID))){
-        //     return false;
-        // }
-        // //check that basket is not empty
-        // if(getBasketNeedIDs(helperID).size()==0){
-        //     return false;
-        // }        
-    }
-    
-    public Boolean updatePurchaseNeed(Need need) throws IOException{
-        //make sure Need exists
-        if(getNeed(need.getNeedID())!=null){
-            need.setQuantity(need.getQuantity()-1); //
-            removeNeed(need);
-            createNeed(need);
-            return true;
-        }else{
-            return false;
-        }       
-
-    }
-
 }

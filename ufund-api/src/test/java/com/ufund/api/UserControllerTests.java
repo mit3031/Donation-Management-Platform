@@ -414,8 +414,6 @@ public class UserControllerTests {
         assertEquals(400, response.getStatusCodeValue(), "Expected HTTP 400 BAD REQUEST");
         assertNull(response.getBody(), "User should not be created if an exception occurs");
     }
-}
-
 
     // /**
     //  * Tests that deductBalance() returns NOT_MODIFIED when the amount > the balance.
@@ -786,4 +784,6 @@ public class UserControllerTests {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Unexpected response", response.getBody());
     }
+
+}
 
