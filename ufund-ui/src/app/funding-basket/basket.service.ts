@@ -33,10 +33,8 @@ export class BasketService {
    * @returns Observable basket of the user, can be empty
    */
   getBasket(userId: number): Observable<Basket> {
-    // maybe have functionality here to double check user is a helper
     return this.http.get<Basket>(this.basketURL + "/helper/" + userId).pipe(
-    //  tap(_ => this.log(`obtained user basket`)),
-      catchError(this.handleError<Basket>(`getBasket`))
+      catchError(this.handleError<Basket>(`Failed to get Basket`))
     );
   }
 
@@ -50,8 +48,7 @@ export class BasketService {
   getBasketNeeds(userId: Number, searchTerm: String): Observable<Need[]> {
     return this.http.get<Need[]>
     (`${this.basketURL}/${userId}/searchNeeds?searchTerm=${searchTerm}`).pipe(
-    //  tap(_ => this.log(`obtained basket's needs`)),
-      catchError(this.handleError<Need[]>(`getBasketNeeds`))
+      catchError(this.handleError<Need[]>(`Failed to get Basket Needs`))
     );
   }
 
@@ -76,8 +73,7 @@ export class BasketService {
   getBasketNeedIDs(userid: number): Observable<Number[]> {
     return this.http.get<Number[]>(this.basketURL + "/" +
       userid + "/need-ids").pipe(
-      //  tap(_ => this.log(`obtained all id's in basket`)),
-        catchError(this.handleError<Number[]>(`getBasketNeedIDs`))
+        catchError(this.handleError<Number[]>(`Failed to get BasketNeedIDs`))
       );
   }
 
@@ -126,14 +122,17 @@ export class BasketService {
     );
   }
 
-  
+  /**
+   * getPurchaseHistory recieves the purchase history as an array of Strings.
+   * @param userid The ID of the current user
+   * @returns The purchase history of that user as an array of Strings.
+   */
   getPurchaseHistory(userid: number): Observable<String[]> {
     return this.http.get<String[]>(`${this.basketURL}/${userid}/purchase-history`).pipe(
       tap(_ => this.log(`Purchase History Received`)),
       catchError(this.handleError<String[]>(`No Purchase History!`))
     );
   }
-
 
   /**
    * handleError is an internal function that handles http request errors

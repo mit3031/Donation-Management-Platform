@@ -104,11 +104,13 @@ export class LoginPageComponent implements OnInit {
       });
       
   }
-/**
- * 
- * @param name username given in the input 
- * @param role role given in the input 
- */
+
+  /**
+  * register takes the user information and passes
+  * it to the loginService to create a new user. 
+  * @param name username given in the input 
+  * @param role role given in the input 
+  */
   register(name: String, role: String): void {
     this.loginService.register(name, <Number><unknown>role)
       .subscribe(result => {  

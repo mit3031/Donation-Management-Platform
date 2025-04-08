@@ -1,17 +1,10 @@
 import { Injectable } from '@angular/core';
 import { LogService } from './log.service';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { catchError, map, tap } from 'rxjs/operators';
 import { User } from './login';
 import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
-
-const httpOptions = {
-  headers: new HttpHeaders({
-    'Content-Type': 'application/json',
-    Authorization: 'my-auth-token'
-  })
-};
 
 @Injectable({
   providedIn: 'root'
@@ -46,7 +39,6 @@ export class LoginService {
     .pipe(
       tap(currentuser =>
         {
-          this.log(`ran login service sucessfully`);
           this.storeSession(currentuser);
           this.router.navigate(['/dashboard']); 
         }
@@ -54,6 +46,7 @@ export class LoginService {
       catchError(this.handleError<User>('login'))
     );
   }
+  
   /**
    * method to register a new user.
    * @param username the username we will try to register as 
@@ -66,14 +59,13 @@ export class LoginService {
     return this.http.post<User>(`${this.loginURL}register`, { username, role }, { headers: { 'Content-Type': 'application/json' } })
       .pipe(
         tap(currentUser => {
-          this.log(`User registered successfully: ${currentUser.username}`);
+          this.logService.add(`User registered successfully: ${currentUser.username}`);
           this.storeSession(currentUser);
         }),
         catchError(this.handleError<User>('register'))
       );
   }
   
-
   /**
    * storeSession uses the angular sessionStorage
    * functionality to set the attributes of the user object
@@ -89,7 +81,6 @@ export class LoginService {
     sessionStorage.setItem("balance", user.balance.toFixed(2));
     sessionStorage.setItem("education", user.subscribedToProgrammingLessons.toString());
     sessionStorage.setItem("upkeep", user.subscribedToUpkeep.toString());
-    this.log(`session stored`);
   }
 
   /**
@@ -104,7 +95,6 @@ export class LoginService {
     sessionStorage.removeItem("balance");
     sessionStorage.removeItem("education");
     sessionStorage.removeItem("upkeep");
-    this.log(`session removed`);
   }
 
   /**
@@ -116,7 +106,6 @@ export class LoginService {
     return this.http.get<Boolean>(this.loginURL + "logout")
     .pipe(
       tap(_ => {
-        this.log(`ran logout service`);
         this.removeSession();
       }),
       catchError(this.handleError<Boolean>('logout'))
@@ -131,7 +120,6 @@ export class LoginService {
    */
   addBalance(userid: number, balance: Number): Observable<Boolean> {
     if (balance.valueOf() <= 0) {
-      this.log(`cannot add a balance 0 or less`);
       return of(false); 
     }
     return this.http.post<Boolean>(this.loginURL + "add/" 
@@ -153,7 +141,6 @@ export class LoginService {
    */
   deductBalance(userid: number, balance: Number): Observable<Boolean> {
     if (balance.valueOf() <= 0) {
-      this.log(`cannot add a balance 0 or less`);
       return of(false); 
     }
     return this.http.post<Boolean>(this.loginURL + "deduct/"+ userid, balance)
@@ -316,18 +303,10 @@ export class LoginService {
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
   
-     // console.error(error);
-     // this.log(`${operation} failed with message ${error.message}`);
+      console.error(error);
       
       return of(result as T); // empty result to 'let the app keep running'
     }
   }
 
-  /**
-   * log is an internal function that calls logService
-   * @param message String message to be passed to the log
-   */
-  private log(message: string) {
-   // this.logService.add(`LoginService: ${message}`)
-  }
 }
