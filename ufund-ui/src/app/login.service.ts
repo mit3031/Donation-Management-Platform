@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map, tap } from 'rxjs/operators';
 import { User } from './login';
 import { Observable, of } from 'rxjs';
+import { Router } from '@angular/router';
 
 const httpOptions = {
   headers: new HttpHeaders({
@@ -26,6 +27,7 @@ export class LoginService {
   constructor(
     private logService: LogService,
     private http: HttpClient,
+    private router: Router
   ) { }
 
   /** Base url for UserController */
@@ -46,11 +48,31 @@ export class LoginService {
         {
           this.log(`ran login service sucessfully`);
           this.storeSession(currentuser);
+          this.router.navigate(['/dashboard']); 
         }
       ),
       catchError(this.handleError<User>('login'))
     );
   }
+  /**
+   * method to register a new user.
+   * @param username the username we will try to register as 
+   * @param role the role of the user, 0 for helper, 1 for admin
+   * @returns Observable holding the User object
+   */
+  register(username: String, role: Number): Observable<User> {
+    const requestBody = { username, role: Number(role) };
+    console.log("Sending request:", requestBody);
+    return this.http.post<User>(`${this.loginURL}register`, { username, role }, { headers: { 'Content-Type': 'application/json' } })
+      .pipe(
+        tap(currentUser => {
+          this.log(`User registered successfully: ${currentUser.username}`);
+          this.storeSession(currentUser);
+        }),
+        catchError(this.handleError<User>('register'))
+      );
+  }
+  
 
   /**
    * storeSession uses the angular sessionStorage

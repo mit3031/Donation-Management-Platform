@@ -996,19 +996,7 @@ public class BasketDAOTests {
         // Verify
         assertTrue(Files.exists(Paths.get(PURCHASE_HISTORY_FILE)));
     }
-
-    /**
-     * Test that formatTimestamp correctly converts ISO timestamp to readable format.
-     * @Author Marvynn Talusan
-    
-    @Test
-    void testFormatTimestamp() {
-        String isoTime = "2023-12-15T14:30:45.123";
-        String formatted = basketDAO.formatTimestamp(isoTime);
-        assertTrue(formatted.matches("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}:\\d{2} (AM|PM)"));
-    }
-         */
-
+  
     /**
      * Test that formatPurchaseEntry creates correct message for regular purchases.
      * @Autho Marvynn Talusan

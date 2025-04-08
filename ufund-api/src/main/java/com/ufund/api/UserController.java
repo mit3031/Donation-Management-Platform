@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ufund.dao.UserDAO;
+import com.ufund.models.RegisterRequest;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
 import com.ufund.service.SubscriptionService;
@@ -58,6 +59,29 @@ public class UserController {
             return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(newuser, HttpStatus.BAD_REQUEST);
+    }
+    
+    /**
+     * * Register method for user
+     * @Author: Spencer Griebel
+     * @param request the request body containing the username and role of the user to be registered
+     * @param session the session object to store user information
+     * @return
+     */
+    @PostMapping("/register")
+    public ResponseEntity<User> register(@RequestBody RegisterRequest request, HttpSession session) {
+        LOG.info("User registration attempt: " + request.getUsername());
+
+        try {
+            User newUser = UserService.register(request.getUsername(), request.getRole(), session);
+            if (newUser != null) {
+                return ResponseEntity.ok(newUser);
+            }
+        } catch (Exception e) {
+            LOG.warning("User registration failed: " + e.getMessage());
+        }
+
+        return ResponseEntity.badRequest().build();
     }
 
     /**

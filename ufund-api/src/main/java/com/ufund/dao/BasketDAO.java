@@ -640,6 +640,4 @@ public class BasketDAO {
         }
         return historyEntries;
     }
-
-
 }

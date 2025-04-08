@@ -24,10 +24,12 @@
 <ng-template [ngIf]="this.username && this.role == 1">
     <p>If you want to support Recievers developing their skills, 
         you can here.</p>
+  
     <div *ngIf="edu_subbed=='false'">
         <button mat-stroked-button (click)="this.education_subscribe()">
             Subscribe to Education!
         </button>
+
     </div>
     <div *ngIf="edu_subbed=='true'">
         <button mat-stroked-button (click)="this.education_unsubscribe()">
@@ -38,6 +40,7 @@
     <p>Upkeep works to pay for assorted needs,
         such as electricity, internet, and other utilties. </p>
     <div *ngIf="upkeep_subbed=='false'">
+
         <button mat-stroked-button (click)="this.upkeep_subscribe()">
             Subscribe to Upkeep!
         </button>

@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
+import java.nio.file.Paths;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -583,7 +584,7 @@ public class UserDAOTest {
 
     /**
      * Tests file system operations failure
-     * @Author
+     * @Author Marvynn Talusan
      */
     @Test
     void updateUser_WhenFileOperationsFail_ReturnsFalse() throws Exception {
@@ -602,4 +603,179 @@ public class UserDAOTest {
         assertFalse(result);
         tempFile.setWritable(true);
     }
+
+
+    /**
+     * Test that getNextID returns 1 when no users exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetNextID_Empty() throws IOException {
+        // Create empty but valid JSON array file
+        Files.write(Paths.get(userPath), "[]".getBytes());
+        
+        assertEquals(0, userDAO.getNextID());
+    }
+
+    /**
+     * Test that getNextID correctly increments the highest found ID.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetNextID_WithExistingUsers() throws IOException {
+        // Create test users
+        User user1 = new User(5, "Zuko" ,0);
+        User user2 = new User(10, "Azula",0);
+        
+        // Write to file
+        ObjectMapper mapper = new ObjectMapper();
+        String content = mapper.writeValueAsString(user1) + "\n" + 
+                        mapper.writeValueAsString(user2) + "\n";
+        Files.write(Paths.get(userPath), content.getBytes());
+        
+        assertEquals(11, userDAO.getNextID());
+    }
+
+    /**
+     * Test that getNextID returns 0 when file doesn't exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetNextID_MissingFile() {
+        // Temporarily rename the file
+        File tempFile = new File(userPath + ".bak");
+        new File(userPath).renameTo(tempFile);
+        
+        assertEquals(0, userDAO.getNextID());
+        
+        // Restore the file
+        tempFile.renameTo(new File(userPath));
+    }
+
+    /**
+     * Test that getUserID returns -1 when username doesn't exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserID_UserNotFound() throws Exception {
+        // Setup test user with different username
+        User testUser = new User(2,"userdos",0);
+        String userJson = new ObjectMapper().writeValueAsString(testUser);
+        Files.write(Paths.get(userPath), userJson.getBytes());
+        
+        assertEquals(-1, userDAO.getUserID("nonexistent"));
+    }
+
+    /**
+     * Test that getUserID successfully finds existing username.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserID_Success() throws Exception {
+        // Setup test user
+        User testUser = new User(5,"usercinco", 1);
+        testUser.setUserID(5);
+        String userJson = new ObjectMapper().writeValueAsString(testUser);
+        Files.write(Paths.get(userPath), userJson.getBytes());
+        
+        assertEquals(5, userDAO.getUserID("usercinco"));
+    }
+
+    /**
+     * Test that getUserID throws FileNotFoundException when file doesn't exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserID_MissingFile() {
+        // Temporarily rename the file
+        File tempFile = new File(userPath + ".bak");
+        new File(userPath).renameTo(tempFile);
+        
+        assertThrows(FileNotFoundException.class, () -> {
+            userDAO.getUserID("anyuser");
+        });
+        
+        // Restore the file
+        tempFile.renameTo(new File(userPath));
+    }
+
+    /**
+     * Test that getUserID is case-sensitive for usernames.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUserID_CaseSensitive() throws Exception {
+        User testUser = new User(1,"Useruno", 0);
+        testUser.setUserID(5);
+        String userJson = new ObjectMapper().writeValueAsString(testUser);
+        Files.write(Paths.get(userPath), userJson.getBytes());
+        
+        assertEquals(-1, userDAO.getUserID("useruno")); // This has lowercase T
+        assertEquals(5, userDAO.getUserID("Useruno"));
+    }
+
+    /**
+     * Test that getUsernameById returns null when user ID doesn't exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUsernameById_UserNotFound() throws Exception {
+        // Setup test user with different ID
+        User testUser = new User(1,"LebronJames", 0);
+        testUser.setUserID(100);
+        String userJson = new ObjectMapper().writeValueAsString(testUser);
+        Files.write(Paths.get(userPath), userJson.getBytes());
+        
+        assertNull(userDAO.getUsernameById(999));
+    }
+
+    /**
+     * Test that getUsernameById successfully finds username for existing ID.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUsernameById_Success() throws Exception {
+        // Setup test user
+        User testUser = new User(1,"TheBronzeJade", 1);
+        testUser.setUserID(5);
+        String userJson = new ObjectMapper().writeValueAsString(testUser);
+        Files.write(Paths.get(userPath), userJson.getBytes());
+        
+        assertEquals("TheBronzeJade", userDAO.getUsernameById(5));
+    }
+
+    /**
+     * Test that getUsernameById handles multiple users correctly.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUsernameById_MultipleUsers() throws Exception {
+        // Setup test users
+        User user1 = new User(5,"Anakin", 1);
+        User user2 = new User(10,"Luke", 1);
+        
+        String content = new ObjectMapper().writeValueAsString(user1) + "\n" +
+                    new ObjectMapper().writeValueAsString(user2) + "\n";
+        Files.write(Paths.get(userPath), content.getBytes());
+        
+        assertEquals("Luke", userDAO.getUsernameById(10));
+    }
+        /**
+     * Test that getUsernameById throws FileNotFoundException when file doesn't exist.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testGetUsernameById_MissingFile() {
+        // Temporarily rename the file
+        File tempFile = new File(userPath + ".bak");
+        new File(userPath).renameTo(tempFile);
+        
+        assertThrows(FileNotFoundException.class, () -> {
+            userDAO.getUsernameById(1);
+        });
+        
+        // Restore the file
+        tempFile.renameTo(new File(userPath));
+    }
+
 }
