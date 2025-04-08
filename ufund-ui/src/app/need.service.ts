@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Need } from './need';
-import { NEEDS } from './mock_needs';
 import { Observable, of } from 'rxjs';
 import { LogService } from './log.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -34,8 +33,6 @@ export class NeedService {
   getNeeds(name: String): Observable<Need[]> {
     return this.http.get<Need[]>(this.cupboardURL + "/?name=" + name)
     .pipe(
-      //tap(_ =>  
-      //this.log('obtained need list')),
       catchError(this.handleError<Need[]>('getNeeds failed to return needs', []))
     );
   }
@@ -74,7 +71,6 @@ export class NeedService {
     const URL = this.cupboardURL + '/' + name;
     console.log(URL)
     return this.http.get<Need>(URL).pipe(
-    //  tap(_ => this.log(`obtained need with name=${name}`)),
       catchError(this.handleError<Need>(`getNeed name:${name} could not be found`))
     );
   }

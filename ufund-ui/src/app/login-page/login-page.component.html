@@ -8,16 +8,6 @@
     <button [disabled]="canLogin" type="button" title="Login" (click)="logout()">Logout!</button>
 </div>
 
-<!--This does nothing. May be reappreciated if needed for MVP. Staying for Sprint 2
-<form #loginControl="ngForm" novalidate>
-    <input required #name type="text" id="name" [required]="name.value" />
-    <button 
-        [disabled]="loginControl.form.invalid" type="button"
-        title="Login as username.value:" (click)="login(name.value)">Login!
-    </button>
-</form>
--->
-
 <!-- components to show when we can login -->
 <div *ngIf="canLogin">
     <p>You are not logged in.</p>

@@ -105,7 +105,6 @@ export class ProfileComponent {
     }
   }
 
-
   /**
    * addBalance adds the given balance to the user id stored
    * @param balance The amount of money we want to add
