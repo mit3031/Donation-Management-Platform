@@ -290,7 +290,7 @@ all at once for Sprint 2. In addition, testing after a new merge would be helpfu
 ![DAO Tests](DAO_Tests.PNG)
 
 ## Ongoing Rationale
->_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
+>_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**major**_ team decisions or design milestones/changes and corresponding justification._
 
 **(2025/02/14): Sprint 1: Delay of Service Classes.** This first big decision would be to delay the implementaion of any Service type classes that hold functionality for our Model Classes until Sprint 2's development. This was done to make the Sprint 1 architecture easier to understand and easier to implement.
 
@@ -300,3 +300,6 @@ all at once for Sprint 2. In addition, testing after a new merge would be helpfu
 
 **(2025/03/18): Sprint 2: Completion of MVP Features and Backend Development.**  
 Sprint 2 focused on implementing key functionalities from the MVP. The **Funding Basket feature** was completed, including its **Controller, Model, and DAO**. Additionally, the **UI and login functionality** were developed to allow user authentication and interaction with the system. These features ensure that helpers can search for needs and manage their funding baskets, while U-Fund Managers can add new needs to the cupboard.
+
+**(2025/04/07): Sprint 3: Completion of User Interface**  
+The user interface of the project was completed on this date. The website now has functionality to further optimize user interaction. There is CSS present on all pages of the website, and some user run-paths have been optimized, such as when you login you are redirected to the dashboard. 
