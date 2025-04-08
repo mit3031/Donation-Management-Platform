@@ -8,11 +8,14 @@ import static org.mockito.Mockito.*;
 
 import com.ufund.dao.BasketDAO;
 import com.ufund.dao.UserDAO;
+import com.ufund.models.Basket;
 import com.ufund.models.User;
 import com.ufund.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -116,5 +119,46 @@ public class UserServiceTest {
 
         assertNull(result);
         verify(session, never()).setAttribute(anyString(), any());
+    }
+
+    /**
+     * Test that register returns null when username already exists.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testRegister_ExistingUser() throws FileNotFoundException, JsonProcessingException {
+        // Setup
+        String username = "Uncle Iroh";
+        User existingUser = new User(1,username, 1);
+        when(userDAO.checkUsername(username)).thenReturn(existingUser);
+
+        // Execute
+        User result = userService.register(username, 1, session);
+
+        // Verify
+        assertNull(result);
+        verify(userDAO, never()).createUser(any());
+    }
+
+    /**
+     * Test that register returns null when username already exists.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    public void testCreateUser_UsernameAlreadyExists()throws IOException {
+        String username = "Toph";
+        int role = 1;
+
+        // Simulate username check failure 
+        when(userDAO.getNextID()).thenReturn(1);
+        doThrow(new RuntimeException("User already exists")).when(userDAO).createUser(any(User.class));
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> {
+            userService.createUser(username, role, session);
+        });
+
+        verify(userDAO).createUser(any(User.class));
+        verify(basketDAO, never()).addBasket(any());
     }
 }
