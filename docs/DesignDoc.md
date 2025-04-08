@@ -202,7 +202,7 @@ Our Need is the fundamental of our project. Note that the Basket and Cupboard ca
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
 >
 
-![Replace with your Model Tier class diagram 1, etc.](class_diagram_full_s2.png)
+![Replace with your Model Tier class diagram 1, etc.](ClassModelDiagramS3.png)
 
 ## OO Design Principles
 
