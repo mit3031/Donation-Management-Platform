@@ -108,7 +108,7 @@ This section describes the application architecture.
 The following Tiers/Layers model shows a high-level view of the webapp's architecture. 
 **NOTE**: detailed diagrams are required in later sections of this document.
 
-![The Tiers & Layers of the Architecture](Architecture-Tiers-and-Layers-Sprint-2.png)
+![The Tiers & Layers of the Architecture](Architecture_Tiers_and_Layers_Sprint3.png)
 
 The web application, is built using the Model–View–ViewModel (MVVM) architecture pattern. 
 
@@ -171,8 +171,9 @@ Since there are multiple access points for a need, the need-details page should 
 ### ViewModel Tier
 - NeedController.java: This class is a RestController class responsible for accepting and processing API requests from users. It will accept data, prepare it for use, and send it to the correct function elsewhere. The result of this function is then transformed and sent back to the user.
 - BasketController.java: This class is a RestController class that handles the operations on the Funding Basket.
-- UserController.java: This class is a RestController class that handles the operations on the Users, being to login and logout.
+- UserController.java: This class is a RestController class that handles the operations on the Users, being to login and logout. It also hndles operations from the SubscriptionService, which involve subscribing and unsubscribing from the two subscriptions avaliable.
 - UserService.java: This class works with the UserController to store the User information into the session.
+- SubscriptionService.java: This class works with the UserController to check and set User's subscription status. It also handles the deduction of User balance, as well as the scheduled deduction based on a set time frame.
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
 > Tier above._
@@ -201,7 +202,7 @@ Our Need is the fundamental of our project. Note that the Basket and Cupboard ca
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
 >
 
-![Replace with your Model Tier class diagram 1, etc.](class_diagram_full_s2.png)
+![Replace with your Model Tier class diagram 1, etc.](ClassModelDiagramS3.png)
 
 ## OO Design Principles
 
@@ -216,7 +217,15 @@ Finally, our Controller is another important principle have worked to implement.
 
 > _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
 
-**In Sprint 2, we addressed the Principles of Controller and Pure Fabrication.**
+**Single Responsibility**
+
+Single responsibility is one of the fundamental principles of Object-Oriented Design that says each class should have only one distinct purpose. The focus on the single responsibility ensures that each class should encapsulate a distinct functionality, and thus the code becomes more readable, maintainable, and extensible. In our project, this principle is first demonstrated in our Models, where each class, such as Need.java or Cupboard.java, is concerned with handling its own behaviors and attributes without being intermingled with unrelated concerns.
+
+The design of our NeedController also demonstrates the Single Responsibility Principle. By confining its responsibility to handling API requests and organizing responses, the controller avoids the problems of mixed responsibilities. This tight boundary guarantees that the NeedController doesn't mix business logic or data persistence, leaving them to dedicated service or DAO classes. Not only does the separation of duties make testing easier by allowing us to test controllers independently, but it also makes our API interactions straightforward and simple to maintain.
+
+Similarly, our Data Access Object (DAO) classes also adhere to this principle rigidly. For instance, the NeedDAO solely handles file operations for persisting need data. With file input/output logic encapsulated in a separate DAO of its own, we can replace or modify our persistence mechanism without the need to alter the logic within our Models or Controllers. This decoupling minimizes side effects during modification and enhances overall system robustness by preventing unexpected interactions among the various parts of our application.
+
+The Angular framework also promotes the separation of concerns, dividing the application into definitive, manageable segments. The user interface in Angular consists of components that handle presentation and view logic, while services wrap business rules and data interactions. Angular modules provide organized structures, grouping related components, services, and other features together. This pattern not only encourages developers to separate concerns, echoing the Single Responsibility Principle, but also aids in maintaining a maintainable and scalable codebase as the application grows.
 
 **Controller:**
 
@@ -237,9 +246,7 @@ Pure Fabrication is setting responsibilities to an entity outside of the busines
 
 In our User Interface, we have classes purely dedicated to the details of a singular object, similar to the object classes in our backend. These would be the interfaces basket.ts, login.ts, and need.ts. All three of these files tell the attributes of what an “object” of that type would have – they repeat the attributes given in the .java class files. These ‘data’ classes are used when communicating with our backend. If our backend returns a Need object, we can use our Need interface to keep that object consistent. Also in our User Interface, we have dedicated Service classes that exclusively handle the communication between the UI’s requests to the backend. These files in our front-end are not a concept in our problem domain. The responsibilities of these services are strongly related to themselves, being calls to their respective controller (login.service has UserController, etc). This allows the components to have the sole responsibility of displaying the data from service calls. This was all added in our Sprint 2. This is because Sprint 1 did not have an UI. 
 
-Another example of Pure Fabrication being used would be in our NeedDAO, BasketDAO, and UserDAO classes. These are all Pure Fabrication classes, where they carry no data at all. They instead have the purpose of saving their respective objects to files within our system. This allows our data classes, Need, Basket, User, all be data storing objects. This keeps almost all of the logic out of these data classes. The BasketDAO, Basket, UserDAO, and User were all added in Sprint 2 to help develop this Object Oriented Principle. Finally, the UserService class also serves as Pure Fabrication, as it is not a concept in our problem domain that enables the rest of the User suite to act easier. 
-	
-	
+Another example of Pure Fabrication being used would be in our NeedDAO, BasketDAO, and UserDAO classes. These are all Pure Fabrication classes, where they carry no data at all. They instead have the purpose of saving their respective objects to files within our system. This allows our data classes, Need, Basket, User, all be data storing objects. This keeps almost all of the logic out of these data classes. The BasketDAO, Basket, UserDAO, and User were all added in Sprint 2 to help develop this Object Oriented Principle. Finally, the UserService class also serves as Pure Fabrication, as it is not a concept in our problem domain that enables the rest of the User suite to act easier. 	
 
 
 > _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
@@ -279,12 +286,14 @@ all at once for Sprint 2. In addition, testing after a new merge would be helpfu
 >_**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
 > those._
 
-![Model Tests](models_tests.PNG)
-![Controller Tests](controller_tests.PNG)
-![DAO Tests](DAO_Tests.PNG)
+![Overview Of All Tests](Ufund-API-Tests.PNG)
+![DAO Tests](Ufund-DAO-Tests.PNG)
+![API Tests](Ufund-Controller-Tests.PNG)
+![Service Tests](Ufund-Service-Tests.PNG)
+![Model Tests](Ufund-Models-Tests.PNG)
 
 ## Ongoing Rationale
->_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
+>_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**major**_ team decisions or design milestones/changes and corresponding justification._
 
 **(2025/02/14): Sprint 1: Delay of Service Classes.** This first big decision would be to delay the implementaion of any Service type classes that hold functionality for our Model Classes until Sprint 2's development. This was done to make the Sprint 1 architecture easier to understand and easier to implement.
 
@@ -294,3 +303,21 @@ all at once for Sprint 2. In addition, testing after a new merge would be helpfu
 
 **(2025/03/18): Sprint 2: Completion of MVP Features and Backend Development.**  
 Sprint 2 focused on implementing key functionalities from the MVP. The **Funding Basket feature** was completed, including its **Controller, Model, and DAO**. Additionally, the **UI and login functionality** were developed to allow user authentication and interaction with the system. These features ensure that helpers can search for needs and manage their funding baskets, while U-Fund Managers can add new needs to the cupboard.
+
+**(2025/03/31): Sprint 3: Completion of Purchasing Functionality**
+The backend and UI were completed on this date. The website now contains the ability to purchase a need from the basket, along with all the necessary checks. The purchases of needs are also recorded and displayed in the "purchase history" section. We decided to limit the display to the most recent 10 purchases.    
+
+**(2025/04/07): Sprint 3: Completion of Subscription Functionality** 
+The backend and UI of the subscription functionality were connected on this day. We had to change the controller function returns from a body to booleans due to issues incorperating it into UI. Correspondigly, unit test for those controller functions had to be changed. 
+
+**(2025/04/07): Sprint 3: Completion of User Interface**  
+The user interface of the project was completed on this date. The website now has functionality to further optimize user interaction. There is CSS present on all pages of the website, and some user run-paths have been optimized, such as when you login you are redirected to the dashboard. 
+
+**(2025/04/08): Sprint 3: Completion of Sprint 3**
+
+In Sprint 3, we finished implementation of login/logout features with unique usernames and role-based access (admin for U-Fund Managers, others as helpers). We completed persistence for Funding Basket and Cupboard data. Helpers can now view, search, and manage needs, and checkout to fund them. U-Fund Managers can add, edit, and remove needs from the cupboard.
+
+Finally, Sprint 3 involved the completion of our 10% feature enhancements:
+- Computer Lab
+- User Balance
+
