@@ -439,10 +439,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToLessons(anyInt()))
             .thenReturn("Subscribed to Fund Programming Lessons");
 
-        ResponseEntity<String> response = userController.subscribeToLessons(1);
+        ResponseEntity<Boolean> response = userController.subscribeToLessons(1);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Subscribed to Fund Programming Lessons", response.getBody());
+        assertEquals(true, response.getBody());
         verify(subscriptionService).subscribeToLessons(1);
     }
 
@@ -456,10 +456,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToLessons(anyInt()))
             .thenReturn("User not found");
         
-        ResponseEntity<String> response = userController.subscribeToLessons(999);
+        ResponseEntity<Boolean> response = userController.subscribeToLessons(999);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertEquals("User not found", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -472,10 +472,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToLessons(anyInt()))
             .thenReturn("Insufficient balance");
 
-        ResponseEntity<String> response = userController.subscribeToLessons(1);
+        ResponseEntity<Boolean> response = userController.subscribeToLessons(1);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Insufficient balance", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -488,10 +488,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToLessons(anyInt()))
             .thenReturn("Already subscribed to lessons");
 
-        ResponseEntity<String> response = userController.subscribeToLessons(1);
+        ResponseEntity<Boolean> response = userController.subscribeToLessons(1);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Already subscribed to lessons", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -504,10 +504,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToLessons(anyInt()))
             .thenReturn("Unknown response");
 
-        ResponseEntity<String> response = userController.subscribeToLessons(1);
+        ResponseEntity<Boolean> response = userController.subscribeToLessons(1);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertEquals("Unexpected error", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -520,10 +520,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToLessons(anyInt()))
             .thenThrow(new RuntimeException("Database error"));
 
-        ResponseEntity<String> response = userController.subscribeToLessons(1);
+        ResponseEntity<Boolean> response = userController.subscribeToLessons(1);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertTrue(response.getBody().contains("Internal error"));
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -536,10 +536,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToUpkeep(anyInt()))
             .thenReturn("Subscribed to Fund Upkeep");
 
-        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+        ResponseEntity<Boolean> response = userController.subscribeToUpkeep(1);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Subscribed to Fund Upkeep", response.getBody());
+        assertEquals(true, response.getBody());
         verify(subscriptionService).subscribeToUpkeep(1);
     }
 
@@ -553,10 +553,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToUpkeep(anyInt()))
             .thenReturn("User not found");
 
-        ResponseEntity<String> response = userController.subscribeToUpkeep(999);
+        ResponseEntity<Boolean> response = userController.subscribeToUpkeep(999);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertEquals("User not found", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -569,10 +569,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToUpkeep(anyInt()))
             .thenReturn("Insufficient balance");
 
-        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+        ResponseEntity<Boolean> response = userController.subscribeToUpkeep(1);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Insufficient balance", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -585,10 +585,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToUpkeep(anyInt()))
             .thenReturn("Already subscribed to upkeep");
 
-        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+        ResponseEntity<Boolean> response = userController.subscribeToUpkeep(1);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Already subscribed to upkeep", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -601,10 +601,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToUpkeep(anyInt()))
             .thenReturn("Unknown status");
 
-        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+        ResponseEntity<Boolean> response = userController.subscribeToUpkeep(1);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertEquals("Unexpected error", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -617,10 +617,10 @@ public class UserControllerTests {
         when(subscriptionService.subscribeToUpkeep(anyInt()))
             .thenThrow(new RuntimeException("Database connection failed"));
 
-        ResponseEntity<String> response = userController.subscribeToUpkeep(1);
+        ResponseEntity<Boolean> response = userController.subscribeToUpkeep(1);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertTrue(response.getBody().startsWith("Internal error"));
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -633,10 +633,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromLessons(anyInt()))
             .thenReturn("Unsubscribed from Fund Programming Lessons");
 
-        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromLessons(1);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Unsubscribed from Fund Programming Lessons", response.getBody());
+        assertEquals(true, response.getBody());
         verify(subscriptionService).unsubscribeFromLessons(1);
     }
 
@@ -650,10 +650,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromLessons(anyInt()))
             .thenReturn("User not found");
 
-        ResponseEntity<String> response = userController.unsubscribeFromLessons(999);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromLessons(999);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertEquals("User not found", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -666,10 +666,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromLessons(anyInt()))
             .thenReturn("Already not subscribed to lessons");
 
-        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromLessons(1);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Already not subscribed to lessons", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -682,10 +682,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromLessons(anyInt()))
             .thenThrow(new RuntimeException("Database timeout"));
 
-        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromLessons(1);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertTrue(response.getBody().startsWith("Internal error"));
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -693,15 +693,15 @@ public class UserControllerTests {
      * @Author Marvynn Talusan
      */
     @Test
-    void unsubscribeFromLessons_WhenUnknownResponse_ReturnsOkByDefault() {
+    void unsubscribeFromLessons_WhenUnknownResponse_ReturnsFalseByDefault() {
 
         when(subscriptionService.unsubscribeFromLessons(anyInt()))
             .thenReturn("Unexpected response");
 
-        ResponseEntity<String> response = userController.unsubscribeFromLessons(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromLessons(1);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Unexpected response", response.getBody());
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -714,10 +714,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
             .thenReturn("Unsubscribed from Fund Upkeep");
 
-        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromUpkeep(1);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Unsubscribed from Fund Upkeep", response.getBody());
+        assertEquals(true, response.getBody());
         verify(subscriptionService).unsubscribeFromUpkeep(1);
     }
 
@@ -731,10 +731,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
             .thenReturn("User not found");
 
-        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(999);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromUpkeep(999);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertEquals("User not found", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -747,10 +747,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
             .thenReturn("Already not subscribed to upkeep");
 
-        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromUpkeep(1);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Already not subscribed to upkeep", response.getBody());
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -763,10 +763,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
             .thenThrow(new RuntimeException("Database connection failed"));
 
-        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromUpkeep(1);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        assertTrue(response.getBody().startsWith("Internal error"));
+        assertEquals(false, response.getBody());
     }
 
     /**
@@ -779,10 +779,10 @@ public class UserControllerTests {
         when(subscriptionService.unsubscribeFromUpkeep(anyInt()))
             .thenReturn("Unexpected response");
 
-        ResponseEntity<String> response = userController.unsubscribeFromUpkeep(1);
+        ResponseEntity<Boolean> response = userController.unsubscribeFromUpkeep(1);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Unexpected response", response.getBody());
+        assertEquals(HttpStatus.NOT_MODIFIED, response.getStatusCode());
+        assertEquals(false, response.getBody());
     }
 
 }

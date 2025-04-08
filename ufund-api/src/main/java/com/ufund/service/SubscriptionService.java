@@ -42,12 +42,33 @@ public class SubscriptionService {
     }
 
     /**
+     * updateUserMap is a private helper function for all functions
+     * that need the current user balance.
+     * Our constructor only takes the initial state of the Helper,
+     * so when they add/lose balance due to any other means,
+     * it cannot be tracked. Therefore, we have our userMap get updated.
+     */
+    private void updateUserMap() {
+        // reset usermap each time
+        // user's balance can change for other reasons
+        try {
+            List<User> users = userDAO.getAllUsers(); //get all users
+            users.forEach(user -> userMap.put(user.getUserID(), user)); // put all users on the map
+        } catch (Exception e) {
+            LOG.severe("Failed to initialize user map: " + e.getMessage());
+        }
+    }
+
+    /**
      * Function that will take in a userID and make the subscribe to lessons, while also deducting an intial balance
      * @Author Marvynn Talusan
      * @param UserID that requests to subscribe
      * @return Result in the form of string
      */
     public String subscribeToLessons(int userId) {
+
+        updateUserMap();
+
         LOG.info("Attempting to subscribe user " + userId + " to lessons");
         User user = userMap.get(userId);
 
@@ -90,6 +111,9 @@ public class SubscriptionService {
      * @return Result in the form of string
      */
     public String subscribeToUpkeep(int userId) {
+
+        updateUserMap();
+
         LOG.info("Attempting to subscribe user " + userId + " to upkeep");
         User user = userMap.get(userId);
 
@@ -132,6 +156,7 @@ public class SubscriptionService {
      * @return Result in the form of string
      */
     public String unsubscribeFromLessons(int userId) {
+        
         LOG.info("Attempting to unsubscribe user " + userId + " from lessons");
         User user = userMap.get(userId);
 
@@ -202,6 +227,9 @@ public class SubscriptionService {
      */
     @Scheduled(fixedRate = 7000) // Every 7 seconds
     public void deductSubscriptions() {
+
+        updateUserMap();
+
         LOG.info("Starting subscription deductions for " + userMap.size() + " users");
         int successCount = 0;
         int failCount = 0;
