@@ -13,6 +13,8 @@ import com.ufund.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -116,5 +118,42 @@ public class UserServiceTest {
 
         assertNull(result);
         verify(session, never()).setAttribute(anyString(), any());
+    }
+
+    /* Test that register returns null when username already exists.
+     * @Author Marvynn Talusan
+     */
+    @Test
+    void testRegister_ExistingUser() throws FileNotFoundException, IOException{
+    
+        String username = "Zuko";
+        User existingUser = new User(1,username, 1);
+        when(userDAO.checkUsername(username)).thenReturn(existingUser);
+
+        User result = userService.register(username, 1, session);
+
+        assertNull(result);
+        verify(userDAO, never()).createUser(any());
+    }
+
+    /**
+     * Test that you can't create User that already exists
+     * @Author Marvynn Talusan
+     */
+    @Test
+    public void testCreateUser_UsernameAlreadyExists() throws IOException {
+        String username = "Iroh";
+        int role = 1;
+
+        //  Have username check fail
+        when(userDAO.getNextID()).thenReturn(1);
+        doThrow(new RuntimeException("User already exists")).when(userDAO).createUser(any(User.class));
+
+        assertThrows(RuntimeException.class, () -> {
+            userService.createUser(username, role, session);
+        });
+
+        verify(userDAO).createUser(any(User.class));
+        verify(basketDAO, never()).addBasket(any());
     }
 }

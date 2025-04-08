@@ -71,7 +71,10 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<User> register(@RequestBody RegisterRequest request, HttpSession session) {
         LOG.info("User registration attempt: " + request.getUsername());
-
+        if(request.getUsername() == "") {
+            return ResponseEntity.badRequest().build();
+        }
+        
         try {
             User newUser = UserService.register(request.getUsername(), request.getRole(), session);
             if (newUser != null) {
