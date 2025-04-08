@@ -286,9 +286,11 @@ all at once for Sprint 2. In addition, testing after a new merge would be helpfu
 >_**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
 > those._
 
-![Model Tests](models_tests.PNG)
-![Controller Tests](controller_tests.PNG)
-![DAO Tests](DAO_Tests.PNG)
+![Overview Of All Tests](Ufund-API-Tests.PNG)
+![DAO Tests](Ufund-DAO-Tests.PNG)
+![API Tests](Ufund-Controller-Tests.PNG)
+![Service Tests](Ufund-Service-Tests.PNG)
+![Model Tests](Ufund-Models-Tests.PNG)
 
 ## Ongoing Rationale
 >_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**major**_ team decisions or design milestones/changes and corresponding justification._
@@ -310,3 +312,12 @@ The backend and UI of the subscription functionality were connected on this day.
 
 **(2025/04/07): Sprint 3: Completion of User Interface**  
 The user interface of the project was completed on this date. The website now has functionality to further optimize user interaction. There is CSS present on all pages of the website, and some user run-paths have been optimized, such as when you login you are redirected to the dashboard. 
+
+**(2025/04/08): Sprint 3: Completion of Sprint 3**
+
+In Sprint 3, we finished implementation of login/logout features with unique usernames and role-based access (admin for U-Fund Managers, others as helpers). We completed persistence for Funding Basket and Cupboard data. Helpers can now view, search, and manage needs, and checkout to fund them. U-Fund Managers can add, edit, and remove needs from the cupboard.
+
+Finally, Sprint 3 involved the completion of our 10% feature enhancements:
+- Computer Lab
+- User Balance
+
