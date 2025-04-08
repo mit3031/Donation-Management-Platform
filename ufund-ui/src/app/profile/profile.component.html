@@ -1,0 +1,27 @@
+<h1>Profile:</h1>
+
+<ng-template [ngIf]="this.username">
+    <label type="Username">
+        <h2>Welcome, {{this.username}}</h2>
+    </label>
+    <label type="role"> 
+        <h3>Your Role: {{this.role_name}} </h3>
+    </label>
+    <ng-template [ngIf]="this.role!=2">
+        <label type="balance">
+            <h3>Your Balance: ${{this.balance}}</h3>
+        </label>
+        <!-- validity.valid checks if input meets the criteria (0<x) -->
+        <input #bal type="number" id="addBal" min=0 oninput="validity.valid||(value='');">
+        <button type="button" title="addBalance" (click)="addBalance(bal.valueAsNumber)"> Add to Balance </button>
+        <button type="button" title="remBalance" (click)="deductBalance(bal.valueAsNumber)"> Remove from Balance </button>
+    </ng-template>
+</ng-template>
+
+
+<ng-template [ngIf]="!this.username">
+    <label type="warning">
+        <h2>You are not logged in!</h2>
+        <a routerLink="/login"> <h3>Login Here</h3> </a>
+    </label>
+</ng-template>

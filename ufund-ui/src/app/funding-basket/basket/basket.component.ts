@@ -23,12 +23,24 @@ import { AppRoutingModule } from '../../app-routing.module';
  */
 export class BasketComponent implements OnInit {
 
-  userId?: Number
+  /** Fields of the current user */
+  userId?: number
+  userBal?: number
+  role?: Number;
 
-  /** holds the current needs in the user's basket */
+  /** Holds the current needs in the user's basket */
   needs: Need[] = [];
 
-  role?: Number;
+  /** Boolean if we need to see the history */
+  seeHist: boolean = false;
+
+  /** List of Strings, where each String is an element in the history */
+  history: String[] = [];
+  
+  /** Selected attributes of our need */
+  selectedName?: String;
+  selectedId?: number;
+  selectedNeed?: Need;
 
   constructor(
     private logService: LogService,
@@ -39,6 +51,7 @@ export class BasketComponent implements OnInit {
   ngOnInit(): void {
     this.getRole();
     this.getId();
+    this.getBalance();
     this.getBasket("");
   }
 
@@ -47,7 +60,6 @@ export class BasketComponent implements OnInit {
    */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
-    this.logService.add(`BasketComponent: Subscribed to getRole`);
   }
 
   /**
@@ -55,6 +67,17 @@ export class BasketComponent implements OnInit {
    */
   getId(): void {
     this.userId = sessionStorage.getItem("id") as unknown as number;
+  }
+
+  /**
+   * getBalance gets the user's balance from session storage
+   */
+  getBalance(): void {
+    if (this.userId != null) {
+      this.loginService.getBalance(this.userId).subscribe(
+        _ => this.userBal = sessionStorage.getItem("balance") as unknown as number
+      );
+    }
   }
 
   /**
@@ -86,6 +109,71 @@ export class BasketComponent implements OnInit {
     this.basketService.removeNeedFromBasket(this.userId, needid).subscribe(
       _ => this.getBasket("")
     );
+  }
+
+  /**
+   * Purchasing needs in our funding basket is done one at a time.
+   * @param needid the id of the need we want to purchase
+   * @param quantity amount of that need we want to buy
+   * @returns 
+   */
+  purchaseNeed(needid: number, quantity: number): void {
+    if (!this.userId) {
+      return;
+    }
+    this.basketService.purchaseNeedinBasket(this.userId, needid, quantity).subscribe(
+      _ => {
+        this.getBalance();
+      }
+    );
+    
+  }
+
+  /**
+   * openPurchase sets the selectedNeed accordngly.
+   * Then, the html detects that our selectedNeed
+   * isnt blank and opens our menu to purchase that need.
+   * @param need the need we want to purchase
+   */
+  openPurchase(need: Need): void {
+    this.selectedNeed = need;
+    // ensure our balance is updated before we purchase
+    this.getBalance();
+  }
+
+  /**
+   * closePurchase removes the selected need that
+   * determines whether the menu to purchase
+   * a need is displayed. 
+   */
+  closePurchase(): void {
+    this.selectedNeed = undefined;
+  }
+
+  /**
+   * loadHistory calls the basket service to get the
+   * current user history. We take the most recent 10
+   * entries to save space.
+   */
+  loadHistory(): void {
+    if (this.userId) {
+      this.basketService.getPurchaseHistory(this.userId).subscribe(
+      history => this.history = history.slice(-10));
+    }
+  }
+
+  /**
+   * seeHistory enables our boolean flag in seeing the history
+   */
+  seeHistory(): void {
+    this.seeHist = true;
+  }
+
+  /**
+   * disableHistory disables our boolean flag in seeing the history
+   */
+  disableHistory(): void {
+    this.seeHist = false;
   }
 
 }

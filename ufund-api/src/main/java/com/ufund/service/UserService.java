@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import com.ufund.api.UserController;
+import com.ufund.dao.BasketDAO;
 import com.ufund.dao.UserDAO;
+import com.ufund.models.Basket;
 import com.ufund.models.User;
 import jakarta.servlet.http.HttpSession;
 
@@ -16,15 +18,17 @@ import jakarta.servlet.http.HttpSession;
 public class UserService {
 
     private UserDAO userDAO;
+    private BasketDAO basketDAO;
     private static final Logger LOG = Logger.getLogger(UserService.class.getName());
 
     /**
      * Constructor for the UserService class
      * @param userDAO UserDAO object used to interact with the User data
      */
-    public UserService(UserDAO userDAO) {
+    public UserService(UserDAO userDAO, BasketDAO basketDAO) {
         this.userDAO = userDAO;
-    }  
+        this.basketDAO = basketDAO;
+    }   
 
     /**
      * Method to login a user
@@ -35,15 +39,40 @@ public class UserService {
     public User login(String username, HttpSession session){ 
         User user = null;
         try {
-            user = userDAO.getUser(username);
+            int userID = userDAO.getUserID(username);
+            user = userDAO.getUser(userID);
             if(user != null){
                 storeSession(user, session); //calls helper method which performs the session storage
                 LOG.info("User login successful: " + user.getUsername());
-                return user;
             }
+            else{
+                user = createUser(username, session);
+                storeSession(user, session); //calls helper method which performs the session storage
+            }
+            return user;
+
         } catch (Exception e) {
             LOG.warning("User login failed: " + e.getMessage());
             return user;
+        }
+    }
+
+    /**
+     * Creates a new user and adds it to the User.txt file as well as creating the new user's basket
+     * @Author Spencer Griebel
+     * @param username Username for the new user to be added
+     * @param session HttpSession object to store the user information
+     * @return The new User object created
+     */
+    public User createUser(String username, HttpSession session) {
+        User user = new User(userDAO.getNextID(), username, 1); //default role is helper
+        userDAO.createUser(user);
+        Basket newBasket = new Basket(user.getUserID());
+        try{
+            basketDAO.addBasket(newBasket); //create a new basket for the user
+        }
+        catch (Exception e){
+            LOG.warning("error creating new basket" + e.getMessage());
         }
         return user;
     }
@@ -56,7 +85,7 @@ public class UserService {
     private void storeSession(User user, HttpSession session){
         session.setAttribute("Username", user.getUsername());
         session.setAttribute("Role", user.getRole());
-        session.setAttribute("UserId", user.getUserId());
+        session.setAttribute("UserID", user.getUserID());
     }
 
     

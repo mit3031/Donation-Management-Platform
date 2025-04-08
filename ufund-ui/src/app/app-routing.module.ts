@@ -5,6 +5,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { NeedDetailsComponent } from './need-details/need-details.component';
 import { LoginPageComponent } from './login-page/login-page.component';
 import { BasketComponent } from './funding-basket/basket/basket.component';
+import { ProfileComponent } from './profile/profile.component';
 
 const routes: Routes = [
   { path: 'cupboard', component: NeedComponent },
@@ -12,7 +13,8 @@ const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
   { path: 'cupboard/:id', component: NeedDetailsComponent },
   { path: 'login', component: LoginPageComponent },
-  { path: 'basket', component: BasketComponent }
+  { path: 'basket', component: BasketComponent },
+  { path: 'profile' , component: ProfileComponent}
 ];
 
 @NgModule({

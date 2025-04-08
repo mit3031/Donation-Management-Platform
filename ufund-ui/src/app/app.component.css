@@ -1,0 +1,21 @@
+.header-items{
+    width: 60vw;
+    padding: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+header{
+    width: 100vw;
+    background-color: lightgray;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+:host{
+    height:100vh
+}
+.dash-button{
+    height: 60%
+}

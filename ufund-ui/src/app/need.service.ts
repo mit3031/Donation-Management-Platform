@@ -34,22 +34,23 @@ export class NeedService {
   getNeeds(name: String): Observable<Need[]> {
     return this.http.get<Need[]>(this.cupboardURL + "/?name=" + name)
     .pipe(
-      tap(_ => this.log('obtained need list')),
-      catchError(this.handleError<Need[]>('getNeeds', []))
+      //tap(_ =>  
+      //this.log('obtained need list')),
+      catchError(this.handleError<Need[]>('getNeeds failed to return needs', []))
     );
   }
 
   /**
    * handleError is an internal function that handles http request errors
-   * @param operation The name of the function that failed
+   * @param message The error message
    * @param result an optional value to return is given
    * @returns result parameter if given
    */
-  private handleError<T>(operation = 'operation', result?: T) {
+  private handleError<T>(message = 'message', result?: T) {
     return (error: any): Observable<T> => {
 
       console.error(error);
-      this.log(`${operation} failed with message ${error.message}`);
+      this.log(`${message}`);
     
       return of(result as T); // empty result to 'let the app keep running'
     }
@@ -60,7 +61,7 @@ export class NeedService {
    * @param message String message to be passed to the log
    */
   private log(message: string) {
-    this.logService.add(`NeedService: ${message}`)
+    this.logService.add(`${message}`)
   }
 
   /**
@@ -73,8 +74,8 @@ export class NeedService {
     const URL = this.cupboardURL + '/' + name;
     console.log(URL)
     return this.http.get<Need>(URL).pipe(
-      tap(_ => this.log(`obtained need with name=${name}`)),
-      catchError(this.handleError<Need>(`getNeed name:${name}`))
+    //  tap(_ => this.log(`obtained need with name=${name}`)),
+      catchError(this.handleError<Need>(`getNeed name:${name} could not be found`))
     );
   }
 
@@ -86,8 +87,10 @@ export class NeedService {
    */
   addNeed(need: Need): Observable<Need> {
     return this.http.post<Need>(this.cupboardURL, need).pipe(
-      tap(_ => this.log(`added need with name=${need.name}`)),
-      catchError(this.handleError<Need>(`addNeed name:${need.name}`)))
+      tap(_ => this.log(`Added Need with Name '${need.name}'`)),
+      catchError(
+        this.handleError<Need>(`Failed to Add Need!`)
+      ))
   };
   
   /**
@@ -99,8 +102,8 @@ export class NeedService {
   updateNeed(need: Need): Observable<Need> {
     return this.http.put<Need>(this.cupboardURL, need).pipe(
       // displays id since the name of the need can change in an update
-      tap(_ => this.log(`Updated need with id=${need.needID}`)),
-      catchError(this.handleError<Need>(`updateNeed ${need}`))
+      tap(_ => this.log(`Updated Need with Name '${need.name}'`)),
+      catchError(this.handleError<Need>(`Failed to Update Need!`))
     );
   }
 
@@ -112,8 +115,8 @@ export class NeedService {
    */
   deleteNeed(name: String): Observable<Boolean> {
     return this.http.delete<Boolean>(`${this.cupboardURL}/?name=${name}`).pipe(
-      tap(_ => this.log(`Need with name=${name} has been deleted`)),
-      catchError(this.handleError<Boolean>(`deleteNeed name:${name}`))
+      tap(_ => this.log(`Need with Name=${name} has been deleted`)),
+      catchError(this.handleError<Boolean>(`Failed to delete need!`))
     );
   }
 }

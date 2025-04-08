@@ -28,7 +28,7 @@ export class NeedComponent implements OnInit {
 
   @Output() role?:Number;  // may be passed to the child
   
-  // TODO: TEMP to change in sprint 3
+  /** NeedIDs in the current user's funding basket */
   needIDs: Number[] = [];
 
   /** userId of the current user */
@@ -48,7 +48,7 @@ export class NeedComponent implements OnInit {
    * @param need Need selected
    */
   onSelect(need: Need): void {
-    this.logService.add(`NeedComponent: Selected need with id:${need.needID} and name:${need.name}`);
+  //  this.logService.add(`NeedComponent: Selected need with id:${need.needID} and name:${need.name}`);
   }
 
   ngOnInit(): void {
@@ -67,7 +67,7 @@ export class NeedComponent implements OnInit {
    */
   getNeeds(name: String): void {
     this.needService.getNeeds(name).subscribe(needs => this.needs = needs); 
-    this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
+  //  this.logService.add(`NeedComponent: Subscribed to getNeeds with parameter ` + name);
   }
 
   /**
@@ -97,7 +97,9 @@ export class NeedComponent implements OnInit {
       "quantity": quantity, "price": price, 
       "status": status, "category": category} as Need).subscribe(response => 
         {
-          this.logService.add(`NeedComponent: Added need with name=${newname}`),
+          if (response) {
+            this.logService.add(`Added need with name=${newname}`)
+          }
           this.getNeeds("")
         });
   }
@@ -107,7 +109,7 @@ export class NeedComponent implements OnInit {
    */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
-    this.logService.add(`NeedComponent: Subscribed to getRole`);
+ //   this.logService.add(`NeedComponent: Subscribed to getRole`);
   }
 
   /**
@@ -139,7 +141,7 @@ export class NeedComponent implements OnInit {
 
     // attempt to delete
     this.needService.deleteNeed(name).subscribe(result => { 
-      this.logService.add(`NeedComponent: `),
+    //  this.logService.add(`NeedComponent: `),
       this.getNeeds("")
       // safe to call even if need not in basket
       this.basketService.removeNeedFromBaskets(needid).subscribe()

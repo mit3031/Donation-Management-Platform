@@ -39,7 +39,7 @@ export class LoginPageComponent implements OnInit {
    */
   getUser(): void {
     this.loginService.getUsername().subscribe(user => this.username = user);
-    this.logService.add(`Login-PageComponent: Subscribed to getUser`);
+   // this.logService.add(`Login-PageComponent: Subscribed to getUser`);
   }
 
   /**
@@ -47,7 +47,7 @@ export class LoginPageComponent implements OnInit {
    */
   getRole(): void {
     this.loginService.getRole().subscribe(role => this.role = role);
-    this.logService.add(`Login-PageComponent: Subscribed to getRole`);
+  //  this.logService.add(`Login-PageComponent: Subscribed to getRole`);
   }
 
   /**
@@ -92,11 +92,17 @@ export class LoginPageComponent implements OnInit {
   login(name: String): void {
     this.loginService.login(name)
       .subscribe(result => {  
-        this.logService.add(`Login-PageComponent: Attempted to Login`);
+        if (result) {
+          this.logService.add(`Logged in!`);
+        }
+        else {
+          this.logService.add(`Failed to Login`);
+        }
         this.getUser();
         this.getRole();
         this.loginCheck();
       });
+      
   }
 
   /**
@@ -105,7 +111,12 @@ export class LoginPageComponent implements OnInit {
    */
   logout(): void {
     this.loginService.logout().subscribe(result => {
-      this.logService.add(`Login-PageComponent: Attempted to logout`);
+      if (result) {
+        this.logService.add(`Logged out!`);
+      }
+      else {
+        this.logService.add(`Failed to Logout`);
+      }
       this.getUser();
       this.getRole();
       this.loginCheck();
