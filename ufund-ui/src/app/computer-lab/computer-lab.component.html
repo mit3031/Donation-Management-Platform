@@ -1,5 +1,7 @@
 <h1>LAB</h1>
 
+<!-- This section is available to any user on the website -->
+
 <h2>Welcome to the Computer Lab! </h2>
 
 <p>
@@ -17,7 +19,7 @@
     This need is available in the cupboard. 
 </p>
 
-<p>{{message}}</p>
+<!-- Below is only available to a Helper -->
 
 <ng-template [ngIf]="this.username && this.role == 1">
     <p>If you want to support Recievers developing their skills, 
@@ -48,10 +50,11 @@
     </div>
 </ng-template>
 
+<!-- Below is the section displayed when the User is not a Helper -->
 
 <ng-template [ngIf]="!this.username || this.role != 1">
     <label type="warning">
-        <h2>You are not logged in!</h2>
+        <h2>You are not logged in as a Helper!</h2>
         <a routerLink="/login"> <h3><button> Login Here </button></h3></a>
     </label>
 </ng-template>

@@ -9,10 +9,18 @@ import { LoginService } from '../login.service';
   templateUrl: './computer-lab.component.html',
   styleUrl: './computer-lab.component.css'
 })
+
+/**
+ * @fileoverview ComputerLabComponent holds the view of the
+ * Computer Lab page. This page is part of our 2nd 10% feature.
+ * The manager and the logged out user see only the information
+ * about the computer lab. The Helper can see buttons to
+ * subscribe themselves to funding the Receiver's education
+ * and funding the lab upkeep. 
+ */
 export class ComputerLabComponent implements OnInit {
 
-  // for when no implementation
-  message?: string;
+  /** Holds the Helper's attributes */
   id?: number 
   username: string | null = null;
   role?: number;
@@ -28,6 +36,9 @@ export class ComputerLabComponent implements OnInit {
     this.getSession();
   }
 
+  /**
+   * getSession takes the attributes of the user from the session storage.
+   */
   getSession(): void {
     this.id = sessionStorage.getItem("id") as unknown as number;
     this.username = sessionStorage.getItem("username");
@@ -36,6 +47,14 @@ export class ComputerLabComponent implements OnInit {
     this.upkeep_subbed = sessionStorage.getItem("upkeep");
   }
 
+  /**
+   * education_subscribe is called when
+   * the hmtl button is hit on the user view. This then
+   * calls the loginService to make the user subscribe to education.
+   * The loginService call adjusts the backend session, while
+   * on a success we change the frontend information.
+   * On failure we do not update the frontend. 
+   */
   education_subscribe(): void {
     if (this.id) {
       this.loginService.subscribeEducation(this.id).subscribe(edu => {
@@ -50,10 +69,15 @@ export class ComputerLabComponent implements OnInit {
         }
       });
     }
-
-    
   }
 
+  /**
+   * education_unsubcribe is called when the html button
+   * to unsubscribe is hit by the Helper. This calls a loginService
+   * function that adjusts the Helper's data on the backend.
+   * We then update the data on the frontend view. 
+   * On failure we do not update the frontend. 
+   */
   education_unsubscribe(): void {
     if (this.id) {
       this.loginService.unsubscribeEducation(this.id).subscribe(edu => {
@@ -70,6 +94,14 @@ export class ComputerLabComponent implements OnInit {
     }    
   }
 
+   /**
+   * upkeep_subscribe is called when
+   * the hmtl button is hit on the user view. This then
+   * calls the loginService to make the user subscribe to the upkeep.
+   * The loginService call adjusts the backend session, while
+   * on a success we change the frontend information.
+   * On failure we do not update the frontend. 
+   */
   upkeep_subscribe(): void {
     if (this.id) {
       this.loginService.subscribeUpkeep(this.id).subscribe(upkeep => {
@@ -85,9 +117,14 @@ export class ComputerLabComponent implements OnInit {
       });
     }
   }
-
-    
-
+ 
+  /**
+   * upkeep_unsubcribe is called when the html button
+   * to unsubscribe is hit by the Helper. This calls a loginService
+   * function that adjusts the Helper's data on the backend.
+   * We then update the data on the frontend view. 
+   * On failure we do not update the frontend. 
+   */
   upkeep_unsubscibe(): void {
     if (this.id) {
       this.loginService.unsubscribeUpkeep(this.id).subscribe(upkeep => {

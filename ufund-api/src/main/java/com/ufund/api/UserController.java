@@ -313,6 +313,9 @@ public class UserController {
         try {
             String result = subscriptionService.unsubscribeFromLessons(userId);
             LOG.info(result);
+            if (result.equals("Unsubscribed from Fund Programming Lessons")) {
+                return new ResponseEntity<>(true, HttpStatus.OK);
+            }
             if (result.equals("User not found")) {
                 return new ResponseEntity<>(false, HttpStatus.NOT_FOUND);
             }
@@ -321,7 +324,9 @@ public class UserController {
                 return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
             }
             
-            return new ResponseEntity<>(true, HttpStatus.OK); //Unsubscribe successful
+            // On unknown, returns false. The only case not tested is an exception
+            // In this case, our code shouldn't be modified.
+            return new ResponseEntity<>(false, HttpStatus.NOT_MODIFIED); 
         } catch (Exception e) {
             LOG.warning("Internal error: " + e.getMessage());
             return new ResponseEntity<>(false, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -339,6 +344,9 @@ public class UserController {
         try {
             String result = subscriptionService.unsubscribeFromUpkeep(userId);
             LOG.info(result);
+            if (result.equals("Unsubscribed from Fund Upkeep")) {
+                return new ResponseEntity<>(true, HttpStatus.OK);
+            }
             if (result.equals("User not found")) {
                 return new ResponseEntity<>(false, HttpStatus.NOT_FOUND);
             }
@@ -347,7 +355,9 @@ public class UserController {
                 return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
             }
 
-            return new ResponseEntity<>(true, HttpStatus.OK); // Unsubscribe successful
+            // On unknown, returns false. The only case not tested is an exception
+            // In this case, our code shouldn't be modified.
+            return new ResponseEntity<>(false, HttpStatus.NOT_MODIFIED); 
         } catch (Exception e) {
             LOG.warning("Internal error: " + e.getMessage());
             return new ResponseEntity<>(false, HttpStatus.INTERNAL_SERVER_ERROR);

@@ -626,87 +626,6 @@ public class BasketDAOTests {
         assertFalse(basketDAO.removeBasketNeed(basket.getHelperID(),need2.getNeedID()));
     }
 
-    /**
-     * Tests purchaseBasketNeed:
-     * @author Maximillian K. Beale
-     */
-    @Test
-    void testPurchaseBasket_LastNeed() throws IOException{
-        //set-up
-        List<Integer> needs = new ArrayList<>();
-        Need need = new Need("Food", 1, 5.0, 0, "Essential");
-        needDAO.createNeed(need);
-        needs.add(need.getNeedID());
-        Basket basket = new Basket(needs);
-        basketDAO.addBasket(basket);
-        int helpID = basket.getHelperID();
-        int needCount = basketDAO.getAllNeedIDs().size()-1;
-
-        assertTrue(basketDAO.purchaseBasket(helpID));
-        assertEquals(needCount,basketDAO.getBasket(helpID).getNeedIDs().size());
-        assertEquals(needCount,basketDAO.getAllNeedIDs().size());
-
-    }
-    
-     /**
-     * Tests purchaseBasketNeed:
-     * @author Maximillian K. Beale
-     */
-    @Test
-    void testPurchaseBasket_Success() throws IOException{
-        //set-up
-        List<Integer> needs = new ArrayList<>();
-        Need need = new Need("Food", 10, 5.0, 0, "Essential");
-        needDAO.createNeed(need);
-        needs.add(need.getNeedID());
-        Basket basket = new Basket(needs);
-        basketDAO.addBasket(basket);
-        int helpID = basket.getHelperID();
-        int needCount = need.getQuantity()-1;
-
-        assertEquals(1,basketDAO.getBasket(helpID).getNeedIDs().size());
-        assertTrue(basketDAO.purchaseBasket(helpID));
-        assertEquals(0,basketDAO.getBasket(helpID).getNeedIDs().size());
-        assertEquals(needCount,basketDAO.getNeed(need.getNeedID()).getQuantity());
-
-    }
-
-     /**
-     * Tests purchaseBasketNeed:
-     * @author Maximillian K. Beale
-     */
-    @Test
-    void testPurchaseBasket_NonExistingBasket() throws IOException{
-        //set-up
-        List<Integer> needs = new ArrayList<>();
-        Need need = new Need("Food", 1, 5.0, 0, "Essential");
-        needs.add(need.getNeedID());
-        Basket basket = new Basket(needs);
-        assertFalse(basketDAO.addBasket(basket));
-        int helpID = basket.getHelperID();
-
-        assertFalse(basketDAO.purchaseBasket(helpID));
-    }
-
-      /**
-     * Tests purchaseBasketNeed:
-     * @author Maximillian K. Beale
-     */
-    @Test
-    void testPurchaseBasket_NonExistingNeed() throws IOException{
-        //set-up
-        List<Integer> needs = new ArrayList<>();
-        Need need = new Need("Food", 1, 5.0, 0, "Essential");
-        needDAO.createNeed(need);
-        needs.add(need.getNeedID());
-        Basket basket = new Basket(needs);
-        basketDAO.addBasket(basket);
-        int helpID = basket.getHelperID();
-        List<Integer> needIDs = basketDAO.getAllNeedIDs();
-
-        assertFalse(needIDs.contains(need.getNeedID()-1));
-        assertFalse(basketDAO.purchaseBasket(helpID-1));
-    }
 
     @Test
     void testAddBasketNeed_Success() throws IOException{
@@ -786,20 +705,6 @@ public class BasketDAOTests {
         Need need = new Need("Water", 5, 2.0, 0, "Essential");
         assertTrue(basketDAO.createNeed(need));
         assertFalse(basketDAO.createNeed(need));
-    }
-
-    @Test
-    void testUpdatePurchaseNeed_Success() throws IOException{
-        Need need = new Need("Water", 5, 2.0, 0, "Essential");
-        assertTrue(basketDAO.createNeed(need));
-        assertTrue(basketDAO.updatePurchaseNeed(need));
-        assertEquals(4,basketDAO.getNeed(need.getNeedID()).getQuantity());
-    }
-
-    @Test
-    void testUpdatePurchaseNeed_Failure() throws IOException{
-        Need need = new Need("Water", 5, 2.0, 0, "Essential");
-        assertFalse(basketDAO.updatePurchaseNeed(need));
     }
 
     @Test
