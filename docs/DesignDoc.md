@@ -25,7 +25,7 @@ This is a summary of the project.
 >  _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
 > important user group and user goals._
 
-The U-Fund application is a donation platform designed to support homeless CS students by allowing helpers to contribute in various ways. The system facilitates need-based donations through a structured cupboard system managed by U-Fund Managers, while helpers can search for needs and add them to their funding baskets. This ensures efficient resource distribution and direct support for CS students in need.
+The U-Fund application is a donation platform designed to support homeless CS students by allowing helpers to contribute in various ways. The system facilitates need-based donations through a structured cupboard system managed by U-Fund Managers, while helpers can search for needs and add them to their funding baskets. In these funding baskets, a helper can purchase a given quantity of need, as long as they have sufficient funds to do so. Furthermore, a user can subscribe to two types of subscriptions which reduces the user balance at a particular time interval without any user input necessary. This ensures efficient resource distribution and direct support for CS students in need.
 
 ### Glossary and Acronyms
 > _**[Sprint 2 & 4]** Provide a table of terms and acronyms._
@@ -44,7 +44,8 @@ The U-Fund application is a donation platform designed to support homeless CS st
 | DAO   | Data Access Object |
 | OO    | Object-Oriented |
 | MVVM  | Model-View-ViewModel |
-
+| REST  | Representational State Transfer |
+| OS  | Operating System |
 
 ## Requirements
 
@@ -57,28 +58,90 @@ This section describes the features of the application.
 ### Definition of MVP
 > _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
 
-The U-Fund application provides basic authentication and initial functionality for helpers and U-Fund Managers.  
+The U-Fund application provides basic authentication and initial functionality for helpers and U-Fund Managers.
 
-#### **Authentication**  
-- Users can log in and log out.  
-- The reserved username **"admin"** is used for U-Fund Managers, while any other username is treated as a helper.  
+#### **Improved Authentication and Persisting of U-Fund Info**
+- A user (helper or U-Fund Manager) can log in or out to the application.  
+- An U-Fund Manager logs in using the reserved username **admin**.  
+- Any other username can be assumed to be for a helper.  
+- **Usernames cannot be duplicated.**  
+- Persisting state of **funding baskets** and **cupboard**.  
 
-#### **Helper Features**  
-- Helpers can search for a need in the system.  
-- Helpers can also add and remove needs from their personal funding baskets
+#### **Helper Functionality**
+- A helper should be able to see list of needs in cupboard.  
+- A helper should be able to search/filter for a needs.  
+- A helper should be able to add and remove needs from their funding basket.  
+- A helper should have the ability to **"checkout"** and commit to all the needs in their funding basket, which results in corresponding updates including to the cupboard.
 
-#### **Manager Features**  
-- U-Fund Managers can add,remove, and edit the needs in the cupboard
-- U-Fund Managers should have no ability to access the funding baskets 
+#### **U-Fund Manager Functionality**
+- An U-Fund Manager can add and remove the need data in the cupboard.  
+- An U-Fund Manager should not have access to a funding basket.
 
-This MVP establishes the foundation of the U-Fund system by developing the front-end UI, enhancing backend functionality, and enabling seamless communication between the two
+#### **Team's 10% Feature Enhancement**
+- Team must implement a unique feature enhancement that extends the MVP by approximately 10%.  
+- This enhancement should provide additional value and be approved by the Product Owner.  
+
+This MVP represents the completed foundation of the U-Fund system, integrating a functional front-end UI, reliable backend services, and smooth interaction between both layers.
 
 ### MVP Features
 >  _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
+The U-Fund MVP consists of the following top-level Epics and associated User Stories:
+
+#### **Epic 1: Funding Basket**
+- Add Needs to Funding Basket (2)  
+- Remove Needs from Funding Basket (2)  
+- See Basket Contents (5)  
+- See Purchase History (2)  
+- Purchase Basket Contents (5)  
+
+#### **Epic 2: Computer Lab Enhancement**
+- Specialized Donation Process (8)  
+- Funding Education (3)  
+- Funding Computers (3)  
+- Funding Upkeep (3)  
+
+#### **Epic 3: Managing Needs**
+- See Needs in Cupboard [M] (2)  
+- Add Needs to Cupboard (2)  
+- Remove Needs in Cupboard (2)  
+- Edit Needs in Cupboard (3)  
+- Searching Needs in Cupboard [M] (5)  
+
+#### **Epic 4: Core System Functionality**
+- Register Account [H] (3)
+- Login [H] (8)
+- Logout [H] (5)
+- Login [M] (8)
+- Logout [M] (5)
+
+#### **Miscellaneous Stories**
+- See Basket Contents (5)
+- See Needs in Cupboard [M] (2)
+
 
 ### Enhancements
 > _**[Sprint 4]** Describe what enhancements you have implemented for the project._
 
+As part of our 10% enhancement requirement, we implemented two major feature additions: the **Computer Lab** and the **User Balance system**. These enhancements extend the functionality of the MVP and integrate seamlessly into the core U-Fund experience.
+
+#### **Computer Lab**
+The Computer Lab feature allows helpers to subscribe to one or both of the following options:
+- **Funding Programming Lessons**
+- **Upkeep of Computers**
+
+These subscriptions automatically deduct funds over time from the user's balance and include built-in checks to ensure users have sufficient funds before processing. This feature introduces a more dynamic donation experience. 
+
+#### **User Balance System**
+Each helper has their own balance, which is used for:
+- Purchasing needs from the funding basket
+- Subscribing to Computer Lab services
+
+The system supports:
+- Checking a helper’s current balance
+- Adding funds to the balance
+- Deducting funds during transactions
+
+Before any purchase or subscription, the system validates whether the helper has enough funds. If so, the transaction is processed and the balance is updated accordingly.
 
 ## Application Domain
 
